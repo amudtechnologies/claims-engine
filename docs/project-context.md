@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-11-22.
+Last updated: 2026-11-25.
 
 ---
 
@@ -190,6 +190,44 @@ deposits; we verify which ones are yours," never "this money is yours."
   that row's court and city masked too (its amount stays). Unclassified parties
   are not masked: most companies are still unclassified. Charts still show
   amounts.)
+- **D30.** (2026-11-25) Detail-page redesign for conversion, reviewed and
+  approved on a design canvas before any code. Extends D29; nothing stored, no
+  form, no fee copy, `/resultados/` unchanged. What changed:
+  - **Lead block.** The published value leads (with "Valor total publicado",
+    never "su dinero"), the procedural-role split as a bar, and the claim
+    window as 20 business-day segments. Beside it, while the window is open,
+    an action panel: «¿Cuáles de estos depósitos le corresponden?», what the
+    visitor gets (full detail, verification of which could be theirs,
+    management of the claim *if they decide to hire it*) and one button,
+    «Solicitar detalle y verificación» (replaces «Contactar»; same WhatsApp
+    link, message now asks for detail and verification). On phones the
+    panel moves after the preview, merged with the three steps, plus a sticky
+    bar (figure, days left, «Solicitar verificación»). With no window open
+    the panel becomes a neutral «No hay depósitos que se puedan reclamar
+    hoy» notice with the history's contact.
+  - **Preview.** The three largest deposits: the first readable, the next
+    two faded with court and city masked and the **amount cut to its first
+    two digits** (was fully masked), then «N depósitos más por $ X» for the
+    rest and the same call to action. Natural persons: unchanged (every cell
+    masked).
+  - **«Qué sigue después de esta consulta».** Identificamos (done) →
+    Verificamos → Gestionamos el reclamo, si decide contratarnos. First time
+    the site describes the claim-management service; no prices.
+  - **Charts** as tabs under the preview, each opening with one sentence read
+    off its own aggregation (`insights.chart_tabs`), same threshold.
+  - **History.** Stats row, the three most recent publications with **three**
+    deposits each (was five), fading only when more exist, its own tabs, and
+    one closing contact «Consultar el histórico». For a legal entity or an
+    unclassified number with 10+ previous deposits the copy promises «un
+    análisis de su evolución, juzgados y montos»; never for a natural person
+    (a wealth profile, Law 1581). Still open: define what that analysis
+    delivers before it is promised in production.
+  - **No match.** What was searched and how much was reviewed, a new search
+    in place, and what to check before ruling it out. No contact (no finding).
+  Considered and **not** approved: a «diagnóstico histórico» offer, a
+  personalized-investigation contact on the no-match page, and alerts when a
+  number appears in a future publication (would store data — a separate
+  decision under Law 1581).
 
 ### Architecture
 

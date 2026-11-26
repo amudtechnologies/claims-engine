@@ -2,11 +2,11 @@
 
 Everything a visitor must not read is masked HERE, server-side. The faded
 rows reach the browser already as placeholders ("46001••••••••••",
-"$ ••.•••.•••"); hiding real values with CSS blur would protect nothing,
+"$ 29.•••.•••"); hiding real values with CSS blur would protect nothing,
 since anyone can read them from the page source. The readable row still
 masks its deposit number, judicial account and the day and month of the
 constitution date: the full detail is what the
-"Contactar" call to action offers.
+"Solicitar detalle y verificación" call to action offers (D29, D30).
 
 Never shows the counterparty: a deposit's other party (often a cédula) is
 not this visitor's data.
@@ -24,8 +24,9 @@ from home.templatetags.home_extras import cop, mask_cop
 from .party_search import Deposit
 
 MASK = "•"
-# Faded rows under the readable one; each is dimmer than the one above.
-FADED_ROWS = 3
+# Faded rows under the readable one (the three largest deposits in all);
+# each is dimmer than the one above.
+FADED_ROWS = 2
 # Leading digits left visible in a masked deposit number / judicial account.
 DEPOSIT_NO_VISIBLE = 5
 COURT_ACCOUNT_VISIBLE = 4
@@ -51,8 +52,13 @@ class PreviewRow:
 class DepositPreview:
     visible: PreviewRow
     faded: list[PreviewRow]
+    # Deposits beyond the visible and faded rows, and their total.
     remaining_count: int
     remaining_amount_cop: int
+
+    @property
+    def shown_count(self) -> int:
+        return 1 + len(self.faded)
 
 
 def mask_digits(value: str | None, visible: int) -> str:
@@ -130,7 +136,6 @@ def mask_text(value: str, visible: int = NATURAL_PERSON_VISIBLE) -> str:
 def mask_amount(amount_cop: int) -> str:
     """A natural person's amount: "$ 36.161.788" -> "$ 36.•••.•••"."""
     return mask_cop(amount_cop, NATURAL_PERSON_VISIBLE)
-MASKED_AMOUNT = f"$ {MASK * 2}.{MASK * 3}.{MASK * 3}"
 
 
 def masked_court(raw: str | None) -> str:
@@ -154,14 +159,15 @@ def _masked_row(deposit: Deposit, hide_amount: bool = True) -> PreviewRow:
 
 
 def _faded(deposit: Deposit) -> PreviewRow:
-    """A placeholder row: only its shape and a few leading characters."""
+    """A placeholder row: only its shape and a few leading characters — the
+    amount keeps its first two digits (D30), so the visitor reads its size."""
     return PreviewRow(
         court=masked_court(deposit.court_office),
         city=MASKED_CITY,
         deposit_no=mask_digits(deposit.deposit_no, DEPOSIT_NO_VISIBLE),
         court_account=mask_digits(deposit.court_account, COURT_ACCOUNT_VISIBLE),
         constituted_on=mask_date(deposit.constituted_on),
-        amount=MASKED_AMOUNT,
+        amount=mask_cop(deposit.amount_cop),
     )
 
 
@@ -190,6 +196,7 @@ def build_preview(deposits: list[Deposit], masked: bool = False) -> DepositPrevi
             _masked_row(deposit) if masked else _faded(deposit)
             for deposit in rest[:FADED_ROWS]
         ],
-        remaining_count=len(rest),
-        remaining_amount_cop=sum(deposit.amount_cop for deposit in rest),
+        # Beyond the rows shown: what "N depósitos más por $ X" announces.
+        remaining_count=len(rest[FADED_ROWS:]),
+        remaining_amount_cop=sum(deposit.amount_cop for deposit in rest[FADED_ROWS:]),
     )

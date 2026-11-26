@@ -35,15 +35,18 @@ live S3: `core/` Parquet isn't partitioned by `party_id`, so a filtered read
 against the real bucket range-scans most of the file over HTTP (15-50s per
 query, measured); the same query against a local copy is sub-100ms.
 
-The one approved call to action (D29): while the latest publication's claim
-window is open, the radar detail page closes its current-publication block with
-a masked deposit preview (`judicial_deposits/preview.py`) — one readable row,
-up to three faded rows that reach the browser already masked, never the
-counterparty — ending in a single «Contactar» link to WhatsApp
-(`settings.CONTACT_WHATSAPP_NUMBER`). The history lists the three most
-recent previous publications (each opened one shows its five largest
-deposits, masked the same way) and ends in the same «Contactar» for the rest. No form, nothing stored: the visitor
-starts the conversation. `/resultados/` has no such button.
+The approved call to action (D29, redesigned by D30): while the latest
+publication's claim window is open, the radar detail page leads with the
+published value and an action panel ending in one «Solicitar detalle y
+verificación» link to WhatsApp (`settings.CONTACT_WHATSAPP_NUMBER`), then a
+masked deposit preview (`judicial_deposits/preview.py`) — the three largest
+deposits, the first readable, the next two faded with court and city masked
+and amounts cut to two digits, all masked server-side, never the
+counterparty — ending in the same link. The history lists the three most
+recent previous publications (each opened one shows its three largest
+deposits, masked the same way) and ends in «Consultar el histórico». No form,
+nothing stored: the visitor starts the conversation. `/resultados/` has no
+such button.
 
 Phases 0–4 (profiling → canonical model → ingestion → identity → lifecycle) are
 done. Phase 5 (external enrichment) is in progress. Phase 6 (role inference) is

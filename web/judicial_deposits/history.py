@@ -1,10 +1,10 @@
 """The detail page's "Publicaciones anteriores" list: one summary row per
-publication, and, when one is opened, its five largest deposits followed by
+publication, and, when one is opened, its three largest deposits followed by
 a WhatsApp contact for the rest.
 
 Built server-side per request from the visitor's query string (`pub`),
 so the page never ships a party's whole history: a NIT with 1.400+
-deposits still renders five rows. Deposit
+deposits still renders three rows. Deposit
 numbers, judicial accounts and constitution dates (year only) are masked
 exactly like the open-window
 preview (preview.py, D29); the counterparty is never shown.
@@ -21,7 +21,7 @@ from . import party_search, preview
 from .party_search import Deposit
 
 # Deposits listed per opened publication.
-SAMPLE_SIZE = 5
+SAMPLE_SIZE = 3
 # Publications listed; older ones only as a count behind "Contactar".
 VISIBLE_PUBLICATIONS = 3
 

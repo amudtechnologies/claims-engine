@@ -13,7 +13,7 @@ block's totals. A deposit missing the field a chart groups by goes to
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -283,3 +283,102 @@ def history_charts(
         by_department(deposits),
         by_amount_range(deposits),
     ]
+
+
+# THE DETAIL PAGE'S CHART TABS (D30)
+#
+# The detail page shows each block's charts as tabs, each opening with one
+# plain sentence read off the same aggregation — never a new figure, never a
+# court name. `money` formats amounts the way the page does (masked on a
+# natural person's page), so a sentence never shows more than the page does.
+
+BIG_DEPOSIT_COP = 10_000_000
+
+TAB_LABELS = {
+    "period": "Evolución",
+    "department": "Por departamento",
+    "amount-range": "Por rango de valor",
+}
+
+
+@dataclass(frozen=True)
+class ChartTab:
+    chart: Chart
+    label: str
+    insight: str
+
+
+def _deposit_word(count: int) -> str:
+    return f"{count:,}".replace(",", ".") + (" depósito" if count == 1 else " depósitos")
+
+
+def _share(part: int, whole: int) -> int:
+    return round(100 * part / whole) if whole else 0
+
+
+def department_insight(chart: Chart, scope: str, money: Callable[[int], str]) -> str:
+    """"Bogotá D.C. concentra $ X en N depósitos, el P % del valor publicado."."""
+    top = next((bar for bar in chart.bars if bar.label not in (OTHERS, NO_DATA)), None)
+    if top is None:
+        return ""
+    return (
+        f"{top.label} concentra {money(top.amount_cop)} en {_deposit_word(top.count)}, "
+        f"el {_share(top.amount_cop, chart.total_amount_cop)}\u00a0% del valor {scope}."
+    )
+
+
+def range_insight(deposits: list[Deposit], scope: str, money: Callable[[int], str]) -> str:
+    """How much of the value sits in the few deposits over $ 10 M — or, when
+    there are none, how many are under $ 1 M."""
+    total = sum(deposit.amount_cop for deposit in deposits)
+    big = [deposit for deposit in deposits if deposit.amount_cop >= BIG_DEPOSIT_COP]
+    if big:
+        amount = sum(deposit.amount_cop for deposit in big)
+        verb = "suma" if len(big) == 1 else "suman"
+        return (
+            f"{_deposit_word(len(big))} de más de $\u00a010\u00a0M {verb} {money(amount)}, "
+            f"el {_share(amount, total)}\u00a0% del valor {scope}."
+        )
+    small = sum(1 for deposit in deposits if deposit.amount_cop < 1_000_000)
+    return (
+        f"Ningún depósito supera $\u00a010\u00a0M; {small:,} de {len(deposits):,} son de "
+        "menos de $\u00a01\u00a0M.".replace(",", ".")
+    )
+
+
+def period_insight(chart: Chart, money: Callable[[int], str]) -> str:
+    """The evolution chart's summary plus its highest-value publication."""
+    top = max(chart.bars, key=lambda bar: bar.amount_cop)
+    return (
+        f"{chart.summary}. El valor más alto se publicó en {top.label}: "
+        f"{money(top.amount_cop)} en {_deposit_word(top.count)}."
+    )
+
+
+def chart_tabs(
+    charts: list[Chart] | None,
+    deposits: list[Deposit],
+    scope: str,
+    money: Callable[[int], str],
+) -> list[ChartTab] | None:
+    """`charts` (a block's, already past the threshold) as tabs: the
+    publication's own breakdowns first, then the comparison with the one
+    before. `deposits` are the block's own deposits (what `charts` adds up)."""
+    if not charts:
+        return None
+    tabs = []
+    for chart in charts:
+        if chart.slug == "previous-period":
+            continue
+        if chart.slug == "period":
+            insight = period_insight(chart, money)
+        elif chart.slug == "department":
+            insight = department_insight(chart, scope, money)
+        else:
+            insight = range_insight(deposits, scope, money)
+        tabs.append(ChartTab(chart, TAB_LABELS.get(chart.slug, chart.title), insight))
+    for chart in charts:
+        if chart.slug == "previous-period":
+            label = "Frente a " + chart.bars[0].label
+            tabs.append(ChartTab(chart, label, chart.summary + "."))
+    return tabs

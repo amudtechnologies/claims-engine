@@ -7,7 +7,8 @@
 {% endblock %}
 
 {% block content %}
-<section class="jd-intro jd-detail">
+{# The detail page (D29, D30): the lead block — latest publication, or the last one this number appears in — with the call to action beside it; the masked preview of its largest deposits; what follows the free lookup; the publication's charts; then the history. #}
+<section class="jdr-top">
   <div class="wrap">
     <p class="jd-back"><a href="{{ results_url }}">&larr; Volver al resumen</a></p>
     <nav class="radar-breadcrumb mono" aria-label="Ruta de navegación">
@@ -17,30 +18,40 @@
     </nav>
 
     {% if cache_unavailable %}
-      <p><strong>La consulta no está disponible en este momento.</strong> Inténtelo de nuevo en unos minutos.</p>
+      <p class="jdr-unavailable"><strong>La consulta no está disponible en este momento.</strong> Inténtelo de nuevo en unos minutos.</p>
     {% elif party_result %}
-    <div class="jd-party">
-      <div class="eyebrow mono"><span class="dot"></span>DEPÓSITOS JUDICIALES SUSCEPTIBLES DE PRESCRIPCIÓN</div>
-      {% if party_result.party_name %}
-        <h2 class="jd-party-name serif">{{ party_result.party_name|party_display_name:party_result.document_type }}</h2>
-      {% elif party_result.source_declared_name %}
-        <h2 class="jd-party-name serif">{{ party_result.source_declared_name|party_display_name:party_result.document_type }}</h2>
-      {% else %}
-        <h2 class="jd-party-name serif">Resultados de su consulta</h2>
-      {% endif %}
-      <p class="jd-party-meta">
-        {{ party_result.document_type|document_number_label }} {{ party_result.document_number }}{% if party_result.document_type %} · {{ party_result.document_type|document_type_label }}{% endif %}
-      </p>
-
-      {% include "judicial_deposits/_current_publication.html" %}
-      {% include "judicial_deposits/_history.html" with summary=history_summary %}
-    </div>
+      <header class="jdr-party">
+        <div class="eyebrow mono"><span class="dot"></span>DEPÓSITOS JUDICIALES SUSCEPTIBLES DE PRESCRIPCIÓN</div>
+        {% if party_result.party_name %}
+          <h1 class="jdr-party-name serif">{{ party_result.party_name|party_display_name:party_result.document_type }}</h1>
+        {% elif party_result.source_declared_name %}
+          <h1 class="jdr-party-name serif">{{ party_result.source_declared_name|party_display_name:party_result.document_type }}</h1>
+        {% else %}
+          <h1 class="jdr-party-name serif">Resultados de su consulta</h1>
+        {% endif %}
+        <p class="jdr-party-meta mono">
+          {{ party_result.document_type|document_number_label }} <strong>{{ party_result.document_number }}</strong>{% if party_result.document_type %} · {{ party_result.document_type|document_type_label }}{% endif %}
+        </p>
+      </header>
+      {% if hero %}{% include "judicial_deposits/_hero.html" %}{% endif %}
     {% else %}
-      <p><strong>No encontramos depósitos judiciales</strong> para este número. Eso no descarta que existan. Solo indica que no aparecen en las publicaciones revisadas hasta ahora.</p>
+      {% include "judicial_deposits/_no_results.html" %}
     {% endif %}
   </div>
 </section>
 
+{% if party_result and hero %}
+  {% if deposit_preview %}{% include "judicial_deposits/_deposit_preview.html" with preview=deposit_preview %}{% endif %}
+  {% if claimable %}{% include "judicial_deposits/_next_steps.html" %}{% endif %}
+  {% if hero_tabs %}
+    {% with title="Análisis de la publicación" %}
+      {% include "judicial_deposits/_chart_tabs.html" with tabs=hero_tabs tabs_scope="current" period=hero.period muted=claimable|yesno:",1" %}
+    {% endwith %}
+  {% endif %}
+  {% include "judicial_deposits/_history.html" with summary=history_summary %}
+{% endif %}
+
+{% if party_result %}
 <section class="jd-again" aria-labelledby="jd-again-title">
   <div class="wrap jd-again-inner">
     <div class="jd-again-text">
@@ -50,8 +61,20 @@
     <a href="{% url 'home:index' %}#buscar" class="btn btn-primary jd-again-btn">Nueva consulta</a>
   </div>
 </section>
+{% endif %}
+
+{% if claimable %}
+  {# Phones only (CSS), and only while the window is open: the figure, the days left and the same contact. #}
+  <div class="jdr-sticky" role="region" aria-label="Acción rápida">
+    <div class="jdr-sticky-text">
+      <strong class="mono">{{ hero.summary.total_amount_cop|cop_for:mask_amounts }} publicados</strong>
+      <span>{% if hero.business_days_left == 1 %}Queda 1 día hábil{% else %}Quedan {{ hero.business_days_left }} días hábiles{% endif %}</span>
+    </div>
+    <a class="btn btn-primary jdr-sticky-btn" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Solicitar verificación</a>
+  </div>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
-  <script src="{% static 'js/deposit_preview.js' %}" defer></script>
+  <script src="{% static 'js/detail_tabs.js' %}" defer></script>
 {% endblock %}
