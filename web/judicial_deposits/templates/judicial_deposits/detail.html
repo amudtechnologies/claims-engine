@@ -35,10 +35,9 @@
         </header>
         <dl class="jdr-src">
           <div><dt>Fuente</dt><dd>Rama Judicial</dd></div>
-          {% if coverage_first %}<div><dt>Cobertura</dt><dd class="mono">{{ coverage_first }}{% if coverage_last != coverage_first %} a {{ coverage_last }}{% endif %}</dd></div>{% endif %}
+          {% if coverage_first %}<div><dt>Cobertura</dt><dd>{{ coverage_first }}{% if coverage_last != coverage_first %} a {{ coverage_last }}{% endif %}</dd></div>{% endif %}
         </dl>
       </div>
-      {% include "judicial_deposits/_search_again.html" with search_id="jdr-q-page" search_class="jdr-search--page" %}
     {% else %}
       {% include "judicial_deposits/_no_results.html" %}
     {% endif %}

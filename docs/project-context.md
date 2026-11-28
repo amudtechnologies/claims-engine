@@ -255,9 +255,8 @@ deposits; we verify which ones are yours," never "this money is yours."
     account (2018-1, 2018-2). Evolution chart over every publication, the latest
     highlighted, by value or by deposit count.
   - **Removed.** The three steps («Qué sigue»), the mobile duplicate block,
-    the sticky bar, the bottom «¿Desea consultar otro número?» banner (a
-    compact search sits under the name on phones; wide screens keep the
-    nav's «Consultar gratis» — no search in the nav), every
+    the sticky bar, the bottom «¿Desea consultar otro número?» banner (no
+    search on this page at all — the nav keeps its «Consultar gratis»), every
     count of publications reviewed (also on the no-match page), the words
     «listados semestrales», and «Por WhatsApp» under the button.
   - **No promise of the full list.** Every «listado completo» / «detalle
@@ -284,8 +283,8 @@ deposits; we verify which ones are yours," never "this money is yours."
     «Conversar con Amud» link to WhatsApp whose message names the number
     consulted and asks about the services (added at the user's request,
     shown on every result, whatever the window state). Follow-up reads as
-    monitoring («Monitoreamos de forma periódica los procesos … que usted
-    nos indique») — a service run on the processes a client names, never described as automatic, real-time or with alerts, since no
+    monitoring («Monitoreamos periódicamente procesos y actuaciones
+    judiciales…») — a service, never described as automatic, real-time or with alerts, since no
     automated monitoring system exists; item 04 names «la verificación de titularidad».
     Audience: anyone. The copy first spoke to «empresas y organizaciones»;
     the user then had «entidad», «organización» and «empresas» removed so

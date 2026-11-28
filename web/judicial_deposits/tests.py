@@ -366,11 +366,19 @@ class DetailPageTests(TestCase):
     def test_two_scopes_behind_tabs(self):
         html = self._request().content.decode()
         tabs = self._between(html, 'class="jdr-scope-tabs"', 'id="jdr-scope-current"')
-        self.assertIn("Publicación vigente · 2026-2", tabs)
+        self.assertIn(
+            'Publicación vigente<span class="jdr-scope-sep"> · </span>'
+            '<span class="jdr-scope-period">2026-2</span>',
+            tabs,
+        )
         self.assertIn("Plazo abierto", tabs)
         self.assertIn("$ 500", tabs)
         self.assertIn("2 depósitos · 1 juzgado", tabs)
-        self.assertIn("Publicaciones anteriores · 2025-1", tabs)
+        self.assertIn(
+            'Publicaciones anteriores<span class="jdr-scope-sep"> · </span>'
+            '<span class="jdr-scope-period">2025-1</span>',
+            tabs,
+        )
         self.assertIn("Plazos vencidos", tabs)
         self.assertIn("$ 1.000.000", tabs)
         # Without JavaScript both panels show, each under its own heading.
@@ -391,7 +399,7 @@ class DetailPageTests(TestCase):
         self.assertIn("6 <small>de 20 días hábiles</small>", current)
         self.assertEqual(current.count('<span class="is-elapsed"></span>'), 14)
         self.assertIn('Hasta el <strong class="mono">17/11/2026</strong>', current)
-        self.assertIn("No aparecía en 2025-2", current)
+        self.assertIn('No aparecía en <span class="jdr-nowrap">2025-2</span>', current)
         self.assertIn(OPEN_WINDOW_NOTE, current)
         self.assertNotIn("No hay depósitos que se puedan reclamar hoy", current)
         self.assertNotContains(response, "No aparece en la publicación vigente")
@@ -494,7 +502,7 @@ class DetailPageTests(TestCase):
         html = self._request().content.decode()
         # Total and role figures: two digits in clear.
         self.assertIn('jdr-kpi-v mono">$ 69.•••.•••<', html)
-        self.assertIn("2 depósitos · $ 69.•••.•••", html)
+        self.assertIn('2 depósitos · <span class="jdr-nowrap">$ 69.•••.•••</span>', html)
         self.assertNotIn("69.330.801", html)
         table = html[html.index('class="jdr-table"') :]
         table = table[: table.index("</table>")]
@@ -556,9 +564,11 @@ class DetailPageTests(TestCase):
             "Gestión de recuperación de recursos",
         ):
             self.assertContains(response, service)
-        # Monitoring of the processes each organization names, periodic —
-        # never sold as automated or real-time (no such system exists).
-        self.assertContains(response, "Monitoreamos de forma periódica los procesos")
+        # Periodic monitoring — never sold as automated or real-time (no
+        # such system exists).
+        self.assertContains(
+            response, "Monitoreamos periódicamente procesos y actuaciones judiciales"
+        )
         for overclaim in ("automátic", "tiempo real", "alertas"):
             self.assertNotContains(response, overclaim)
         # Worded for anyone, not only companies (D31).
@@ -616,7 +626,7 @@ class DetailPageTests(TestCase):
         self.assertIn("Valor más alto en una publicación", history_html)
         # The most recent publications (up to three) are listed with their totals...
         for period in ("2025-2", "2025-1", "2017-1"):
-            self.assertIn(f'jdr-pub-period mono">{period}<', history_html)
+            self.assertIn(f'jdr-pub-period">{period}<', history_html)
         # ... the court count blank where the source has no judicial account.
         self.assertIn(">s. d.<", history_html)
         self.assertIn("la publicación 2017-1 no incluye la cuenta judicial", history_html)
@@ -638,7 +648,7 @@ class DetailPageTests(TestCase):
         self.assertIn("pub=ninguna", history_html)
         # Closing it keeps everything closed.
         html = self._request(url=DETAIL_URL + "&pub=ninguna").content.decode()
-        self.assertIn('jdr-pub-period mono">2025-2<', html)
+        self.assertIn('jdr-pub-period">2025-2<', html)
         self.assertNotIn("jdr-pub-detail", html)
 
         html = self._request(url=DETAIL_URL + "&pub=2025-2").content.decode()
@@ -666,7 +676,7 @@ class DetailPageTests(TestCase):
             self.result, deposits=self.result.deposits + [_deposit("2016-1", 800)]
         )
         html = self._request().content.decode()
-        self.assertNotIn('jdr-pub-period mono">2016-1<', html)
+        self.assertNotIn('jdr-pub-period">2016-1<', html)
         self.assertNotIn("pub=2016-1", html)
         self.assertNotIn("publicaciones más", html)
         self.assertIn('jdr-kpi-v mono">26<', html)
@@ -757,7 +767,7 @@ class DetailPageTests(TestCase):
         self.assertLess(block.index(">Por departamento<"), block.index(">Por rango de valor<"))
         # The comparison is an indicator now, not a tab.
         self.assertNotIn("Frente a", block)
-        self.assertIn("No aparecía en 2025-2", html)
+        self.assertIn('No aparecía en <span class="jdr-nowrap">2025-2</span>', html)
         self.assertNotIn("is-muted", html[card - 200 : card])
         self.assertNotIn("Juzgado 7", block)
         self.assertEqual(block.count("Total 10 · $ 10.045"), 2)
@@ -774,8 +784,10 @@ class DetailPageTests(TestCase):
         )
         html = self._request().content.decode()
         current = self._between(html, 'id="jdr-scope-current"', 'id="jdr-scope-history"')
-        self.assertIn("+0,4 %</strong> frente a 2025-2", current)
-        self.assertIn("+100,0 %</strong> frente a 2025-2", current)
+        self.assertIn("+0,4 %</strong> frente a <span class=\"jdr-nowrap\">2025-2</span>", current)
+        self.assertIn(
+            "+100,0 %</strong> frente a <span class=\"jdr-nowrap\">2025-2</span>", current
+        )
 
     # Chrome
 
@@ -788,11 +800,9 @@ class DetailPageTests(TestCase):
         self.assertContains(response, 'class="masthead"')
         self.assertContains(response, "ACME SAS</h1>")
         self.assertContains(response, "<dd>Rama Judicial</dd>")
-        self.assertContains(response, '<dd class="mono">2017-1 a 2026-2</dd>')
-        # A new search under the name (narrow screens); none in the nav,
-        # which keeps its "Consultar gratis".
-        self.assertNotContains(response, "jdr-search--nav")
-        self.assertContains(response, 'class="jdr-search jdr-search--page"')
+        self.assertContains(response, "<dd>2017-1 a 2026-2</dd>")
+        # No search of its own: the nav keeps its "Consultar gratis".
+        self.assertNotContains(response, "jdr-search")
         self.assertContains(response, "Consultar gratis")
         # No publication counts, no "semiannual listings".
         for removed in ("semestral", "publicaciones revisadas", " de 4 publicaciones"):
@@ -1143,8 +1153,12 @@ class RealCacheTests(TestCase):
         current = html[html.index('id="jdr-scope-current"') : html.index('id="jdr-scope-history"')]
         self.assertIn('jdr-kpi-v mono">$ 456.144.596<', current)
         self.assertIn('jdr-kpi-v mono">373<', current)
-        self.assertIn("−26,9\u00a0%</strong> frente a 2026-1", current)
-        self.assertIn("−81,9\u00a0%</strong> frente a 2026-1", current)
+        self.assertIn(
+            "−26,9\u00a0%</strong> frente a <span class=\"jdr-nowrap\">2026-1</span>", current
+        )
+        self.assertIn(
+            "−81,9\u00a0%</strong> frente a <span class=\"jdr-nowrap\">2026-1</span>", current
+        )
         self.assertIn("Bogotá D.C. reúne el 40", current)
         self.assertIn("370 depósitos más</strong> por $ 367.188.941", current)
         block = current[current.index('id="jdr-tabs-current-title"') :]

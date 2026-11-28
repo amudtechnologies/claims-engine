@@ -33,7 +33,7 @@
       <div class="jdr-kpi jdr-kpi--wide">
         <span class="jdr-kpi-l">Valor más alto en una publicación</span>
         <span class="jdr-kpi-v mono">{{ history_peak.amount_cop|cop_for:mask_amounts }}</span>
-        <span class="jdr-kpi-s"><strong class="mono">{{ history_peak.period }}</strong> · {{ history_peak.deposit_count|es_co_number }} depósito{{ history_peak.deposit_count|pluralize }}</span>
+        <span class="jdr-kpi-s"><strong>{{ history_peak.period }}</strong> · {{ history_peak.deposit_count|es_co_number }} depósito{{ history_peak.deposit_count|pluralize }}</span>
       </div>
     {% endif %}
   </div>
@@ -68,7 +68,7 @@
           <tbody>
             {% for row in publication_rows %}
               <tr class="jdr-pub{% if row.open %} is-open{% endif %}">
-                <td class="jdr-pub-period mono">{{ row.group.period }}</td>
+                <td class="jdr-pub-period">{{ row.group.period }}</td>
                 <td class="mono jdr-hide-mobile">{% if row.group.closes_on %}{{ row.group.closes_on|date:"d/m/Y" }}{% else %}—{% endif %}</td>
                 <td class="mono num jdr-hide-mobile">{{ row.group.deposit_count|es_co_number }}</td>
                 <td class="mono num jdr-hide-mobile">{% if row.group.has_court_accounts %}{{ row.group.court_count|es_co_number }}{% else %}s. d.{% endif %}</td>

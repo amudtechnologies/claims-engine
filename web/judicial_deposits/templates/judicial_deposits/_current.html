@@ -14,12 +14,12 @@
   <div class="jdr-kpi jdr-kpi--wide">
     <span class="jdr-kpi-l">{% if hero_many %}Valor total publicado{% else %}Valor publicado{% endif %}</span>
     <span class="jdr-kpi-v mono">{{ summary.total_amount_cop|cop_for:mask_amounts }}</span>
-    {% if hero_change %}<span class="jdr-kpi-s">{% if hero_change.amount_change %}<strong class="mono">{{ hero_change.amount_change }}</strong> frente a {{ hero_change.previous_period }}{% else %}No aparecía en {{ hero_change.previous_period }}{% endif %}</span>{% endif %}
+    {% if hero_change %}<span class="jdr-kpi-s">{% if hero_change.amount_change %}<strong class="mono">{{ hero_change.amount_change }}</strong> frente a <span class="jdr-nowrap">{{ hero_change.previous_period }}</span>{% else %}No aparecía en <span class="jdr-nowrap">{{ hero_change.previous_period }}</span>{% endif %}</span>{% endif %}
   </div>
   <div class="jdr-kpi">
     <span class="jdr-kpi-l">Depósitos</span>
     <span class="jdr-kpi-v mono">{{ summary.deposit_count|es_co_number }}</span>
-    {% if hero_change.count_change %}<span class="jdr-kpi-s"><strong class="mono">{{ hero_change.count_change }}</strong> frente a {{ hero_change.previous_period }}</span>{% endif %}
+    {% if hero_change.count_change %}<span class="jdr-kpi-s"><strong class="mono">{{ hero_change.count_change }}</strong> frente a <span class="jdr-nowrap">{{ hero_change.previous_period }}</span></span>{% endif %}
   </div>
   <div class="jdr-kpi">
     <span class="jdr-kpi-l">Juzgados o despachos</span>

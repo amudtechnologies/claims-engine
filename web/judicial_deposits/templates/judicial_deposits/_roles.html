@@ -8,8 +8,8 @@
       <span class="jdr-split-defendant" style="width: {{ defendant_pct }}%"></span>
     </div>
     <div class="jdr-legend">
-      <span class="jdr-legend-item{% if not plaintiff_count %} is-zero{% endif %}"><span class="jdr-swatch jdr-swatch--plaintiff" aria-hidden="true"></span>Como demandante: <strong class="mono">{{ plaintiff_count|es_co_number }} depósito{{ plaintiff_count|pluralize }} · {{ plaintiff_amount|cop_for:mask_amounts }}</strong> <span class="mono">({{ plaintiff_share }}&nbsp;%)</span></span>
-      <span class="jdr-legend-item{% if not defendant_count %} is-zero{% endif %}"><span class="jdr-swatch jdr-swatch--defendant" aria-hidden="true"></span>Como demandado: <strong class="mono">{{ defendant_count|es_co_number }} depósito{{ defendant_count|pluralize }} · {{ defendant_amount|cop_for:mask_amounts }}</strong> <span class="mono">({{ defendant_share }}&nbsp;%)</span></span>
+      <span class="jdr-legend-item{% if not plaintiff_count %} is-zero{% endif %}"><span class="jdr-swatch jdr-swatch--plaintiff" aria-hidden="true"></span>Como demandante: <strong class="mono">{{ plaintiff_count|es_co_number }} depósito{{ plaintiff_count|pluralize }} · <span class="jdr-nowrap">{{ plaintiff_amount|cop_for:mask_amounts }}</span></strong> <span class="mono">({{ plaintiff_share }}&nbsp;%)</span></span>
+      <span class="jdr-legend-item{% if not defendant_count %} is-zero{% endif %}"><span class="jdr-swatch jdr-swatch--defendant" aria-hidden="true"></span>Como demandado: <strong class="mono">{{ defendant_count|es_co_number }} depósito{{ defendant_count|pluralize }} · <span class="jdr-nowrap">{{ defendant_amount|cop_for:mask_amounts }}</span></strong> <span class="mono">({{ defendant_share }}&nbsp;%)</span></span>
     </div>
   </div>
 </div>

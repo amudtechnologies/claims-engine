@@ -343,14 +343,6 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdr-unavailable { margin: 24px 0 64px; }
 .jdr-label { margin: 0; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-softer); }
 
-/* The page's compact search, on narrow screens only. */
-.jdr-search { display: flex; }
-.jdr-search-input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1.5px solid var(--hair-strong); border-right: none; border-radius: 8px 0 0 8px; font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--white); }
-.jdr-search-input::placeholder { color: var(--ink-softer); }
-.jdr-search-input:focus-visible { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(32, 182, 165, 0.25); }
-.btn.jdr-search-btn { height: 40px; padding: 0 16px; border-radius: 0 8px 8px 0; font-size: 0.86rem; }
-.jdr-search--page { display: none; margin-top: 18px; }
-
 /* Who was searched */
 .jdr-idt { padding: clamp(18px, 3vw, 28px) 0 clamp(20px, 3vw, 28px); background: var(--surface); border-bottom: 1px solid var(--hair); }
 .jdr-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; color: var(--ink-softer); }
@@ -384,7 +376,7 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdr-scope-tab[aria-selected="true"] { border-color: var(--navy); box-shadow: inset 0 -3px 0 var(--navy); }
 .jdr-scope-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .jdr-scope-name { font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); }
-.jdr-scope-val { font-family: var(--font-display); font-size: clamp(1.25rem, 1.4vw + 0.8rem, 1.9rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.jdr-scope-val { font-family: var(--font-display); font-size: clamp(1.25rem, 1.4vw + 0.8rem, 1.9rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
 .jdr-scope-tab.is-history .jdr-scope-val { color: var(--ink-soft); }
 .jdr-scope-sub { font-size: 0.82rem; color: var(--ink-softer); }
 .jdr-scope-panel + .jdr-scope-panel { margin-top: 48px; }
@@ -469,6 +461,7 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdr-chartbox .jd-chart-figure { padding-bottom: 0; }
 .jdr-chartbox.is-muted .jd-hbar, .jdr-chartbox.is-muted .jd-vbar { background: #9fb0c2; }
 .jdr-chartbox.is-muted .jd-vslot.is-current .jd-vbar { background: var(--teal); }
+.jdr-chartbox .jd-vtick, .jdr-chartbox .jd-htick { white-space: nowrap; }
 .jdr-chart-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0 20px 18px; font-size: 0.8rem; color: var(--ink-soft); }
 
 /* Every publication */
@@ -477,7 +470,7 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdr-pubs-table > thead th.num, .jdr-pubs-table td.num { text-align: right; }
 .jdr-pubs-table > tbody > tr > td { padding: 10px 16px; border-top: 1px solid var(--hair); vertical-align: middle; }
 .jdr-pub.is-open > td { background: var(--panel); }
-.jdr-pub-period { font-weight: 700; }
+.jdr-pub-period { font-weight: 700; white-space: nowrap; }
 .jdr-pub-amount { font-weight: 600; white-space: nowrap; }
 .jdr-pub-toggle { width: 130px; text-align: right; }
 .jdr-pub-toggle a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 0.84rem; font-weight: 600; color: var(--teal-ink); }
@@ -524,11 +517,6 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 
 .jdr-only-mobile { display: none; }
 
-@media (max-width: 900px) {
-  .jdr-search--page { display: flex; }
-  .jdr-search-input, .btn.jdr-search-btn { height: 44px; }
-}
-
 @media (max-width: 760px) {
   .jdr-hide-mobile { display: none !important; }
   .jdr-only-mobile { display: block; }
@@ -537,6 +525,10 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
   .jdr-scope-tab { padding: 12px 12px 14px; gap: 4px; }
   .jdr-scope-top { flex-direction: column; align-items: flex-start; gap: 6px; }
   .jdr-scope-name, .jdr-scope-sub { font-size: 0.76rem; }
+  /* The period on its own line, and an amount that fits half a phone. */
+  .jdr-scope-sep { display: none; }
+  .jdr-scope-period { display: block; }
+  .jdr-scope-val { font-size: 1.05rem; }
   .jdr-kpis, .jdr-kpis--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jdr-kpi { padding: 14px; }
   /* Amounts need the whole row: half a phone is narrower than
@@ -558,12 +550,20 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
   .jdr-table td { display: block; padding: 0; border: none; }
   .jdr-table td::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 500; color: var(--ink-softer); }
   .jdr-table td[data-label="Juzgado"] { grid-column: 1 / -1; }
-  .jdr-table .jdr-ghost { display: none !important; }
+  /* The placeholder row becomes a placeholder card that fades out. */
+  .jdr-table tr.jdr-ghost { padding-top: 16px; padding-bottom: 24px; border-bottom: none; }
+  .jdr-table tr.jdr-ghost td { padding: 4px 0; }
+  .jdr-table tr.jdr-ghost td:nth-child(2) { grid-column: 1 / -1; }
   .jdr-box-foot { padding: 14px 16px; }
   .jdr-pubs-table > thead { display: none; }
   .jdr-pubs-table > tbody > tr > td { padding: 12px; }
   .jdr-pub-toggle { width: auto; }
-  .jdr-pub-count { margin-top: 2px; font-size: 0.74rem; font-weight: 400; color: var(--ink-softer); }
+  .jdr-pub-count { margin-top: 2px; font-size: 0.74rem; font-weight: 400; white-space: normal; color: var(--ink-softer); }
+  /* On a phone the toggle is just its arrow (its aria-label still names
+     it), so the row fits the card. */
+  .jdr-pub-toggle { width: 44px; padding-left: 0 !important; }
+  .jdr-pub-toggle a { justify-content: center; width: 44px; min-height: 44px; }
+  .jdr-pub-toggle a > span { display: none; }
   .jdr-pubs-table > tbody > tr.jdr-pub-detail > td { padding: 0 8px 10px; }
   .jdr-hist-foot .btn, .jdr-preview-foot .btn { width: 100%; }
   .jd-vplot { overflow-x: auto; }

@@ -5,7 +5,7 @@
   <div class="jdr-scope-tabs" role="tablist" aria-label="Publicaciones consultadas" hidden data-jdr-tablist>
     <button type="button" role="tab" class="jdr-scope-tab" id="jdr-tab-scope-current" aria-controls="jdr-scope-current" aria-selected="true" data-jdr-tab>
       <span class="jdr-scope-top">
-        <span class="jdr-scope-name">{% if current %}Publicación vigente{% else %}Última publicación en la que aparece{% endif %} · {{ hero.period }}</span>
+        <span class="jdr-scope-name">{% if current %}Publicación vigente{% else %}Última publicación en la que aparece{% endif %}<span class="jdr-scope-sep"> · </span><span class="jdr-scope-period">{{ hero.period }}</span></span>
         {% include "judicial_deposits/_status_tag.html" %}
       </span>
       <span class="jdr-scope-val mono">{{ hero.summary.total_amount_cop|cop_for:mask_amounts }}</span>
@@ -13,7 +13,7 @@
     </button>
     <button type="button" role="tab" class="jdr-scope-tab is-history" id="jdr-tab-scope-history" aria-controls="jdr-scope-history" aria-selected="false" data-jdr-tab>
       <span class="jdr-scope-top">
-        <span class="jdr-scope-name">Publicaciones anteriores{% if history_span %} · {{ history_span }}{% endif %}</span>
+        <span class="jdr-scope-name">Publicaciones anteriores{% if history_span %}<span class="jdr-scope-sep"> · </span><span class="jdr-scope-period">{{ history_span }}</span>{% endif %}</span>
         <span class="jdr-tag jdr-tag--closed">{% if first_appearance %}Primera vez{% else %}Plazos vencidos{% endif %}</span>
       </span>
       {% if first_appearance %}
