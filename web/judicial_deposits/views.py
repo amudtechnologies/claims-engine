@@ -23,11 +23,6 @@ def _whatsapp(party_result, request_text: str) -> str:
     return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
 
 
-def _whatsapp_history_url(party_result) -> str:
-    """The history's contact, whatever the window state (D29, D31)."""
-    return _whatsapp(party_result, "información sobre los depósitos de publicaciones anteriores")
-
-
 def _whatsapp_services_url(party_result) -> str:
     """The services section's contact (D31), on every result."""
     return _whatsapp(party_result, "conocer sus servicios")
@@ -161,7 +156,6 @@ def detail(request):
         )
         context["hero_top_department"] = insights.top_department(summary.deposits)
         context["hero_tabs"] = insights.distribution_tabs(summary.deposits, "publicado", money)
-    context["whatsapp_history_url"] = _whatsapp_history_url(party_result)
     context["whatsapp_services_url"] = _whatsapp_services_url(party_result)
     _add_history(request, context, party_result, periods, latest_period, money)
     # The history scope opens first when the visitor just opened or closed

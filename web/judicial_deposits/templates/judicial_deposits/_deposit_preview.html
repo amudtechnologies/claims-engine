@@ -4,7 +4,6 @@
   <div class="jdr-box-head">
     <div>
       <h2 id="jdr-preview-title" class="jdr-h3">{% if preview.faded %}Depósitos publicados{% else %}Depósito publicado{% endif %} en {{ hero.period }} <span class="jdr-tag jdr-tag--open"><span class="jdr-dot" aria-hidden="true"></span>Vigente</span></h2>
-      {% if preview.remaining_count %}<p class="jdr-sub">Los {{ preview.shown_count }} de mayor valor, de {{ hero.summary.deposit_count|es_co_number }}.</p>{% elif preview.faded %}<p class="jdr-sub">Ordenados por valor.</p>{% endif %}
     </div>
   </div>
   <div class="jdr-tablewrap">

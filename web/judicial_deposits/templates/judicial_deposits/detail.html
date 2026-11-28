@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block content %}
-{# The detail page (D29, D30, D31): who was searched; the two scopes — the latest publication (or the last one this number appears in) and the previous publications — behind tabs; how to read the result; Amud's services, with its one contact. #}
+{# The detail page (D29, D30, D31): who was searched; the two scopes — the latest publication (or the last one this number appears in) and the previous publications — behind tabs; how to read the result; Amud's services, with its one contact; a search for another number. #}
 <section class="jdr-idt">
   <div class="wrap">
     <nav class="jdr-crumbs" aria-label="Ruta de navegación">
@@ -55,6 +55,7 @@
 </div>
 </div>
 {% include "home/_services.html" with contact_url=whatsapp_services_url %}
+{% include "home/_search_again.html" %}
 {% endif %}
 {% endblock %}
 

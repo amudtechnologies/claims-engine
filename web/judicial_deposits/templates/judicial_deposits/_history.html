@@ -1,5 +1,5 @@
 {% load home_extras %}
-{# The second scope (D31): every publication except the latest one. Closed windows — context, never an opportunity with a deadline. Indicators, role split, evolution (the latest publication highlighted), the three most recent publications, each opening to three deposits, a placeholder row when older ones exist (never their count), driven by the query string (history.py) — and the distribution card. #}
+{# The second scope (D31): every publication except the latest one. Closed windows — context, never an opportunity with a deadline. Indicators, role split, evolution (the latest publication highlighted), the three most recent publications, each opening to three deposits, a button down to the services' contact, a placeholder row when older ones exist (never their count), driven by the query string (history.py) — and the distribution card. #}
 {% with summary=history_summary %}
 <h2 class="jdr-scope-heading serif">Publicaciones anteriores</h2>
 {% if first_appearance %}
@@ -38,7 +38,7 @@
     {% endif %}
   </div>
 
-  {% include "judicial_deposits/_roles.html" with plaintiff_count=summary.plaintiff_count plaintiff_amount=summary.plaintiff_amount_cop defendant_count=summary.defendant_count defendant_amount=summary.defendant_amount_cop plaintiff_pct=history_plaintiff_pct defendant_pct=history_defendant_pct plaintiff_share=history_plaintiff_share defendant_share=history_defendant_share source_label="Según las publicaciones" %}
+  {% include "judicial_deposits/_roles.html" with plaintiff_count=summary.plaintiff_count plaintiff_amount=summary.plaintiff_amount_cop defendant_count=summary.defendant_count defendant_amount=summary.defendant_amount_cop plaintiff_pct=history_plaintiff_pct defendant_pct=history_defendant_pct plaintiff_share=history_plaintiff_share defendant_share=history_defendant_share %}
 
   <div class="jdr-cards">
     {% if evolution_tabs %}
@@ -50,7 +50,6 @@
       <div class="jdr-box-head">
         <div>
           <h2 id="jd-pubs-title" class="jdr-h3">Detalle por publicación</h2>
-          <p class="jdr-sub">{% if publication_rows|length > 1 %}Las {{ publication_rows|length }} más recientes, con sus tres depósitos de mayor valor.{% else %}Con sus tres depósitos de mayor valor.{% endif %}</p>
         </div>
       </div>
       <div class="jdr-tablewrap">
@@ -118,7 +117,8 @@
       </div>
       <div class="jdr-box-foot jdr-hist-foot">
         <span>{% if no_court_account_periods %}Juzgados «s. d.»: {% if no_court_account_periods|length == 1 %}la publicación {{ no_court_account_periods.0 }} no incluye{% else %}las publicaciones {{ no_court_account_periods|join:" y " }} no incluyen{% endif %} la cuenta judicial.{% endif %}</span>
-        <a class="btn jdr-btn-outline" href="{{ whatsapp_history_url }}" target="_blank" rel="noopener">{% include "judicial_deposits/_whatsapp_icon.html" %}<span>Consultar el histórico</span></a>
+        {# Only scrolls to the services' contact: the page has one WhatsApp link. #}
+        <a class="btn jdr-btn-outline jdr-to-services" href="#servicios">Consultar el histórico<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
       </div>
     </section>
     {% endif %}

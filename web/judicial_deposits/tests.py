@@ -487,7 +487,7 @@ class DetailPageTests(TestCase):
         self._with_preview_deposits(extra=2)
         response = self._request()
         html = response.content.decode()
-        self.assertContains(response, "Los 3 de mayor valor, de 5.")
+        self.assertNotContains(response, "de mayor valor")
         self.assertContains(response, "2 depósitos más</strong> por $ 21")
         ghost = html[html.index('class="jdr-ghost"') :]
         ghost = ghost[: ghost.index("</tr>")]
@@ -540,6 +540,14 @@ class DetailPageTests(TestCase):
         services = html.index('id="services-title"')
         self.assertLess(html.index('id="jdr-scope-current"'), guide)
         self.assertLess(guide, services)
+        # Last, before the footer: a search for another number, submitting to
+        # the consolidated /resultados/ (every radar), empty, without the hint.
+        again = html[html.index('id="search-again-title"') :]
+        self.assertLess(services, html.index('id="search-again-title"'))
+        self.assertIn('action="/resultados/"', again)
+        self.assertIn('value=""', again)
+        self.assertNotIn("dígito de verificación", again)
+        self.assertNotContains(response, "Según la publicación")
         # Removed on purpose (D31): the sticky bar, the three steps, the
         # bottom search banner, the channel name and any promise of the full list.
         for removed in (
@@ -637,12 +645,16 @@ class DetailPageTests(TestCase):
         self.assertIn('class="jdr-ghost"', history_html)
         self.assertIn("20 depósitos más</strong> por $ 200.190", history_html)
         self.assertIn("3 de 23", history_html)
-        # The history's own contact, once, with no promise of what it delivers.
+        # «Consultar el histórico», once, scrolls down to the services'
+        # contact: no WhatsApp link of its own, no promise of what it delivers.
         self.assertEqual(history_html.count("Consultar el histórico"), 1)
-        self.assertIn(
-            "informaci%C3%B3n%20sobre%20los%20dep%C3%B3sitos%20de%20publicaciones%20anteriores",
-            history_html,
-        )
+        self.assertIn('href="#servicios">Consultar el histórico', history_html)
+        # Each scope tab says it opens: «Ver …» on the other one, «Detalles» on the selected one.
+        self.assertIn('jdr-scope-go-off">Ver publicaciones anteriores', html)
+        self.assertEqual(html.count('jdr-scope-go-on">Detalles'), 2)
+        self.assertNotIn("publicaciones%20anteriores", html)
+        self.assertEqual(html.count("wa.me/"), 1)
+        self.assertNotIn("de mayor valor", history_html)
         self.assertNotIn("análisis de su evolución", html)
         self.assertNotIn("Le enviamos", html)
         self.assertIn("pub=ninguna", history_html)
@@ -666,7 +678,6 @@ class DetailPageTests(TestCase):
         html = self._request().content.decode()
         self.assertIn("pub=2025-1", html)
         self.assertIn("pub=2017-1", html)
-        self.assertIn("Las 3 más recientes", html)
         # Nothing older: the list just ends.
         self.assertNotIn("jdr-pub-ghost", html)
         # A fourth, older publication is not listed (nor counted), though it

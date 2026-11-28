@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-11-27.
+Last updated: 2026-11-28.
 
 ---
 
@@ -296,6 +296,22 @@ deposits; we verify which ones are yours," never "this money is yours."
   Still open (from D29): who answers WhatsApp and how fast while a window
   is running; whether the services' item 02/03 can be delivered to a client
   today.
+  *(Amended 2026-11-28, after outside feedback that the scope cards did not
+  read as clickable; reviewed on the design canvas first:* each scope tab
+  ends in a line that says it opens — «Ver publicaciones anteriores →» /
+  «Ver publicación vigente →» on the unselected one, «Detalles ↓» on the
+  selected one, which also points down at its panel. «Consultar el
+  histórico» is no longer a WhatsApp link: it scrolls down to the services
+  like «Verificar estos depósitos ↓», so the page has **one** WhatsApp link,
+  «Conversar con Amud». The «Según la publicación(es)» label on the role
+  split and the «Los 3 de mayor valor, de N» / «Las 3 más recientes, con
+  sus tres depósitos de mayor valor» subtitles are gone. The search returns
+  at the bottom, reversing D31's «no search on this page»: a «Consultar otro
+  número» band after the services, before the footer — the home search
+  form, empty and without its hint, submitting to `/resultados/` so it asks
+  every radar rather than only judicial deposits. A single «Nueva
+  consulta» button was the alternative considered: one more click to
+  the same field.)*
 
 ### Architecture
 

@@ -47,10 +47,13 @@ publications, each opening to its three largest deposits, then a
 placeholder row when older ones exist.
 Then «Cómo leer este resultado», then Amud's services
 (`home/_services.html`): institutional copy, no cards or prices, and the
-page's one general contact, an outlined «Conversar con Amud» link to
-WhatsApp (`settings.CONTACT_WHATSAPP_NUMBER`). The history keeps its own
-«Consultar el histórico». There is no separate verification call to action
-any more (D31 removed «Solicitar detalle y verificación»).
+page's one contact, an outlined «Conversar con Amud» link to WhatsApp
+(`settings.CONTACT_WHATSAPP_NUMBER`). The preview's «Verificar estos
+depósitos ↓» and the history's «Consultar el histórico ↓» only scroll down to
+it (`#servicios`). There is no separate verification call to action any more
+(D31 removed «Solicitar detalle y verificación»). Last, before the footer,
+a «Consultar otro número» search (`home/_search_again.html`) that submits to
+`/resultados/`, so it asks every radar.
 The page never promises to deliver the full list of deposits, never counts
 the publications reviewed. No form, nothing stored: the visitor starts the
 conversation. `/resultados/` has no such button.

@@ -507,3 +507,17 @@ a.radar-list-item:hover::after {
   .services-title { font-size: 1.3rem; }
   .services-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Search for another number (home/_search_again.html), the last band before the footer */
+.search-again { background: var(--panel); border-top: 1px solid var(--hair); }
+.search-again-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; padding-top: 40px; padding-bottom: 40px; }
+.search-again-title { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.search-again-lead { margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+.search-again .search-form { flex: 0 1 480px; max-width: 480px; }
+.search-again .search-form-input { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 760px) {
+  .search-again-inner { flex-direction: column; align-items: stretch; padding-top: 28px; padding-bottom: 32px; }
+  .search-again-title { font-size: 1.1rem; }
+  .search-again .search-form { flex: none; max-width: none; flex-direction: column; }
+  .search-again .search-form-input, .search-again .search-form-btn { width: 100%; }
+}
