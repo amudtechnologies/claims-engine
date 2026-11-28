@@ -522,7 +522,7 @@ class DetailPageTests(TestCase):
         self.assertNotContains(response, "Solicitar detalle y verificación")
         # First appearance: no history; only the services' own contact.
         self.assertContains(response, "wa.me/", count=1)
-        self.assertContains(response, "conocer%20sus%20servicios")
+        self.assertContains(response, "dep%C3%B3sitos%20encontrados")
 
     # The one call to action, the reading guide and the services
 
@@ -588,7 +588,8 @@ class DetailPageTests(TestCase):
         self.assertContains(
             response,
             "consult%C3%A9%20el%20NIT%20890300279%20en%20Amud%20Technologies%20y%20quiero"
-            "%20conocer%20sus%20servicios",
+            "%20conocer%20m%C3%A1s%20detalles%20sobre%20los%20dep%C3%B3sitos%20encontrados"
+            "%20y%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20servicios.",
         )
         # Shown whoever was searched (the search serves everyone for now).
         self.result = dataclasses.replace(self.result, document_type="natural_person")

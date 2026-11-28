@@ -24,8 +24,13 @@ def _whatsapp(party_result, request_text: str) -> str:
 
 
 def _whatsapp_services_url(party_result) -> str:
-    """The services section's contact (D31), on every result."""
-    return _whatsapp(party_result, "conocer sus servicios")
+    """The services section's contact (D31), on every result — the page's only
+    WhatsApp link, so it asks about both the deposits found and the services."""
+    return _whatsapp(
+        party_result,
+        "conocer más detalles sobre los depósitos encontrados y recibir más "
+        "información sobre sus servicios",
+    )
 
 
 def _service_ld(request) -> dict:
