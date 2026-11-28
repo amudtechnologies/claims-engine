@@ -1,0 +1,1 @@
+{% if claimable %}<span class="jdr-tag jdr-tag--open"><span class="jdr-dot" aria-hidden="true"></span>Plazo abierto</span>{% elif hero.status == "no_reclamable" %}<span class="jdr-tag jdr-tag--closed">Plazo vencido</span>{% elif hero.status == "activo" %}<span class="jdr-tag jdr-tag--closed">Vigente</span>{% endif %}

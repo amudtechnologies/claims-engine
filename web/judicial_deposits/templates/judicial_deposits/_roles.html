@@ -1,0 +1,15 @@
+{% load home_extras %}
+{# The procedural-role split of one scope: a fact the source declares, never who owns the money (rule 6). #}
+<div class="jdr-role">
+  <div class="jdr-role-t">Rol en el proceso<span>{{ source_label }}</span></div>
+  <div class="jdr-role-body">
+    <div class="jdr-split" role="img" aria-label="Como demandante {{ plaintiff_share }} % del valor; como demandado {{ defendant_share }} %">
+      <span class="jdr-split-plaintiff" style="width: {{ plaintiff_pct }}%"></span>
+      <span class="jdr-split-defendant" style="width: {{ defendant_pct }}%"></span>
+    </div>
+    <div class="jdr-legend">
+      <span class="jdr-legend-item{% if not plaintiff_count %} is-zero{% endif %}"><span class="jdr-swatch jdr-swatch--plaintiff" aria-hidden="true"></span>Como demandante: <strong class="mono">{{ plaintiff_count|es_co_number }} depósito{{ plaintiff_count|pluralize }} · {{ plaintiff_amount|cop_for:mask_amounts }}</strong> <span class="mono">({{ plaintiff_share }}&nbsp;%)</span></span>
+      <span class="jdr-legend-item{% if not defendant_count %} is-zero{% endif %}"><span class="jdr-swatch jdr-swatch--defendant" aria-hidden="true"></span>Como demandado: <strong class="mono">{{ defendant_count|es_co_number }} depósito{{ defendant_count|pluralize }} · {{ defendant_amount|cop_for:mask_amounts }}</strong> <span class="mono">({{ defendant_share }}&nbsp;%)</span></span>
+    </div>
+  </div>
+</div>

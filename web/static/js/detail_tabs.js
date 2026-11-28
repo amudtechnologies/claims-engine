@@ -1,14 +1,23 @@
 (function () {
   "use strict";
 
-  // The detail page's chart tabs (judicial_deposits/_chart_tabs.html).
-  // Without this script every panel shows, one under the other, under its
-  // own title; with it, the panels become tabs (arrow keys move between them).
+  // The detail page's tabs: the two scopes (judicial_deposits/_scope.html)
+  // and, inside each, the chart cards (_chart_tabs.html). Without this
+  // script every panel shows, one under the other, under its own heading;
+  // with it, the panels become tabs (arrow keys move between them). A block
+  // only drives its own tabs, never those of a block nested inside it.
+  // `data-jdr-initial` names the tab that opens first (default: the first).
+  function own(block, selector) {
+    return Array.prototype.filter.call(block.querySelectorAll(selector), function (node) {
+      return node.closest("[data-jdr-tabs]") === block;
+    });
+  }
+
   function init() {
     document.querySelectorAll("[data-jdr-tabs]").forEach(function (block) {
-      var tablist = block.querySelector("[data-jdr-tablist]");
-      var tabs = Array.prototype.slice.call(block.querySelectorAll("[data-jdr-tab]"));
-      var panels = Array.prototype.slice.call(block.querySelectorAll("[data-jdr-panel]"));
+      var tablist = own(block, "[data-jdr-tablist]")[0];
+      var tabs = own(block, "[data-jdr-tab]");
+      var panels = own(block, "[data-jdr-panel]");
       if (!tablist || tabs.length < 2 || tabs.length !== panels.length) return;
 
       function select(index, focus) {
@@ -21,9 +30,10 @@
         if (focus) tabs[index].focus();
       }
 
+      var initial = parseInt(block.getAttribute("data-jdr-initial") || "0", 10);
       block.classList.add("is-tabbed");
       tablist.hidden = false;
-      select(0, false);
+      select(initial >= 0 && initial < tabs.length ? initial : 0, false);
       tabs.forEach(function (tab, i) {
         tab.addEventListener("click", function () { select(i, false); });
         tab.addEventListener("keydown", function (event) {
@@ -39,6 +49,12 @@
         });
       });
     });
+
+    // A link to "#jd-publicaciones" lands on the list, now visible again.
+    if (window.location.hash) {
+      var target = document.getElementById(window.location.hash.slice(1));
+      if (target) target.scrollIntoView();
+    }
   }
 
   if (document.readyState === "loading") {

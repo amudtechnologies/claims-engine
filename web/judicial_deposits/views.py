@@ -23,17 +23,14 @@ def _whatsapp(party_result, request_text: str) -> str:
     return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
 
 
-def _whatsapp_url(party_result, many: bool = True) -> str:
-    """The open-window call to action (D29, D30): detail and verification."""
-    found = (
-        "los depósitos judiciales encontrados" if many else "el depósito judicial encontrado"
-    )
-    return _whatsapp(party_result, f"solicitar el detalle y la verificación de {found}")
-
-
 def _whatsapp_history_url(party_result) -> str:
-    """The history's contact, whatever the window state (D29)."""
+    """The history's contact, whatever the window state (D29, D31)."""
     return _whatsapp(party_result, "información sobre los depósitos de publicaciones anteriores")
+
+
+def _whatsapp_services_url(party_result) -> str:
+    """The services section's contact (D31), on every result."""
+    return _whatsapp(party_result, "conocer sus servicios")
 
 
 def _service_ld(request) -> dict:
@@ -95,10 +92,11 @@ def index(request):
 
 
 def detail(request):
-    """This radar's detail for one document number (D29, D30): the latest
-    publication (or, when absent from it, the last one it appears in) as the
-    page's lead block, with the open-window call to action beside it and a
-    masked preview of its largest deposits; then the history with its charts.
+    """This radar's detail for one document number (D29, D30, D31): two
+    scopes behind tabs — the latest publication (or, when absent from it,
+    the last one it appears in) and the previous publications — each with
+    its indicators, procedural-role split and cards; then how to read the
+    result, the open-window call to action and Amud's services.
     No match: what was searched, a new search and what to check first."""
     raw_document_number = request.GET.get("nit", "").strip()
     if not raw_document_number:
@@ -118,11 +116,12 @@ def detail(request):
     latest_period = party_search.latest_published_period()
     context["latest_period"] = latest_period
     periods = party_search.published_periods()
+    if periods:
+        context["coverage_first"], context["coverage_last"] = periods[0], periods[-1]
     party_result = party_search.search_party(raw_document_number)
     context["party_result"] = party_result
     if not party_result:
         context["searched_number"] = party_search.normalize_document_number(raw_document_number)
-        context["corpus_publications"] = len(periods)
         context["corpus_deposits"] = party_search.total_observation_count()
         return render(request, "judicial_deposits/detail.html", context)
     # A natural person's amounts show only their first two digits.
@@ -135,7 +134,7 @@ def detail(request):
     current = party_search.current_publication(party_result, latest_period)
     context["current"] = current
     context["first_appearance"] = party_search.is_first_appearance(party_result, latest_period)
-    # The lead block: the latest publication, or else the last one it appears in.
+    # The first scope: the latest publication, or else the last one it appears in.
     hero = current
     if current is None and party_result.last_period:
         hero = party_search.publication(party_result, party_result.last_period)
@@ -147,8 +146,9 @@ def detail(request):
         total = summary.total_amount_cop
         context["plaintiff_pct"] = _pct(summary.plaintiff_amount_cop, total)
         context["defendant_pct"] = _pct(summary.defendant_amount_cop, total)
+        context["plaintiff_share"] = _share(summary.plaintiff_amount_cop, total)
+        context["defendant_share"] = _share(summary.defendant_amount_cop, total)
         context["claimable"] = hero is current and current.claimable
-        context["whatsapp_url"] = _whatsapp_url(party_result, many)
         days_left = hero.business_days_left if context["claimable"] else None
         if days_left and days_left <= CLAIM_WINDOW_DAYS:
             elapsed = CLAIM_WINDOW_DAYS - days_left
@@ -156,14 +156,20 @@ def detail(request):
         context["window_days"] = CLAIM_WINDOW_DAYS
         if context["claimable"]:
             context["deposit_preview"] = preview.build_preview(summary.deposits, masked=masked)
-        context["hero_tabs"] = insights.chart_tabs(
-            insights.current_publication_charts(party_result.deposits, periods, hero.period),
-            summary.deposits,
-            "publicado",
-            money,
+        context["hero_change"] = insights.period_change(
+            party_result.deposits, periods, hero.period
         )
+        context["hero_top_department"] = insights.top_department(summary.deposits)
+        context["hero_tabs"] = insights.distribution_tabs(summary.deposits, "publicado", money)
     context["whatsapp_history_url"] = _whatsapp_history_url(party_result)
+    context["whatsapp_services_url"] = _whatsapp_services_url(party_result)
     _add_history(request, context, party_result, periods, latest_period, money)
+    # The history scope opens first when the visitor just opened or closed
+    # one of its publications (the list is driven by the query string).
+    context["history_first"] = "pub" in request.GET or not hero
+    context["has_history"] = bool(context["history_summary"].deposits) or context[
+        "first_appearance"
+    ]
 
     return render(request, "judicial_deposits/detail.html", context)
 
@@ -177,6 +183,11 @@ def _pct(part: int, whole: int) -> str:
     return f"{100 * part / whole:.1f}" if whole else "0"
 
 
+def _share(part: int, whole: int) -> str:
+    """The role split's share as es-CO copy ("97,2")."""
+    return _pct(part, whole).replace(".", ",")
+
+
 def _is_natural_person(party_result) -> bool:
     """A natural person's page masks every column of its deposit tables."""
     return party_result.document_type == "natural_person"
@@ -187,36 +198,66 @@ CLOSED = "ninguna"
 
 
 def _add_history(request, context, party_result, periods, latest_period, money) -> None:
-    """The "Publicaciones anteriores" block: every publication except the
-    latest one (its deposits are the block above), its chart tabs, and the
-    per-publication list (three deposits each) driven by the query string
-    (history.py)."""
+    """The "Publicaciones anteriores" scope: every publication except the
+    latest one (its deposits are the first scope), its indicators, the
+    evolution and distribution cards (over the whole history), and the list
+    of the three most recent publications, each opening to three deposits,
+    driven by the query string (history.py)."""
     previous = [d for d in party_result.deposits if d.period != latest_period]
     summary = dataclasses.replace(party_result, deposits=previous)
     context["history_summary"] = summary
     if not previous:
         return
-    previous_periods = [p for p in periods if p != latest_period]
-    context["history_tabs"] = insights.chart_tabs(
-        insights.history_charts(previous, previous_periods, None), previous, "histórico", money
-    )
+    total = summary.total_amount_cop
+    context["history_plaintiff_pct"] = _pct(summary.plaintiff_amount_cop, total)
+    context["history_defendant_pct"] = _pct(summary.defendant_amount_cop, total)
+    context["history_plaintiff_share"] = _share(summary.plaintiff_amount_cop, total)
+    context["history_defendant_share"] = _share(summary.defendant_amount_cop, total)
+    context["history_big_count"] = insights.big_deposit_count(previous)
+    context["history_top_department"] = insights.top_department(previous)
+    context["history_tabs"] = insights.distribution_tabs(previous, "histórico", money)
+    if len(previous) >= insights.min_findings():
+        # Evolution over every publication, the latest one included and
+        # highlighted, so the history reads against what is open today.
+        in_latest = any(d.period == latest_period for d in party_result.deposits)
+        context["evolution_tabs"] = insights.evolution_tabs(
+            party_result.deposits, periods, latest_period if in_latest else None
+        )
+        if periods:
+            context["evolution_subtitle"] = (
+                "Valor y depósitos publicados en cada publicación, "
+                f"de {periods[0]} a {periods[-1]}."
+            )
 
     groups = history.publication_groups(previous)
-    context["history_appearances"] = len(groups)
-    context["history_publications"] = len(previous_periods)
     if groups:
         context["history_first_period"] = groups[-1].period
         context["history_last_period"] = groups[0].period
-    # Only the most recent publications are listed; the older ones are a
-    # count behind the history's contact (D29).
+        span = groups[-1].period
+        if groups[0].period != span:
+            span += f" a {groups[0].period}"
+        context["history_span"] = span
+        context["history_peak"] = max(groups, key=lambda group: group.amount_cop)
+        closings = [group.closes_on for group in groups if group.closes_on]
+        if closings:
+            context["history_closed_from"] = min(closings)
+            context["history_closed_to"] = max(closings)
+    # Only the most recent publications are listed, each opening to its
+    # largest deposits (D29, D31); the rest is behind "Consultar el histórico".
     visible = groups[: history.VISIBLE_PUBLICATIONS]
-    hidden = groups[len(visible) :]
+    context["no_court_account_periods"] = sorted(
+        group.period for group in visible if not group.has_court_accounts
+    )
+    expandable = {group.period for group in visible}
+    # Older ones exist: the list ends in a data-free placeholder row, never
+    # a count of them.
+    context["more_publications"] = len(groups) > len(visible)
     # The most recent publication opens by default. Closing it sends
     # pub=ninguna, which matches no publication, so nothing reopens.
     opened = request.GET.get("pub") if "pub" in request.GET else (
-        visible[0].period if visible else None
+        groups[0].period if groups else None
     )
-    if not any(group.period == opened for group in visible):
+    if opened not in expandable:
         opened = None
 
     def url(**params) -> str:
@@ -226,25 +267,17 @@ def _add_history(request, context, party_result, periods, latest_period, money) 
     context["publication_rows"] = [
         {
             "group": group,
+            "expandable": group.period in expandable,
             "open": group.period == opened,
             "url": url(pub=CLOSED if group.period == opened else group.period),
         }
         for group in visible
     ]
-    context["hidden_publications"] = len(hidden)
-    if hidden:
-        context["hidden_first_period"] = hidden[-1].period
-        context["hidden_last_period"] = hidden[0].period
-    # The history's contact promises an analysis only where there is enough
-    # to analyse (the charts' own threshold) and never for a natural person.
-    context["history_offers_analysis"] = (
-        not _is_natural_person(party_result) and len(previous) >= insights.min_findings()
-    )
     if opened:
         rows = history.publication_sample(
             previous, opened, masked=_is_natural_person(party_result)
         )
-        group = next(group for group in visible if group.period == opened)
+        group = next(group for group in groups if group.period == opened)
         context["history_rows"] = rows
         context["history_total"] = group.deposit_count
         context["history_remaining_count"] = group.deposit_count - len(rows)

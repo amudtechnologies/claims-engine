@@ -10,7 +10,7 @@
         <p class="jdr-party-meta mono">Número consultado <strong>{{ searched_number|default:raw_document_number }}</strong></p>
       </div>
     </div>
-    <p class="jdr-none-text">Revisamos las <strong>{{ corpus_publications|es_co_number }} publicaciones</strong> de la Rama Judicial, con <strong class="mono">{{ corpus_deposits|es_co_number }} depósitos</strong>, y este número no aparece en ninguna.</p>
+    <p class="jdr-none-text">Revisamos las publicaciones de la Rama Judicial{% if coverage_first %} desde {{ coverage_first }}{% endif %}, con <strong class="mono">{{ corpus_deposits|es_co_number }} depósitos</strong>, y este número no aparece en ninguna.</p>
     <p class="jdr-none-note">Eso no descarta que existan depósitos a su nombre: solo indica que no aparecen en las publicaciones revisadas hasta ahora.</p>
 
     <form class="jdr-none-form" action="{% url 'home:results' %}" method="get" role="search">

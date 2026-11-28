@@ -1,6 +1,6 @@
 """The detail page's "Publicaciones anteriores" list: one summary row per
-publication, and, when one is opened, its three largest deposits followed by
-a WhatsApp contact for the rest.
+publication, and, when one of the most recent is opened, its three largest
+deposits.
 
 Built server-side per request from the visitor's query string (`pub`),
 so the page never ships a party's whole history: a NIT with 1.400+
@@ -22,10 +22,9 @@ from .party_search import Deposit
 
 # Deposits listed per opened publication.
 SAMPLE_SIZE = 3
-# Publications listed; older ones only as a count behind "Contactar".
+# Publications listed (the most recent), each opening to a sample of its
+# deposits (D29, D31); the rest only behind "Consultar el histórico".
 VISIBLE_PUBLICATIONS = 3
-
-ROLE_LABELS = {"plaintiff": "Demandante", "defendant": "Demandado"}
 
 
 @dataclass(frozen=True)
@@ -35,6 +34,9 @@ class PublicationGroup:
     deposit_count: int
     court_count: int
     amount_cop: int
+    # False when the publication carries no judicial account at all
+    # (2018-1, 2018-2): its court count then means nothing.
+    has_court_accounts: bool = True
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,7 @@ def publication_groups(deposits: list[Deposit]) -> list[PublicationGroup]:
                 deposit_count=len(members),
                 court_count=len({d.court_account or d.court_office for d in members}),
                 amount_cop=sum(d.amount_cop for d in members),
+                has_court_accounts=any(d.court_account for d in members),
             )
         )
     return groups
@@ -99,7 +102,7 @@ def publication_sample(
             deposit_no=preview.mask_digits(d.deposit_no, preview.DEPOSIT_NO_VISIBLE),
             court_account=preview.mask_digits(d.court_account, preview.COURT_ACCOUNT_VISIBLE),
             constituted_on=preview.mask_date(d.constituted_on),
-            role=preview.MASK * 10 if masked else ROLE_LABELS.get(d.procedural_role, "—"),
+            role=preview.MASKED_ROLE if masked else preview.role_label(d.procedural_role),
             amount=preview.mask_amount(d.amount_cop) if masked else cop(d.amount_cop),
             amount_cop=d.amount_cop,
         )

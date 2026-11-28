@@ -13,6 +13,7 @@ block's totals. A deposit missing the field a chart groups by goes to
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
@@ -382,3 +383,79 @@ def chart_tabs(
             label = "Frente a " + chart.bars[0].label
             tabs.append(ChartTab(chart, label, chart.summary + "."))
     return tabs
+
+
+# THE DETAIL PAGE'S INDICATORS AND CARDS (D31)
+#
+# The redesigned detail page reads its indicator subtitles and its two kinds
+# of chart card off the same aggregations as above — never a new figure.
+
+
+@dataclass(frozen=True)
+class PeriodChange:
+    """A publication next to the one right before it in the corpus."""
+
+    previous_period: str
+    # Signed es-CO percentages ("−26,9 %"), or None when the party did not
+    # appear in the previous publication (nothing to compare against).
+    amount_change: str | None
+    count_change: str | None
+
+
+def period_change(
+    deposits: list[Deposit], periods: list[str], period: str
+) -> PeriodChange | None:
+    """`by_previous_period`'s comparison, as the two indicators' subtitles."""
+    chart = by_previous_period(deposits, periods, period)
+    if chart is None:
+        return None
+    previous, current = chart.bars
+    if not previous.count:
+        return PeriodChange(previous.label, None, None)
+    return PeriodChange(
+        previous.label,
+        _change(current.amount_cop, previous.amount_cop),
+        _change(current.count, previous.count),
+    )
+
+
+@dataclass(frozen=True)
+class TopGroup:
+    label: str
+    share: int  # percent of the value, rounded
+
+
+def top_department(deposits: list[Deposit]) -> TopGroup | None:
+    """The department holding the most value, with its share — the
+    department chart's first real bar (never "Otros" or "Sin dato")."""
+    chart = by_department(deposits)
+    top = next((bar for bar in chart.bars if bar.label not in (OTHERS, NO_DATA)), None)
+    if top is None:
+        return None
+    return TopGroup(top.label, _share(top.amount_cop, chart.total_amount_cop))
+
+
+def big_deposit_count(deposits: list[Deposit]) -> int:
+    """Deposits of $ 10 M or more — the amount-range insight's threshold."""
+    return sum(1 for deposit in deposits if deposit.amount_cop >= BIG_DEPOSIT_COP)
+
+
+def distribution_tabs(
+    deposits: list[Deposit], scope: str, money: Callable[[int], str]
+) -> list[ChartTab] | None:
+    """The "Distribución" card: department and amount range of `deposits`,
+    or None below `min_findings()`."""
+    if len(deposits) < min_findings():
+        return None
+    return chart_tabs([by_department(deposits), by_amount_range(deposits)], deposits, scope, money)
+
+
+def evolution_tabs(
+    deposits: list[Deposit], periods: list[str], highlighted: str | None
+) -> list[ChartTab]:
+    """The "Evolución por publicación" card: one column per publication,
+    measured by value and by deposit count, the latest one highlighted.
+    The caller applies the threshold (on the history's own deposits)."""
+    chart = by_period(deposits, periods, highlighted)
+    by_amount = dataclasses.replace(chart, measure="amount")
+    return [ChartTab(by_amount, "Valor", ""), ChartTab(chart, "Depósitos", "")]

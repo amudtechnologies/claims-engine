@@ -1,0 +1,10 @@
+{# A compact new search (D31), under the party's name on narrow screens (wide ones keep the nav's "Consultar gratis"). Same target and behaviour (static/js/search.js) as the home search. #}
+<form class="jdr-search {{ search_class }}" method="get" action="{% url 'home:results' %}" role="search" data-search-form>
+  <label class="visually-hidden" for="{{ search_id }}">Consultar otro NIT o cédula</label>
+  <input class="jdr-search-input" id="{{ search_id }}" type="text" name="nit" placeholder="Consultar otro NIT o cédula" inputmode="numeric" autocomplete="off" required>
+  <button type="submit" class="btn btn-primary jdr-search-btn">
+    <span class="btn-label">Consultar</span>
+    <span class="btn-spinner" aria-hidden="true"></span>
+  </button>
+  <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
+</form>

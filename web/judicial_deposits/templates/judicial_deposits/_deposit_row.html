@@ -1,0 +1,9 @@
+<tr{% if fade %} class="jdr-fade-{{ fade }}"{% endif %}>
+  <td class="mono jdr-amt" data-label="Valor">{{ row.amount }}</td>
+  <td data-label="Juzgado">{{ row.court }}</td>
+  <td data-label="Ciudad">{{ row.city }}</td>
+  <td class="mono jdr-mk" data-label="N.º de depósito">{{ row.deposit_no }}</td>
+  <td class="mono jdr-mk" data-label="Cuenta judicial">{{ row.court_account }}</td>
+  <td class="mono jdr-mk" data-label="Constituido">{{ row.constituted_on }}</td>
+  <td data-label="Rol"><span class="jdr-roletag">{{ row.role }}</span></td>
+</tr>

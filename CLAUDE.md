@@ -35,18 +35,25 @@ live S3: `core/` Parquet isn't partitioned by `party_id`, so a filtered read
 against the real bucket range-scans most of the file over HTTP (15-50s per
 query, measured); the same query against a local copy is sub-100ms.
 
-The approved call to action (D29, redesigned by D30): while the latest
-publication's claim window is open, the radar detail page leads with the
-published value and an action panel ending in one «Solicitar detalle y
-verificación» link to WhatsApp (`settings.CONTACT_WHATSAPP_NUMBER`), then a
-masked deposit preview (`judicial_deposits/preview.py`) — the three largest
-deposits, the first readable, the next two faded with court and city masked
-and amounts cut to two digits, all masked server-side, never the
-counterparty — ending in the same link. The history lists the three most
-recent previous publications (each opened one shows its three largest
-deposits, masked the same way) and ends in «Consultar el histórico». No form,
-nothing stored: the visitor starts the conversation. `/resultados/` has no
-such button.
+The detail page is a consultation tool, not a landing (D31, which redesigns
+D30). Two scopes behind tabs — the latest publication and the previous ones —
+each with its indicators, procedural-role split and cards. The latest one
+shows a masked deposit preview (`judicial_deposits/preview.py`) while its
+claim window is open: the three largest deposits, the first readable, the
+next two fading with court and city masked and amounts cut to two digits, a
+data-free placeholder row when there are more, all masked server-side, never
+the counterparty. The history lists only the three most recent previous
+publications, each opening to its three largest deposits, then a
+placeholder row when older ones exist.
+Then «Cómo leer este resultado», then Amud's services
+(`home/_services.html`): institutional copy, no cards or prices, and the
+page's one general contact, an outlined «Conversar con Amud» link to
+WhatsApp (`settings.CONTACT_WHATSAPP_NUMBER`). The history keeps its own
+«Consultar el histórico». There is no separate verification call to action
+any more (D31 removed «Solicitar detalle y verificación»).
+The page never promises to deliver the full list of deposits, never counts
+the publications reviewed. No form, nothing stored: the visitor starts the
+conversation. `/resultados/` has no such button.
 
 Phases 0–4 (profiling → canonical model → ingestion → identity → lifecycle) are
 done. Phase 5 (external enrichment) is in progress. Phase 6 (role inference) is

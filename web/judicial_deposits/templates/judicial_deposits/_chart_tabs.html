@@ -1,23 +1,26 @@
-{# A block's charts as tabs (insights.chart_tabs, D30): each opens with one plain sentence read off its own aggregation. Without JavaScript every panel shows, one under the other, under its own title; static/js/detail_tabs.js turns them into tabs. `title`/`period` name the panel; `muted` greys the bars (a closed window or the history); `nested` drops the outer section (inside the history's card). #}
-{% if not nested %}<section class="jdr-sec" aria-labelledby="jdr-tabs-{{ tabs_scope }}-title">
-  <div class="wrap">{% endif %}
-    <div class="jdr-panel{% if muted %} is-muted{% endif %}" data-jdr-tabs>
-      <h{% if nested %}3{% else %}2{% endif %} id="jdr-tabs-{{ tabs_scope }}-title" class="jdr-panel-title serif">{{ title }}{% if period %} <span class="jdr-nowrap">{{ period }}</span>{% endif %}</h{% if nested %}3{% else %}2{% endif %}>
+{# One chart card (insights.chart_tabs, D30, D31): a title, a segmented control and one panel per chart, each opening with one plain sentence read off its own aggregation. Without JavaScript every panel shows, one under the other, under its own title; static/js/detail_tabs.js turns them into tabs. `muted` greys the bars (a closed window or the history) — a highlighted bar (the latest publication) keeps its colour; `legend_period` adds the legend for it. #}
+<section class="jdr-box jdr-chartbox{% if muted %} is-muted{% endif %}" aria-labelledby="jdr-tabs-{{ tabs_scope }}-title" data-jdr-tabs>
+  <div class="jdr-box-head">
+    <div>
+      <h2 id="jdr-tabs-{{ tabs_scope }}-title" class="jdr-h3">{{ title }}</h2>
       {% if subtitle %}<p class="jdr-sub">{{ subtitle }}</p>{% endif %}
-      <div class="jdr-tabs" role="tablist" aria-label="Vista del análisis" hidden data-jdr-tablist>
-        {% for tab in tabs %}
-          <button type="button" role="tab" class="jdr-tab" id="jdr-tab-{{ tabs_scope }}-{{ forloop.counter }}" aria-controls="jdr-panel-{{ tabs_scope }}-{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-jdr-tab>{{ tab.label }}</button>
-        {% endfor %}
-      </div>
+    </div>
+    <div class="jdr-seg" role="tablist" aria-label="{{ tablist_label }}" hidden data-jdr-tablist>
       {% for tab in tabs %}
-        <div class="jdr-tabpanel" role="tabpanel" id="jdr-panel-{{ tabs_scope }}-{{ forloop.counter }}" aria-labelledby="jdr-tab-{{ tabs_scope }}-{{ forloop.counter }}" data-jdr-panel>
-          <h3 class="jdr-tabpanel-title">{{ tab.label }}</h3>
-          {% if tab.insight %}<p class="jdr-insight">{{ tab.insight }}</p>{% endif %}
-          <div class="jd-chart jd-chart--{{ tab.chart.orientation }}">
-            {% include "judicial_deposits/_chart_figure.html" with chart=tab.chart chart_scope=tabs_scope in_tab=True %}
-          </div>
-        </div>
+        <button type="button" role="tab" class="jdr-seg-btn" id="jdr-tab-{{ tabs_scope }}-{{ forloop.counter }}" aria-controls="jdr-panel-{{ tabs_scope }}-{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-jdr-tab>{{ tab.label }}</button>
       {% endfor %}
     </div>
-{% if not nested %}  </div>
-</section>{% endif %}
+  </div>
+  {% for tab in tabs %}
+    <div class="jdr-tabpanel" role="tabpanel" id="jdr-panel-{{ tabs_scope }}-{{ forloop.counter }}" aria-labelledby="jdr-tab-{{ tabs_scope }}-{{ forloop.counter }}" data-jdr-panel>
+      <h3 class="jdr-tabpanel-title">{{ tab.label }}</h3>
+      {% if tab.insight %}<p class="jdr-insight">{{ tab.insight }}</p>{% endif %}
+      <div class="jd-chart jd-chart--{{ tab.chart.orientation }}">
+        {% include "judicial_deposits/_chart_figure.html" with chart=tab.chart chart_scope=tabs_scope in_tab=True %}
+      </div>
+    </div>
+  {% endfor %}
+  {% if legend_period %}
+    <p class="jdr-chart-legend"><span><span class="jdr-swatch jdr-swatch--muted" aria-hidden="true"></span>Publicaciones anteriores (plazo vencido)</span><span><span class="jdr-swatch jdr-swatch--current" aria-hidden="true"></span>{{ legend_period }}, publicación vigente</span></p>
+  {% endif %}
+</section>

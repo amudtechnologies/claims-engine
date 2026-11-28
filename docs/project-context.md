@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-11-25.
+Last updated: 2026-11-27.
 
 ---
 
@@ -228,6 +228,75 @@ deposits; we verify which ones are yours," never "this money is yours."
   personalized-investigation contact on the no-match page, and alerts when a
   number appears in a future publication (would store data — a separate
   decision under Law 1581).
+
+- **D31.** (2026-11-27) Detail page as a consultation tool, plus a services
+  section. Redesigns D30's layout; reviewed and approved on a design canvas
+  before any code. Brief: the data leads, not commercial messages — sober,
+  dense, the call to action discreet and once. What changed:
+  - **Two scopes behind tabs.** «Publicación vigente» and «Publicaciones
+    anteriores», each tab already showing its value and status (plazo
+    abierto / plazos vencidos), so the open window and the closed history
+    never read as one total. Each scope: indicators (value, deposits,
+    courts, claim window — the comparison with the previous publication is
+    now the value/deposit indicators' subtitle, not a chart tab), the
+    procedural-role split, and full-width cards.
+  - **Preview.** Same masking as D30, plus a «Rol» column (masked for a
+    natural person). Rows fade out and, when there are more deposits, a
+    data-free placeholder row fades after them, so the table reads as the
+    start of a longer list. No copy explains the masking (the dots show it).
+  - **History.** The three most recent previous publications listed with
+    their totals, each opening to three deposits (D29's limit, unchanged),
+    then — when older ones exist — a data-free placeholder row that fades
+    out, like the deposit tables';
+    the older ones are neither listed nor counted (the user removed the
+    «N publicaciones más» line along with every publication count) — they
+    stay in the indicators, the evolution chart and «Consultar el
+    histórico». Courts «s. d.» where a listed publication has no judicial
+    account (2018-1, 2018-2). Evolution chart over every publication, the latest
+    highlighted, by value or by deposit count.
+  - **Removed.** The three steps («Qué sigue»), the mobile duplicate block,
+    the sticky bar, the bottom «¿Desea consultar otro número?» banner (a
+    compact search sits under the name on phones; wide screens keep the
+    nav's «Consultar gratis» — no search in the nav), every
+    count of publications reviewed (also on the no-match page), the words
+    «listados semestrales», and «Por WhatsApp» under the button.
+  - **No promise of the full list.** Every «listado completo» / «detalle
+    completo» / «le enviamos» copy is gone, and so is D30's promised
+    «análisis de su evolución, juzgados y montos» — closing D30's open
+    question by not promising it.
+  - **No separate verification call to action.** D30's «Solicitar detalle y
+    verificación» panel (with its «¿Cuáles de estos depósitos le
+    corresponden?» heading) is removed: it competed with the services
+    section, which already offers verification and recovery. The page's
+    contacts are «Conversar con Amud», once, in the services, and the
+    history's «Consultar el histórico», once, under the publications list —
+    at most two WhatsApp links instead of five. The open-window preview's
+    footer carries «Verificar estos depósitos ↓», an anchor down to the
+    services (`#servicios`), not a link out.
+  - **Two backgrounds.** The result sits on the page ground (grey, white
+    cards); the services are a full-width white band of their own above the
+    footer, so the company presentation never reads as part of the result.
+  - **Services section** (`home/_services.html`), last, after the results:
+    «Identificamos dinero. Facilitamos su recuperación.» and four
+    capabilities — identification of deposits, structured judicial
+    information, follow-up of judicial processes, management of recovery.
+    Institutional, no cards, icons, prices or figures; one outlined
+    «Conversar con Amud» link to WhatsApp whose message names the number
+    consulted and asks about the services (added at the user's request,
+    shown on every result, whatever the window state). Follow-up reads as
+    monitoring («Monitoreamos de forma periódica los procesos … que usted
+    nos indique») — a service run on the processes a client names, never described as automatic, real-time or with alerts, since no
+    automated monitoring system exists; item 04 names «la verificación de titularidad».
+    Audience: anyone. The copy first spoke to «empresas y organizaciones»;
+    the user then had «entidad», «organización» and «empresas» removed so
+    it reads as open to any person, company or institution. The search
+    itself still serves every number, natural persons included (D28) —
+    limiting it is a future decision, not this one — and the section shows
+    on every result.
+  Not changed: `/resultados/`, the masking rules, nothing stored, no form.
+  Still open (from D29): who answers WhatsApp and how fast while a window
+  is running; whether the services' item 02/03 can be delivered to a client
+  today.
 
 ### Architecture
 

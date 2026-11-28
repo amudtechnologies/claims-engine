@@ -38,6 +38,10 @@ _SMALL_WORDS = {"de", "del", "la", "las", "el", "los", "y", "e", "en", "para"}
 _LEADING_CODE = re.compile(r"^\s*\d+\s*-?\s*(?=\D)")
 
 
+# The source's procedural role (a fact, never who owns the money).
+ROLE_LABELS = {"plaintiff": "Demandante", "defendant": "Demandado"}
+
+
 @dataclass(frozen=True)
 class PreviewRow:
     court: str
@@ -46,6 +50,8 @@ class PreviewRow:
     court_account: str
     constituted_on: str
     amount: str
+    # Procedural role, masked on a natural person's page.
+    role: str
 
 
 @dataclass(frozen=True)
@@ -119,9 +125,15 @@ def _readable(deposit: Deposit) -> PreviewRow:
         court_account=mask_digits(deposit.court_account, COURT_ACCOUNT_VISIBLE),
         constituted_on=mask_date(deposit.constituted_on),
         amount=cop(deposit.amount_cop),
+        role=role_label(deposit.procedural_role),
     )
 
 
+def role_label(procedural_role: str | None) -> str:
+    return ROLE_LABELS.get(procedural_role, "—")
+
+
+MASKED_ROLE = MASK * 10
 MASKED_CITY = MASK * 10
 # A natural person's page: court, city and amount keep only this many
 # leading letters / digits.
@@ -143,7 +155,9 @@ def masked_court(raw: str | None) -> str:
     return f"{court_display_name(raw).split()[0]} {MASK * 14}"
 
 
-def _masked_row(deposit: Deposit, hide_amount: bool = True) -> PreviewRow:
+def _masked_row(
+    deposit: Deposit, hide_amount: bool = True, hide_role: bool = True
+) -> PreviewRow:
     """Two leading letters / digits of court, city and amount; the numbers
     and date as in any other row. A natural person's rows, and a lone
     deposit's (one readable row would be the whole finding), which keeps
@@ -155,6 +169,7 @@ def _masked_row(deposit: Deposit, hide_amount: bool = True) -> PreviewRow:
         court_account=mask_digits(deposit.court_account, COURT_ACCOUNT_VISIBLE),
         constituted_on=mask_date(deposit.constituted_on),
         amount=mask_amount(deposit.amount_cop) if hide_amount else cop(deposit.amount_cop),
+        role=MASKED_ROLE if hide_role else role_label(deposit.procedural_role),
     )
 
 
@@ -168,6 +183,7 @@ def _faded(deposit: Deposit) -> PreviewRow:
         court_account=mask_digits(deposit.court_account, COURT_ACCOUNT_VISIBLE),
         constituted_on=mask_date(deposit.constituted_on),
         amount=mask_cop(deposit.amount_cop),
+        role=role_label(deposit.procedural_role),
     )
 
 
@@ -187,7 +203,7 @@ def build_preview(deposits: list[Deposit], masked: bool = False) -> DepositPrevi
     if not rest:
         # A single deposit is the whole finding: court and city masked; the
         # amount too only on a natural person's page.
-        visible = _masked_row(first, hide_amount=masked)
+        visible = _masked_row(first, hide_amount=masked, hide_role=masked)
     else:
         visible = _masked_row(first) if masked else _readable(first)
     return DepositPreview(
