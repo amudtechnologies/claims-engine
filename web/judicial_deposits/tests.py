@@ -19,24 +19,79 @@ from .templatetags.jd_charts import axis_ticks, cop_short
 class LandingTests(TestCase):
     def test_landing_renders_without_a_party_search(self):
         response = self.client.get("/depositos-judiciales/")
-        self.assertContains(response, '<h1 class="serif jd-title">Depósitos judiciales</h1>')
-        for section_id in ("transparencia", "preguntas"):
+        self.assertContains(response, '<h1 id="jdl-title" class="jdl-title serif">')
+        for section_id in ("buscar", "plazo", "reclamar", "preguntas"):
             self.assertContains(response, f'id="{section_id}"')
-        self.assertNotContains(response, 'id="por-que-amud"')
-        self.assertNotContains(response, 'id="como-funciona"')
-        self.assertContains(response, 'href="/#buscar" class="btn btn-primary btn-lg"')
-        # No search form here: every "Consultar" button goes to the home search.
+        # Its own search, twice (hero and closing band), straight to this
+        # radar's detail page — never the home's /resultados/ (D32).
+        self.assertContains(response, 'action="/depositos-judiciales/resultado/"', count=2)
         self.assertNotContains(response, 'action="/resultados/"')
-        self.assertNotContains(response, 'href="#consultar"')
-        # The product demo is always labelled as fictitious data.
-        self.assertContains(response, '<span class="jd-demo-badge mono">Demostración</span>')
-        self.assertContains(response, 'aria-label="Demostración de resultados con datos ficticios"')
-        self.assertNotContains(response, "pequeña comisión")
-        self.assertNotContains(response, "RESULTADO DE SU CONSULTA")
+        self.assertContains(response, 'name="nit"', count=2)
+        self.assertContains(response, ">Consultar depósitos<", count=2)
+        # The old fictitious demo and the per-request counter are gone.
+        self.assertNotContains(response, "Demostración")
+        self.assertNotContains(response, "Registros encontrados")
+        self.assertNotContains(response, "js-counter")
         # Structured data matches what the page shows: the service and its trail.
         self.assertContains(response, '"@type": "Service"')
         self.assertContains(response, "BreadcrumbList")
-        self.assertContains(response, "títulos judiciales")
+        self.assertContains(response, "título judicial")
+
+    def test_claim_section_shares_the_services_and_has_one_contact(self):
+        from home import services
+
+        response = self.client.get("/depositos-judiciales/")
+        html = response.content.decode()
+        claim = html[html.index('id="reclamar"') : html.index('id="preguntas"')]
+        # Claiming directly comes first, starting with finding out.
+        self.assertLess(claim.index("Por su cuenta"), claim.index("Con Amud"))
+        self.assertIn("<strong>Enterarse de que aparece</strong>", claim)
+        # The same services, in the same order, as the detail page (home/services.py).
+        self.assertIn(services.TITLE, claim)
+        positions = [claim.index(f"<strong>{title}</strong>") for title, _ in services.ITEMS]
+        self.assertEqual(positions, sorted(positions))
+        # The page's one contact, naming the radar (nobody searched a number).
+        self.assertEqual(html.count("wa.me/"), 1)
+        self.assertIn(
+            "text=Hola%2C%20quiero%20conocer%20los%20servicios%20de%20Amud%20sobre%20"
+            "dep%C3%B3sitos%20judiciales.",
+            claim,
+        )
+        self.assertIn(">Conversar con Amud</span>", claim)
+
+    def test_latest_publication_panel(self):
+        latest = corpus_stats.LatestPublication("2026-2", 65618, 35_784_171_853, 1463)
+        ClaimWindow.objects.create(
+            period="2026-2", opens_on=date(2026, 11, 19), closes_on=date(2026, 12, 17)
+        )
+        with (
+            mock.patch.object(core_cache, "is_synced", return_value=True),
+            mock.patch.object(corpus_stats, "latest_publication", return_value=latest),
+            mock.patch.object(corpus_stats, "corpus_charts", return_value=None),
+            mock.patch("django.utils.timezone.localdate", return_value=date(2026, 11, 28)),
+        ):
+            html = self.client.get("/depositos-judiciales/").content.decode()
+        self.assertIn("Publicación vigente", html)
+        self.assertIn("65.618", html)
+        self.assertIn("$ 35.784.171.853", html)
+        self.assertIn("Hasta el <strong class=\"mono\">17/12/2026</strong>", html)
+        self.assertIn("2026-2 · hasta el 17/12/2026", html)
+        # Opened 19/11, 13 business days left on 28/11: 7 segments elapsed.
+        self.assertEqual(html.count('<span class="is-elapsed">'), 7)
+        self.assertIn("de 20 días hábiles", html)
+        # Closed window: a neutral panel, no countdown, nothing on the timeline.
+        with (
+            mock.patch.object(core_cache, "is_synced", return_value=True),
+            mock.patch.object(corpus_stats, "latest_publication", return_value=latest),
+            mock.patch.object(corpus_stats, "corpus_charts", return_value=None),
+            mock.patch("django.utils.timezone.localdate", return_value=date(2027, 1, 10)),
+        ):
+            html = self.client.get("/depositos-judiciales/").content.decode()
+        self.assertIn("Última publicación", html)
+        self.assertIn("Plazo vencido", html)
+        self.assertIn("venció el <strong class=\"mono\">17/12/2026</strong>", html)
+        self.assertNotIn("jdl-segs", html)
+        self.assertNotIn("· hasta el", html)
 
     def test_landing_never_aggregates_the_corpus_per_request(self):
         # No precomputed file: no section, and the heavy query never runs.
@@ -565,13 +620,21 @@ class DetailPageTests(TestCase):
     def test_services_after_the_results(self):
         response = self._request()
         self.assertContains(response, "Identificamos dinero. Facilitamos su recuperación.")
-        for service in (
-            "Identificación de depósitos judiciales",
-            "Información judicial estructurada",
-            "Seguimiento de procesos judiciales",
-            "Gestión de recuperación de recursos",
-        ):
-            self.assertContains(response, service)
+        html = response.content.decode()
+        # In this order (D32): the free consultation folded into item 02,
+        # monitoring last.
+        positions = [
+            html.index(f"<h3>{service}</h3>")
+            for service in (
+                "Identificación de depósitos judiciales",
+                "Información estructurada y consulta gratuita",
+                "Gestión de recuperación de recursos",
+                "Seguimiento de procesos judiciales",
+            )
+        ]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('<span class="services-n mono">04</span>', html)
+        self.assertContains(response, "La consulta por NIT o cédula es gratuita")
         # Periodic monitoring — never sold as automated or real-time (no
         # such system exists).
         self.assertContains(
@@ -1102,19 +1165,27 @@ class RealCacheTests(TestCase):
     def test_landing_statistics_add_up_to_the_corpus_total(self):
         with tempfile.TemporaryDirectory() as tmp:
             stats_file = Path(tmp) / "corpus_stats.json"
-            with mock.patch.object(corpus_stats, "stats_path", return_value=stats_file):
+            latest_file = Path(tmp) / "latest_publication.json"
+            with (
+                mock.patch.object(corpus_stats, "stats_path", return_value=stats_file),
+                mock.patch.object(corpus_stats, "latest_path", return_value=latest_file),
+            ):
                 self.assertGreater(corpus_stats.write_slices(), 0)
+                self.assertEqual(
+                    corpus_stats.latest_publication().period,
+                    party_search.latest_published_period(),
+                )
                 response = self.client.get("/depositos-judiciales/")
         html = response.content.decode()
-        self.assertNotIn('class="proof"', html)
-        self.assertLess(html.index("Registros encontrados"), html.index('id="estadisticas"'))
-        self.assertLess(html.index('id="estadisticas"'), html.index('id="demostracion"'))
-        self.assertEqual(html.count('<details class="jd-chart jd-chart--'), 4)
-        # Only the first chart starts open; the rest are collapsed.
-        self.assertEqual(html.count('<details class="jd-chart jd-chart--vertical" open>'), 1)
-        self.assertEqual(html.count("open>"), 1)
+        self.assertLess(html.index('id="plazo"'), html.index('id="estadisticas"'))
+        self.assertLess(html.index('id="estadisticas"'), html.index('id="reclamar"'))
+        # Two cards of two tabs each; every tab's table totals the corpus.
+        self.assertEqual(html.count('class="jdr-box jdr-chartbox'), 2)
         total = cop(party_search.total_claim_amount_cop())
         self.assertEqual(html.count(f'<td class="mono">{total}</td>'), 4)
+        self.assertIn(f'<span class="jdl-kpi-v">{total}</span>', html)
+        self.assertIn("fue el año de mayor valor publicado", html)
+        self.assertIn("del valor publicado.", html)
 
     def test_890300279_figures(self):
         ClaimWindow.objects.create(

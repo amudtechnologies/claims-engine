@@ -46,7 +46,8 @@ the counterparty. The history lists only the three most recent previous
 publications, each opening to its three largest deposits, then a
 placeholder row when older ones exist.
 Then «Cómo leer este resultado», then Amud's services
-(`home/_services.html`): institutional copy, no cards or prices, and the
+(`home/_services.html`, copy in `home/services.py`, shared with the radar
+landing per D32): institutional copy, no cards or prices, and the
 page's one contact, an outlined «Conversar con Amud» link to WhatsApp
 (`settings.CONTACT_WHATSAPP_NUMBER`). The preview's «Verificar estos
 depósitos ↓» and the history's «Consultar el histórico ↓» only scroll down to
@@ -187,7 +188,10 @@ Adding a radar means adding an app and registering it; the shell is not edited.
   `core/party` data, the same whichever radar reports it. `home` never imports a
   specific radar.
 - `judicial_deposits` — the first radar. `/depositos-judiciales/` is its
-  info-only landing page (what it is, aggregate stats);
+  landing (D32): its own search straight to the detail page, the latest
+  publication's claim window, the legal timeline, corpus figures, claiming
+  directly or with Amud (the shared services and one «Conversar con Amud»
+  link) and questions;
   `/depositos-judiciales/resultado/?nit=` is its detail page for one document
   number. `party_search.py`/`core_cache.py` query `core/*` via the local Parquet
   cache; `preview.py` builds the detail page's masked deposit preview (D29);

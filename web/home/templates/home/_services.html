@@ -1,33 +1,21 @@
-{# Amud's services (D31): after a radar's results, in a full-width band of its own (outside the page's column) so it never reads as part of the result — no cards, icons or prices; one discreet contact when the radar passes `contact_url`. Worded for anyone — person, company or institution: never "entidad", "organización" or "empresas"; shown whoever was searched. Item 03 is a periodic monitoring — never "automatic", "real-time" or "alerts": no such system exists. #}
+{# Amud's services (D31): after a radar's results, in a full-width band of its own (outside the page's column) so it never reads as part of the result — no cards, icons or prices; one discreet contact when the radar passes `contact_url`. The copy lives in home/services.py, shared with the judicial-deposits landing (D32); shown whoever was searched. #}
+{% load home_extras %}{% amud_services as services %}
 <section class="services" id="servicios" aria-labelledby="services-title">
 <div class="wrap services-inner">
   <div class="services-intro">
     <p class="services-label">Amud Technologies</p>
-    <h2 id="services-title" class="services-title serif">Identificamos dinero. Facilitamos su recuperación.</h2>
-    <p class="services-lead">Identificamos recursos económicos asociados a procesos judiciales, localizamos dónde se encuentran y gestionamos su recuperación.</p>
+    <h2 id="services-title" class="services-title serif">{{ services.title }}</h2>
+    <p class="services-lead">{{ services.lead }}</p>
     {% if contact_url %}<a class="btn services-btn" href="{{ contact_url }}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>Conversar con Amud</span></a>{% endif %}
   </div>
   <ol class="services-list">
+    {% for title, text in services.items %}
     <li>
-      <span class="services-n mono">01</span>
-      <h3>Identificación de depósitos judiciales</h3>
-      <p>Identificamos depósitos judiciales asociados a un número de identificación, consolidamos sus valores y analizamos su distribución, evolución y estado de publicación.</p>
+      <span class="services-n mono">{{ forloop.counter|stringformat:"02d" }}</span>
+      <h3>{{ title }}</h3>
+      <p>{{ text }}</p>
     </li>
-    <li>
-      <span class="services-n mono">02</span>
-      <h3>Información judicial estructurada</h3>
-      <p>Transformamos publicaciones y registros judiciales dispersos en información normalizada, histórica y organizada por identificación, depósito, juzgado y periodo.</p>
-    </li>
-    <li>
-      <span class="services-n mono">03</span>
-      <h3>Seguimiento de procesos judiciales</h3>
-      <p>Monitoreamos periódicamente procesos y actuaciones judiciales para detectar eventos relevantes, posibles recuperaciones y cambios que requieren atención.</p>
-    </li>
-    <li>
-      <span class="services-n mono">04</span>
-      <h3>Gestión de recuperación de recursos</h3>
-      <p>Apoyamos la localización, la verificación de titularidad y la gestión de recursos económicos pendientes de recuperación, desde la identificación del derecho hasta su reclamación.</p>
-    </li>
+    {% endfor %}
   </ol>
 </div>
 </section>

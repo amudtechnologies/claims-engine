@@ -24,14 +24,14 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
 import duckdb
 
 from . import core_cache, insights
-from .insights import AMOUNT_RANGES, DANE_DEPARTMENTS, NO_DATA, Bar, Chart
+from .insights import AMOUNT_RANGES, DANE_DEPARTMENTS, NO_DATA, Bar, Chart, ChartTab
 
 # Keeps the once-per-sync aggregation from starving the web workers on a
 # small instance: one thread, a memory cap, spill to disk past it.
@@ -59,8 +59,24 @@ def _amount_range_sql() -> tuple[str, list[str]]:
     return f"CASE {whens} ELSE ? END", params
 
 
+@dataclass(frozen=True)
+class LatestPublication:
+    """The corpus-wide latest publication, for the landing's panel (D32):
+    the deposits whose latest observation is in it, as the detail page
+    places a deposit in one period."""
+
+    period: str
+    deposit_count: int
+    amount_cop: int
+    court_count: int
+
+
 def stats_path() -> Path:
     return core_cache.cache_dir() / "corpus_stats.json"
+
+
+def latest_path() -> Path:
+    return core_cache.cache_dir() / "latest_publication.json"
 
 
 def _fetch_slices() -> list[Slice]:
@@ -73,9 +89,9 @@ def _fetch_slices() -> list[Slice]:
         WITH latest AS (
             -- Periods are 'YYYY-S' strings, so MAX is the latest one.
             SELECT o.claim_id, MAX(f.period) AS period
-            FROM read_parquet('{path('observation')}') o
-            JOIN read_parquet('{path('capture')}') USING (capture_id)
-            JOIN read_parquet('{path('file')}') f USING (file_id)
+            FROM read_parquet('{path("observation")}') o
+            JOIN read_parquet('{path("capture")}') USING (capture_id)
+            JOIN read_parquet('{path("file")}') f USING (file_id)
             GROUP BY o.claim_id
         )
         SELECT
@@ -87,9 +103,9 @@ def _fetch_slices() -> list[Slice]:
             {amount_range} AS amount_range,
             COUNT(*),
             COALESCE(SUM(c.amount_cop), 0)
-        FROM read_parquet('{path('claim')}') c
+        FROM read_parquet('{path("claim")}') c
         LEFT JOIN latest USING (claim_id)
-        LEFT JOIN read_parquet('{path('court')}') court USING (court_id)
+        LEFT JOIN read_parquet('{path("court")}') court USING (court_id)
         GROUP BY ALL
         """,
         params,
@@ -97,16 +113,48 @@ def _fetch_slices() -> list[Slice]:
     return [Slice(*row) for row in rows]
 
 
-def write_slices() -> int:
-    """Recomputes the aggregation and replaces `stats_path()` atomically.
-    Called by `sync_core_cache` after the Parquet tables are in place."""
-    rows = _fetch_slices()
-    target = stats_path()
+def _fetch_latest() -> LatestPublication | None:
+    path = core_cache.table_path
+    con = duckdb.connect(config=_DUCKDB_CONFIG)
+    con.execute(f"SET temp_directory = '{core_cache.cache_dir() / 'duckdb_tmp'}'")
+    row = con.execute(
+        f"""
+        WITH latest AS (
+            SELECT o.claim_id, MAX(f.period) AS period
+            FROM read_parquet('{path("observation")}') o
+            JOIN read_parquet('{path("capture")}') USING (capture_id)
+            JOIN read_parquet('{path("file")}') f USING (file_id)
+            GROUP BY o.claim_id
+        )
+        SELECT latest.period, COUNT(*), COALESCE(SUM(c.amount_cop), 0),
+               COUNT(DISTINCT c.court_id)
+        FROM read_parquet('{path("claim")}') c
+        JOIN latest USING (claim_id)
+        WHERE latest.period = (SELECT MAX(period) FROM latest)
+        GROUP BY latest.period
+        """
+    ).fetchone()
+    con.close()
+    return LatestPublication(*row) if row else None
+
+
+def _write_json(target: Path, payload) -> None:
     with tempfile.NamedTemporaryFile(
         "w", dir=target.parent, suffix=".json", delete=False, encoding="utf-8"
     ) as tmp:
-        json.dump([asdict(row) for row in rows], tmp, ensure_ascii=False)
+        json.dump(payload, tmp, ensure_ascii=False)
     os.replace(tmp.name, target)
+
+
+def write_slices() -> int:
+    """Recomputes the aggregation and replaces `stats_path()` atomically,
+    then the latest publication's summary (`latest_path()`). Called by
+    `sync_core_cache` after the Parquet tables are in place."""
+    rows = _fetch_slices()
+    _write_json(stats_path(), [asdict(row) for row in rows])
+    latest = _fetch_latest()
+    if latest:
+        _write_json(latest_path(), asdict(latest))
     return len(rows)
 
 
@@ -123,6 +171,21 @@ def slices() -> list[Slice] | None:
     except FileNotFoundError:
         return None
     return _read_slices(mtime)
+
+
+@lru_cache(maxsize=1)
+def _read_latest(_mtime: float) -> LatestPublication:
+    with latest_path().open(encoding="utf-8") as handle:
+        return LatestPublication(**json.load(handle))
+
+
+def latest_publication() -> LatestPublication | None:
+    """The precomputed latest publication, or None until a sync wrote it."""
+    try:
+        mtime = latest_path().stat().st_mtime
+    except FileNotFoundError:
+        return None
+    return _read_latest(mtime)
 
 
 def _totals(rows: list[Slice], key) -> dict[str, tuple[int, int]]:
@@ -190,3 +253,70 @@ def corpus_charts() -> list[Chart] | None:
     """The landing's four charts, or None until a sync has written them."""
     rows = slices()
     return charts(rows) if rows else None
+
+
+def _share(part: int, whole: int) -> int:
+    return round(100 * part / whole) if whole else 0
+
+
+# How each amount range reads inside a sentence.
+_RANGE_PHRASES = {
+    "< $1M": "de menos de $\u00a01\u00a0M",
+    "$1M–$10M": "de entre $\u00a01\u00a0M y $\u00a010\u00a0M",
+    "$10M–$100M": "de entre $\u00a010\u00a0M y $\u00a0100\u00a0M",
+    "≥ $100M": "de $\u00a0100\u00a0M o más",
+}
+
+
+def landing_tabs(
+    charts: list[Chart], latest_year: str | None, money
+) -> tuple[list[ChartTab], list[ChartTab]]:
+    """The landing's two cards (D32), from `charts`: «Evolución por año»
+    (value, deposits; the latest publication's year highlighted) and
+    «Distribución» (department, amount range). Each tab opens with one
+    sentence read off its own bars."""
+    year_count, year_amount, department, amount_range = charts
+
+    def highlight(chart: Chart) -> Chart:
+        bars = [replace(bar, highlight=bar.label == latest_year) for bar in chart.bars]
+        return replace(chart, bars=bars)
+
+    years = [bar for bar in year_count.bars if bar.label != NO_DATA]
+    top_value = max(years, key=lambda bar: bar.amount_cop)
+    top_count = max(years, key=lambda bar: bar.count)
+    count_text = f"{top_count.count:,}".replace(",", ".")
+    evolution = [
+        ChartTab(
+            highlight(year_amount),
+            "Valor",
+            f"{top_value.label} fue el año de mayor valor publicado: "
+            f"{money(top_value.amount_cop)}.",
+        ),
+        ChartTab(
+            highlight(year_count),
+            "Depósitos",
+            f"{top_count.label} fue el año con más depósitos publicados: {count_text}.",
+        ),
+    ]
+    # The largest amount range that has deposits: its weight in the value.
+    big = next(
+        (bar for bar in reversed(amount_range.bars) if bar.label != NO_DATA and bar.count), None
+    )
+    range_text = ""
+    if big:
+        verb = "suma" if big.count == 1 else "suman"
+        phrase = _RANGE_PHRASES.get(big.label, big.label)
+        range_text = (
+            f"{insights._deposit_word(big.count)} {phrase} {verb} "
+            f"{money(big.amount_cop)}, el {_share(big.amount_cop, amount_range.total_amount_cop)}"
+            "\u00a0% del valor publicado."
+        )
+    distribution = [
+        ChartTab(
+            department,
+            "Por departamento",
+            insights.department_insight(department, "publicado", money),
+        ),
+        ChartTab(replace(amount_range, measure="amount"), "Por rango de valor", range_text),
+    ]
+    return evolution, distribution

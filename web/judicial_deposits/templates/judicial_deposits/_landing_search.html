@@ -1,0 +1,13 @@
+{# The landing's own search (D32): it goes straight to this radar's detail page — whoever searches here already chose judicial deposits; the home search, which asks every radar, goes to /resultados/. `field_id` keeps the two forms on the page apart. Same hooks as home/_search_form.html, so static/js/search.js shows the progress. #}
+<form class="jdl-search{% if compact %} jdl-search--compact{% endif %}" method="get" action="{% url 'judicial_deposits:detail' %}" role="search" data-search-form>
+  <label class="visually-hidden" for="{{ field_id }}">Número de identificación (NIT o cédula)</label>
+  <div class="jdl-search-row">
+    <input class="jdl-search-input" id="{{ field_id }}" type="text" name="nit" placeholder="NIT o cédula" inputmode="numeric" autocomplete="off" required>
+    <button type="submit" class="jdl-search-btn">
+      <span class="btn-label">Consultar depósitos</span>
+      <span class="btn-spinner" aria-hidden="true"></span>
+    </button>
+  </div>
+  <span class="search-progress" aria-hidden="true"></span>
+  <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
+</form>

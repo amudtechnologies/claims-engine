@@ -1,6 +1,15 @@
 from django import template
 
+from home import services
+
 register = template.Library()
+
+
+@register.simple_tag
+def amud_services() -> dict:
+    """Amud's services (home/services.py): title, lead and items, the same
+    wherever they show."""
+    return {"title": services.TITLE, "lead": services.LEAD, "items": services.ITEMS}
 
 
 @register.filter

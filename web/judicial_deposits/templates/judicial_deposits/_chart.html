@@ -1,7 +1,0 @@
-{% load home_extras %}
-{# One aggregate chart, plain HTML/CSS: only per-group totals reach the page, never deposits or court names. Collapsed by default, opened with a click like the landing's FAQ (.jd-faq). The plot is one role="img"; the "Ver datos" table is its text equivalent. #}
-<details class="jd-chart jd-chart--{{ chart.orientation }}"{% if chart_open %} open{% endif %}>
-  <summary class="jd-chart-toggle"><span id="jd-chart-{{ chart_scope|default:"history" }}-{{ chart.slug }}-title" class="jd-chart-title">{{ chart.title }}</span></summary>
-  {% include "judicial_deposits/_chart_figure.html" %}
-
-</details>

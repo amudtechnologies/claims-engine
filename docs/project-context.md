@@ -312,6 +312,46 @@ deposits; we verify which ones are yours," never "this money is yours."
   every radar rather than only judicial deposits. A single «Nueva
   consulta» button was the alternative considered: one more click to
   the same field.)*
+- **D32.** (2026-11-28) Judicial-deposits landing redesign, reviewed on a
+  design canvas first (the home redesign drawn on the same canvas is **not**
+  approved or built). Same brief as D31: sober, data first, few sections.
+  What changed on `/depositos-judiciales/`:
+  - **Its own search**, in the hero and again at the end («¿Hay depósitos
+    judiciales a su nombre?»), straight to this radar's detail page — whoever
+    searches here already chose judicial deposits; the home search still
+    goes to `/resultados/`. The old «Consultar ahora» sent people to the home
+    to type the number there.
+  - **The latest publication** beside the search: deposits, courts, value
+    and, while its window is open, the 20 business-day segments and the
+    closing date; a neutral «Última publicación · Plazo vencido» otherwise.
+    Precomputed with the corpus statistics at startup
+    (`corpus_stats.latest_publication`), never per request.
+  - **«Lo que muestra la consulta»** replaces the fictitious two-window demo
+    (it showed the pre-D31 detail page). **«El plazo»**: the legal timeline
+    (end of the case → 2/3 years → the court reports → publication and 20
+    business days → prescription), citing Ley 1743/2014 and PCSJA21-11731.
+  - **Figures**: four indicators (the duplicate «Registros encontrados»
+    counter is gone) and two tabbed cards, «Evolución por año» (value,
+    deposits) and «Distribución» (department, amount range), each tab
+    opening with a sentence read off its own bars.
+  - **«Usted puede reclamar directamente»**: «Por su cuenta» (find out you
+    appear, identify the case — no radicado since 2018 —, prove the money is
+    yours, do it within the window) next to «Con Amud», which shows the
+    **same services as the detail page**, read from one place
+    (`home/services.py`). The landing's one contact sits there: «Conversar
+    con Amud» to WhatsApp, message «Hola, quiero conocer los servicios de
+    Amud sobre depósitos judiciales.» (no number: nobody searched yet).
+  - **Six questions**; the ones other sections already answer are gone.
+  - **Services, on both pages**: the free consultation joins item 02
+    («Información estructurada y consulta gratuita»: the consultation is a
+    free «informe de inteligencia» — the published information, structured;
+    never a separate analysis), monitoring moves last. Order: identification,
+    structured information and free consultation, recovery, monitoring.
+  Considered and not done: making the services deposit-specific
+  (verification, case reconstruction, filing) — the user kept the general
+  ones, monitoring included, as part of what Amud does with deposits.
+  Still open: the «Por su cuenta» steps describe the claim procedure, which
+  §2 says is pending validation with counsel.
 
 ### Architecture
 

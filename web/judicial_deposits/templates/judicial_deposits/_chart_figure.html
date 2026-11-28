@@ -1,5 +1,5 @@
 {% load home_extras jd_charts %}{% chart_layout chart as layout %}
-{# One aggregate chart's figure: summary line, plot and its "Ver datos" table. Shared by the collapsible _chart.html (landing) and the detail page's tabs (_chart_tabs.html, which passes `in_tab` and labels the figure itself). Only per-group totals reach the page, never deposits or court names. #}
+{# One aggregate chart's figure: summary line, plot and its "Ver datos" table. Drawn inside a chart card (_chart_tabs.html, which passes `in_tab` and labels the figure itself) on the detail page and the landing. Only per-group totals reach the page, never deposits or court names. #}
 <figure class="jd-chart-figure"{% if in_tab %} aria-label="{{ chart.title }}"{% else %} aria-labelledby="jd-chart-{{ chart_scope|default:"history" }}-{{ chart.slug }}-title"{% endif %}>
   {% if chart.summary and not in_tab %}<p class="jd-chart-summary">{{ chart.summary }}{% if chart.highlighted %}<span class="jd-chart-summary-note">Resaltada la publicación {% if chart.highlighted == latest_period %}vigente {% endif %}({{ chart.highlighted }})</span>{% endif %}</p>{% endif %}
 

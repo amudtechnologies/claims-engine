@@ -4,7 +4,7 @@ from urllib.parse import quote, urlencode
 from django.conf import settings
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from home.templatetags.home_extras import cop_for
+from home.templatetags.home_extras import cop, cop_for, es_co_number
 
 from . import core_cache, corpus_stats, history, insights, party_search, preview, radar
 
@@ -20,6 +20,18 @@ def _whatsapp(party_result, request_text: str) -> str:
         f"Hola, consulté {reference} {party_result.document_number} en Amud "
         f"Technologies y quiero {request_text}."
     )
+    return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
+
+
+def _millions(count: int) -> str:
+    """1.270.000 → "1,27 M"."""
+    return f"{es_co_number(count / 1_000_000, 2)}\u00a0M"
+
+
+def _whatsapp_landing_url() -> str:
+    """The landing's contact (D32), in its «Con Amud» column. Nobody has
+    searched a number yet, so the message names the radar, not a number."""
+    message = "Hola, quiero conocer los servicios de Amud sobre depósitos judiciales."
     return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
 
 
@@ -59,7 +71,9 @@ def _service_ld(request) -> dict:
 
 
 def index(request):
-    """Landing page for the radar: what it is, the legal terms, aggregate figures."""
+    """Landing page for the radar (D32): its own search, the latest
+    publication and its claim window, the legal timeline, the corpus figures,
+    claiming directly or with Amud, and the questions people ask."""
     legacy_document_number = request.GET.get("nit", "").strip()
     if legacy_document_number:
         # The party detail used to render on this page; keep old links working.
@@ -84,10 +98,40 @@ def index(request):
         "service_ld": _service_ld(request),
         "radar_slug": radar.spec.slug,
     }
-    context["stats"] = radar.card_stats()
-    if core_cache.is_synced():
-        context["observation_count"] = party_search.total_observation_count()
-        context["corpus_charts"] = corpus_stats.corpus_charts()
+    context["whatsapp_url"] = _whatsapp_landing_url()
+    if not core_cache.is_synced():
+        return render(request, "judicial_deposits/index.html", context)
+
+    # The latest publication and its claim window, precomputed at sync (D32).
+    latest = corpus_stats.latest_publication()
+    context["latest"] = latest
+    if latest:
+        window = party_search.claim_window(latest.period)
+        claimable = party_search.claim_status(window) == "reclamable"
+        context["latest_window"] = window
+        context["latest_claimable"] = claimable
+        context["window_days"] = CLAIM_WINDOW_DAYS
+        if claimable:
+            days_left = party_search.business_days_left(window.closes_on)
+            context["latest_days_left"] = days_left
+            if days_left <= CLAIM_WINDOW_DAYS:
+                elapsed = CLAIM_WINDOW_DAYS - days_left
+                context["window_segments"] = [i < elapsed for i in range(CLAIM_WINDOW_DAYS)]
+
+    charts = corpus_stats.corpus_charts()
+    if charts:
+        latest_year = latest.period.split("-")[0] if latest else None
+        evolution, distribution = corpus_stats.landing_tabs(charts, latest_year, cop)
+        context.update(
+            corpus_charts=charts,
+            evolution_tabs=evolution,
+            distribution_tabs=distribution,
+            latest_year=latest_year,
+            corpus_deposit_count=charts[0].total_count,
+            corpus_amount_cop=charts[0].total_amount_cop,
+            corpus_court_count=party_search.total_court_count(),
+            corpus_party_label=_millions(party_search.total_party_count()),
+        )
     return render(request, "judicial_deposits/index.html", context)
 
 
