@@ -19,8 +19,9 @@ behind a separate nav destination — it's the only working feature so far and
 should be visible on arrival, not one click away. This is an informational
 self-lookup — someone enters a NIT or cédula and sees only what's on record for
 it — the D24 self-lookup pattern, serving natural persons as well as legal
-entities per D28, not outbound outreach or sales scoring. `/resultados/` renders
-one row per radar that found something for the number (today only Depósitos
+entities per D28, not outbound outreach or sales scoring. `/resultados/` (D34: the
+home's design, shared copy never specific to one radar) renders
+one card per radar that found something for the number (today only Depósitos
 judiciales exists) — radars without a match, or not built yet, are simply not
 listed: no "En desarrollo" rows and never fabricated placeholder figures. It deliberately omits
 any probability/validation scoring split: that's the inference layer (Phase 6),

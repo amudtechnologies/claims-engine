@@ -5,87 +5,93 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/results.css' %}">
+  {% for spec, match in matches %}{% if spec.stylesheet %}<link rel="stylesheet" href="{% static spec.stylesheet %}">{% endif %}{% endfor %}
 {% endblock %}
 
 {% block content %}
+{% comment %}All radars' results (D34). The shared copy here never describes one radar: each radar draws its own card (`spec.results_row_template`); only radars with a finding are listed.{% endcomment %}
 
-<section class="results-bar">
-  <div class="wrap results-bar-inner">
-    <a href="{% url 'home:index' %}" class="results-back">&larr; Volver</a>
-    {% include "home/_search_form.html" with compact=True %}
+<section class="rhead" aria-labelledby="results-title">
+  <div class="rhead-glow"></div>
+  <div class="wrap rhead-inner">
+    <div class="rhead-search">
+      <a href="{% url 'home:index' %}" class="rhead-back">&larr; Volver al inicio</a>
+      {% include "home/_search_form.html" with compact=True %}
+    </div>
+    {% if cache_unavailable %}
+      <div class="eyebrow mono"><span class="dot"></span>Resultados de la consulta</div>
+      <h1 id="results-title" class="rhead-title serif">La consulta no está disponible en este momento</h1>
+      <p class="rhead-lede">Estamos actualizando la información. Inténtelo de nuevo en unos minutos.</p>
+    {% elif document_number_looks_invalid %}
+      <div class="eyebrow mono"><span class="dot"></span>Resultados de la consulta</div>
+      <h1 id="results-title" class="rhead-title serif">Revise el número ingresado</h1>
+      <p class="rhead-lede">«{{ raw_document_number }}» no parece un NIT ni una cédula. Revíselo y escriba solo el número.</p>
+    {% else %}
+      <div class="eyebrow mono"><span class="dot"></span>Resultados de la consulta</div>
+      {% if matches %}
+        <h1 id="results-title" class="rhead-title serif">{% if identity.party_name %}{{ identity.party_name|party_display_name:identity.document_type }}{% elif identity.source_declared_name %}{{ identity.source_declared_name|party_display_name:identity.document_type }}{% else %}Resultados de su consulta{% endif %}</h1>
+      {% else %}
+        <h1 id="results-title" class="rhead-title serif">Sin hallazgos para este número</h1>
+      {% endif %}
+      <ul class="rhead-meta">
+        <li>{% if matches %}{{ identity.document_type|document_number_label }} <strong class="mono">{{ identity.document_number }}</strong>{% if identity.document_type %} · {{ identity.document_type|document_type_label }}{% endif %}{% else %}Identificación <strong class="mono">{{ normalized_document_number }}</strong>{% endif %}</li>
+        <li>Consulta del <strong class="mono">{{ searched_at|date:"d/m/Y" }}</strong></li>
+        <li>Radares revisados: <strong>{% for spec in available_radars %}{{ spec.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong></li>
+      </ul>
+      {% if matches %}
+        <p class="rhead-lede">Consolidamos en una sola vista lo que encontramos para este número en cada radar. Abra el detalle para ver cada hallazgo.</p>
+      {% else %}
+        <p class="rhead-lede">Revisamos los radares activos y este número no aparece en ninguno.</p>
+      {% endif %}
+    {% endif %}
   </div>
 </section>
 
-{% if cache_unavailable %}
-  <section class="results-empty">
-    <div class="wrap">
-      <p><strong>La consulta no está disponible en este momento.</strong></p>
-      <p>Estamos actualizando la información. Inténtelo de nuevo en unos minutos.</p>
+{% if not cache_unavailable and not document_number_looks_invalid %}
+{% if matches %}
+<section class="rsec rsec--panel" aria-labelledby="results-found-title">
+  <div class="wrap">
+    <div class="rsec-head">
+      <div class="eyebrow mono"><span class="dot"></span>Hallazgos por radar</div>
+      <h2 id="results-found-title" class="rsec-title serif">Lo que encontramos para este número</h2>
     </div>
-  </section>
-{% elif document_number_looks_invalid %}
-  <section class="results-empty">
-    <div class="wrap">
-      <p><strong>Revise el número ingresado.</strong></p>
-      <p>«{{ raw_document_number }}» no parece un NIT ni una cédula. Revíselo y escriba solo el número.</p>
+    <div class="rcards">
+      {% for spec, match in matches %}{% include spec.results_row_template %}{% endfor %}
     </div>
-  </section>
-{% elif matches %}
-  <section class="results-head">
-    <div class="wrap">
-      {% if identity.party_name %}
-        <h1 class="serif">Resultados para {{ identity.party_name|party_display_name:identity.document_type }}</h1>
-      {% elif identity.source_declared_name %}
-        <h1 class="serif">Resultados para {{ identity.source_declared_name|party_display_name:identity.document_type }}</h1>
-      {% else %}
-        <h1 class="serif">Resultados de su consulta</h1>
-      {% endif %}
-      <p class="results-meta">
-        {{ identity.document_type|document_number_label }} {{ identity.document_number }}{% if identity.document_type %} · {{ identity.document_type|document_type_label }}{% endif %}
-        <br>Consulta realizada el {{ searched_at|date:"j \d\e F \d\e Y" }}
-      </p>
-    </div>
-  </section>
-
-  <section class="results-table-section">
-    <div class="wrap">
-      <div class="results-table-title">Hallazgos por fuente</div>
-      <div class="results-table-wrap">
-        <table class="results-table">
-          <thead>
-            <tr>
-              <th scope="col">Radar</th>
-              <th scope="col">Histórico</th>
-              <th scope="col">En plazo de reclamo</th>
-              <th scope="col">Plazo</th>
-              <th scope="col"><span class="visually-hidden">Detalle</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for spec, match in matches %}{% include spec.results_row_template %}{% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
+  </div>
+</section>
 {% else %}
-  <section class="results-empty">
-    <div class="wrap">
-      <p><strong>No encontramos registros asociados a esta identificación en las fuentes que monitoreamos.</strong></p>
-      <p>Consultamos el número {{ normalized_document_number }}. Eso no descarta que exista dinero a su nombre. Solo indica que no aparece en lo publicado hasta ahora.</p>
-      <div class="results-empty-actions">
-        <a href="{% url 'home:index' %}#buscar" class="btn btn-primary">Nueva consulta</a>
-        {# TODO: alerts for future publications aren't built — interface placeholder only, nothing is submitted. #}
-        <button type="button" class="btn results-notify" disabled aria-describedby="results-notify-hint">Avisarme si aparezco en un próximo listado</button>
+<section class="rsec rsec--panel" aria-labelledby="results-none-title">
+  <div class="wrap">
+    <div class="rnone">
+      <span class="rnone-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+      <div>
+        <h2 id="results-none-title" class="serif">Este número no aparece en los radares activos</h2>
+        <p>Eso no descarta que exista dinero o activos a su favor. Solo indica que no aparece en lo que hemos revisado hasta ahora.</p>
+        <ul class="rnone-list">
+          {% for spec in available_radars %}<li><span class="dot"></span>{{ spec.name }} · sin hallazgos</li>{% endfor %}
+        </ul>
       </div>
-      <p id="results-notify-hint" class="results-notify-hint">Próximamente.</p>
     </div>
-  </section>
+  </div>
+</section>
+
+<section class="rsec" aria-labelledby="results-check-title">
+  <div class="wrap">
+    <div class="rsec-head">
+      <div class="eyebrow mono"><span class="dot"></span>Antes de descartarlo</div>
+      <h2 id="results-check-title" class="rsec-title serif">Tres cosas para revisar</h2>
+    </div>
+    <ol class="rcheck">
+      <li><span class="mono">01</span><h3>El número</h3><p>Escriba solo los dígitos. El NIT puede ir con o sin dígito de verificación.</p></li>
+      <li><span class="mono">02</span><h3>Otros números</h3><p>Si ha tenido otro NIT o cédula, consúltelo también.</p></li>
+      <li><span class="mono">03</span><h3>Más adelante</h3><p>Cada radar se actualiza cuando su fuente publica. Vuelva a consultar más adelante.</p></li>
+    </ol>
+  </div>
+</section>
 {% endif %}
 
-{% endblock %}
+{% include "home/_search_again.html" with lead="Escriba un NIT o cédula y vea todo lo que Amud encuentra para ese número." %}
+{% endif %}
 
-{% block extra_js %}
-  <script src="{% static 'js/row_link.js' %}" defer></script>
 {% endblock %}

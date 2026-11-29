@@ -173,6 +173,7 @@ class ResultsTests(TestCase):
             name="Amud", nit="1", phone="1", email="info@example.co", address="x", description="d"
         )
         claimable = {
+            "period": "2026-2",
             "count": 320,
             "amount_cop": 232_457_445,
             "closes_on": date(2026, 11, 17),
@@ -180,34 +181,39 @@ class ResultsTests(TestCase):
         }
         response = self._render_results(self._match(claimable))
         self.assertContains(response, "ACME SAS")
-        self.assertContains(response, "NIT 890300279")
+        self.assertContains(response, 'NIT <strong class="mono">890300279</strong>')
         self.assertNotContains(response, "registro mercantil")
-        # Historical and claimable-now figures are separate columns.
-        self.assertContains(response, "7.980 · $ 3.701.871.805")
-        self.assertContains(response, "320 · $ 232.457.445")
+        # D34: one card per radar — what can still be claimed first, the
+        # history beside it.
+        self.assertContains(response, "Lo que encontramos para este número")
+        self.assertContains(response, "En plazo de reclamo · publicación 2026-2")
+        self.assertContains(response, "$ 232.457.445")
+        self.assertContains(response, '<strong class="mono">320</strong> depósitos')
         self.assertContains(
-            response,
-            'Hasta el 17/11/2026 '
-            '<span class="results-deadline-left">(quedan 6 días hábiles)</span>',
+            response, 'hasta el <strong class="mono">17/11/2026</strong>, quedan 6 días hábiles'
         )
-        self.assertContains(response, "jd-tag--open\">Plazo abierto<")
-        self.assertContains(response, "Publicados como susceptibles de prescripción")
-        self.assertNotContains(response, "Activo")
+        self.assertContains(response, "7.980 depósitos")
+        self.assertContains(response, "$ 3.701.871.805")
+        self.assertContains(response, "Plazo abierto")
+        self.assertContains(response, "Susceptibles de prescripción")
         self.assertContains(response, 'aria-label="Ver detalle de Depósitos judiciales"')
-        self.assertNotContains(response, "Otros radares")
         self.assertContains(
             response,
-            "«En plazo de reclamo» significa que la publicación sigue dentro del plazo para "
-            "reclamar ante el juzgado. No confirma que el dinero le corresponda ni que aún no "
-            "haya sido entregado.",
+            "Aparecer en una publicación no confirma que el dinero le corresponda ni que "
+            "siga sin entregarse.",
         )
+        self.assertContains(response, "Radares revisados: <strong>Depósitos judiciales</strong>")
+        self.assertContains(response, "Consultar otro número")
         self.assertContains(response, 'content="noindex,nofollow"')
-        # A per-query page: no nav item is active.
+        # A per-query page: no nav item is active, and no contact (D29/D31).
         self.assertNotContains(response, 'class="is-active"')
-        self.assertNotContains(response, "Qué puede hacer ahora")
+        self.assertNotContains(response, "wa.me/")
+        # The shared page never explains one radar (D34).
+        self.assertNotContains(response, "Cómo leer")
 
     def test_first_appearance_replaces_repeated_history(self):
         claimable = {
+            "period": "2026-2",
             "count": 4,
             "amount_cop": 141_653_377,
             "closes_on": date(2026, 12, 31),
@@ -222,16 +228,17 @@ class ResultsTests(TestCase):
         html = response.content.decode()
         self.assertContains(response, 'jd-tag--first">Primera vez<')
         # The figures show once, in "En plazo de reclamo", not twice.
-        self.assertEqual(html.count("4 · $ 141.653.377"), 1)
+        self.assertEqual(html.count("141.653.377"), 1)
 
     def test_first_appearance_keeps_figures_once_the_window_closes(self):
         match = self._match(claim_status="no_reclamable", first_appearance=True)
         response = self._render_results(match)
-        self.assertContains(response, "7.980 · $ 3.701.871.805")
+        self.assertContains(response, "7.980 depósitos")
         self.assertContains(response, 'jd-tag--first">Primera vez<')
 
     def test_returning_party_shows_history_figures(self):
         claimable = {
+            "period": "2026-2",
             "count": 320,
             "amount_cop": 232_457_445,
             "closes_on": date(2026, 11, 17),
@@ -239,25 +246,25 @@ class ResultsTests(TestCase):
         }
         response = self._render_results(self._match(claimable))
         self.assertNotContains(response, "Primera vez")
-        self.assertContains(response, "7.980 · $ 3.701.871.805")
+        self.assertContains(response, "7.980 depósitos")
 
     def test_results_without_open_window_show_nothing_current(self):
         response = self._render_results(self._match(claim_status="no_reclamable"))
-        self.assertContains(response, "7.980 · $ 3.701.871.805")
+        self.assertContains(response, "7.980 depósitos")
         self.assertContains(response, "Ninguno en plazo")
-        self.assertNotContains(response, "jd-tag--open")
-        self.assertNotContains(response, "results-deadline")
+        self.assertContains(response, "Plazos vencidos")
+        self.assertNotContains(response, "Plazo abierto")
 
     def test_results_without_any_match_show_empty_state(self):
         response = self._render_results(None)
-        self.assertContains(
-            response,
-            "No encontramos registros asociados a esta identificación en las fuentes "
-            "que monitoreamos",
-        )
-        self.assertContains(response, "Nueva consulta")
-        self.assertContains(response, "Avisarme si aparezco en un próximo listado")
-        self.assertNotContains(response, "Otros radares")
+        self.assertContains(response, "Sin hallazgos para este número")
+        self.assertContains(response, "Este número no aparece en los radares activos")
+        self.assertContains(response, "Depósitos judiciales · sin hallazgos")
+        self.assertContains(response, "Antes de descartarlo")
+        self.assertContains(response, "Consultar otro número")
+        # No inert alerts button (never built, D30) and no «fuentes».
+        self.assertNotContains(response, "Avisarme")
+        self.assertNotContains(response, "monitoreamos")
 
 
 class PartyDisplayNameTests(TestCase):

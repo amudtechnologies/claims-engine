@@ -403,6 +403,22 @@ deposits; we verify which ones are yours," never "this money is yours."
   Nav and footer (site-wide) unchanged. Still open: «Estudios de
   inteligencia» promises «análisis especializados» before that service is
   defined.
+- **D34.** (2026-11-29) `/resultados/` redesign in the home's language,
+  reviewed on the design canvas first. A navy header with the search (fixing
+  the compact form overflowing on phones), «Resultados de la consulta», the
+  party's name, identification, date and the radars checked. Then
+  «Hallazgos por radar»: one card per radar with a finding, drawn by the
+  radar's own template — for judicial deposits, what can still be claimed
+  first (value, deposits, closing date, business days left), the history
+  beside it, the «no confirma» note and «Ver detalle». No match: «Sin
+  hallazgos para este número», a card listing each radar checked, «Antes de
+  descartarlo» (three general checks). Both end with «Consultar otro
+  número». Rule the user set: the shared page never describes one radar —
+  a «Cómo leer estos resultados» section was dropped because it explained
+  deposits; that deposits is the only radar today is a coincidence. Removed:
+  the disabled «Avisarme si aparezco en un próximo listado» button (alerts
+  were never built, D30) and «las fuentes que monitoreamos». Unchanged: no
+  WhatsApp contact on this page (D29/D31), natural-person masking.
 
 ### Architecture
 

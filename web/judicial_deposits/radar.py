@@ -24,6 +24,7 @@ def search(raw_document_number: str) -> RadarMatch | None:
     claimable = None
     if current and current.claimable:
         claimable = {
+            "period": current.period,
             "count": current.summary.deposit_count,
             "amount_cop": current.summary.total_amount_cop,
             "closes_on": current.window.closes_on,

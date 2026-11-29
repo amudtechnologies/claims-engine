@@ -80,6 +80,7 @@ def results(request):
     }
 
     available = [r for r in radars.all_radars() if r.is_active and r.is_available()]
+    context["available_radars"] = available
     if not available:
         context["cache_unavailable"] = True
         return render(request, "home/results.html", context)

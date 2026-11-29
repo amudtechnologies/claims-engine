@@ -293,6 +293,7 @@ class ClaimableNowTests(TestCase):
         self.assertEqual(
             match.extra["claimable"],
             {
+                "period": "2026-2",
                 "count": 2,
                 "amount_cop": 500,
                 "closes_on": date(2026, 11, 17),
@@ -328,8 +329,9 @@ class ClaimableNowTests(TestCase):
         ):
             results = self.client.get("/resultados/?nit=890300279").content.decode()
             detail = self.client.get("/depositos-judiciales/resultado/?nit=890300279")
-        self.assertIn("2 · $ 500", results)
-        self.assertIn("Hasta el 17/11/2026", results)
+        self.assertIn('<span class="rcard-now-v mono">$ 500</span>', results)
+        self.assertIn('<strong class="mono">2</strong> depósitos', results)
+        self.assertIn('hasta el <strong class="mono">17/11/2026</strong>', results)
         self.assertContains(detail, "Publicación vigente · 2026-2")
         self.assertContains(detail, "$ 500")
         self.assertContains(detail, "17/11/2026")
@@ -1254,12 +1256,11 @@ class RealCacheTests(TestCase):
         )
         with mock.patch("django.utils.timezone.localdate", return_value=date(2026, 11, 8)):
             response = self.client.get("/resultados/?nit=890300279")
-        self.assertContains(response, "7.980 · $ 3.701.871.805")
-        self.assertContains(response, "320 · $ 232.457.445")
+        self.assertContains(response, "7.980 depósitos")
+        self.assertContains(response, "$ 3.701.871.805")
+        self.assertContains(response, "$ 232.457.445")
         self.assertContains(
-            response,
-            "Hasta el 17/11/2026 "
-            '<span class="results-deadline-left">(quedan 6 días hábiles)</span>',
+            response, 'hasta el <strong class="mono">17/11/2026</strong>, quedan 6 días hábiles'
         )
 
     def test_890300279_detail_page(self):
