@@ -183,8 +183,10 @@ status, landing URL name, a `search(document_number) -> RadarMatch | None`, an
 `is_available()` check, optional card figures, and its own results-row template.
 Adding a radar means adding an app and registering it; the shell is not edited.
 
-- `home` — the shell and the company page. Hero with the document-number search
-  (NIT or cédula, `home/_search_form.html`). It only *aggregates* radars: the
+- `home` — the shell and the company page (D33: a platform page, not a
+  deposits page — the radar card is its only deposit content). Hero with the
+  document-number search (NIT or cédula, `home/_search_form.html`), then
+  solutions (radars), problems, about, trust and a closing search. It only *aggregates* radars: the
   home page's `#radares` section (the old `/radares/` URL redirects there) lists
   every active registered radar as a card, and `/resultados/`
   (`home/views.py`) asks every available radar to search the number and renders

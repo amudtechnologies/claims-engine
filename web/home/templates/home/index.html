@@ -27,9 +27,8 @@
   <div class="hero-glow"></div>
   <div class="wrap hero-inner">
     <div class="hero-copy">
-      <div class="eyebrow mono"><span class="dot"></span>Radar de acreencias</div>
-      <h1>Busque si tiene <span class="accent-word">dinero o activos</span> a su favor sin reclamar.</h1>
-      <p class="lede">Muchas empresas y personas los tienen y no lo saben. Consulte gratis.</p>
+      <h1><span class="accent-word">Inteligencia patrimonial</span> para encontrar y recuperar <span class="accent-word">dinero y activos</span> que hoy son invisibles.</h1>
+      <p class="lede">La plataforma de Amud Technologies reúne información dispersa en una vista única y hace que identificar y recuperar lo que le corresponde sea más rápido, más sencillo y más preciso.</p>
       <div class="hero-search" id="buscar">{% include "home/_search_form.html" %}</div>
     </div>
     <div class="hero-graphic" aria-hidden="true">
@@ -58,9 +57,12 @@
 </section>
 
 {% if radars %}
-<section class="radars-index" id="radares" aria-label="Radares activos">
+<section class="home-sec radars-index" id="radares" aria-labelledby="home-radars-title">
   <div class="wrap">
-    <div class="eyebrow mono"><span class="dot"></span>Radares activos</div>
+    <div class="home-sec-head">
+      <div class="eyebrow mono"><span class="dot"></span>Nuestras soluciones</div>
+      <h2 id="home-radars-title" class="home-h2 serif">Radares de inteligencia patrimonial para identificar y recuperar dinero y activos que hoy son invisibles</h2>
+    </div>
 
     <div class="radar-list">
       {% for spec, stats in radars %}
@@ -95,5 +97,58 @@
   </div>
 </section>
 {% endif %}
+
+
+<section class="home-sec home-sec--panel" aria-labelledby="home-problems-title">
+  <div class="wrap">
+    <div class="home-sec-head">
+      <div class="eyebrow mono"><span class="dot"></span>Problemas que resolvemos</div>
+      <h2 id="home-problems-title" class="home-h2 serif">Soluciones inteligentes para un problema patrimonial complejo</h2>
+      <p class="home-sec-p">La plataforma de inteligencia patrimonial de Amud Technologies ayuda a superar los obstáculos para encontrar dinero y activos que hoy son invisibles, con información consolidada y herramientas propias que hacen su identificación y recuperación más rápida, más sencilla y más precisa.</p>
+    </div>
+    <ol class="home-problems">
+      <li><span class="home-problems-n mono">01</span><div><h3>Información fragmentada</h3><p>Los datos patrimoniales están repartidos en múltiples lugares y formatos que cambian con el tiempo.</p><p class="home-problems-a">Los consolidamos en una vista única y confiable.</p></div></li>
+      <li><span class="home-problems-n mono">02</span><div><h3>Recursos que pasan desapercibidos</h3><p>Sin visibilidad, el dinero y los activos quedan olvidados y terminan perdiéndose.</p><p class="home-problems-a">Los hacemos visibles a tiempo.</p></div></li>
+      <li><span class="home-problems-n mono">03</span><div><h3>Procesos complejos</h3><p>Entender y recuperar un recurso exige conocimiento especializado y mucho tiempo.</p><p class="home-problems-a">Simplificamos cada paso, de la identificación a la recuperación.</p></div></li>
+      <li><span class="home-problems-n mono">04</span><div><h3>Decisiones sin certeza</h3><p>Sin información confiable es difícil saber qué le corresponde y cómo actuar.</p><p class="home-problems-a">Damos claridad para decidir con confianza.</p></div></li>
+    </ol>
+    <a class="btn btn-primary home-btn" href="#buscar">Consultar ahora</a>
+  </div>
+</section>
+
+<section class="home-sec" aria-labelledby="home-about-title">
+  <div class="wrap home-split">
+    <div>
+      <div class="eyebrow mono"><span class="dot"></span>Sobre Amud</div>
+      <h2 id="home-about-title" class="home-h2 serif">Tecnología propia al servicio de la recuperación patrimonial</h2>
+      <p class="home-sec-p">Amud Technologies desarrolla tecnología propia para hacer visible el dinero y los activos que hoy pasan desapercibidos, y para que su recuperación sea más rápida, más sencilla y más precisa.</p>
+      <a class="btn btn-secondary home-btn" href="{% url 'cms:page' 'nosotros' %}">Conocer a Amud</a>
+    </div>
+    <ul class="home-points">
+      <li><span class="home-problems-n mono">01</span><h3>Identificación</h3><p>Haga visibles dinero y activos ocultos con una sola consulta, de forma rápida y precisa.</p></li>
+      <li><span class="home-problems-n mono">02</span><h3>Información consolidada</h3><p>Convierta información dispersa y cambiante en una vista única, clara y confiable.</p></li>
+      <li><span class="home-problems-n mono">03</span><h3>Estudios de inteligencia</h3><p>Entienda dónde está cada recurso y qué se necesita para recuperarlo, con análisis especializados.</p></li>
+      <li><span class="home-problems-n mono">04</span><h3>Recuperación y seguimiento</h3><p>Gestionamos la reclamación y acompañamos cada etapa del proceso hasta su cierre.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-sec home-sec--navy" aria-labelledby="home-trust-title">
+  <div class="wrap home-split">
+    <div>
+      <div class="eyebrow mono"><span class="dot"></span>Privacidad y confianza</div>
+      <h2 id="home-trust-title" class="home-h2 serif">Información tratada con rigor y responsabilidad</h2>
+      <p class="home-sec-p">Protegemos los datos personales y presentamos cada resultado con transparencia sobre su origen.</p>
+    </div>
+    <ul class="home-points">
+      <li><h3>Empresa privada e independiente</h3><p>No pertenece al Estado ni representa a ninguna entidad pública.</p></li>
+      <li><h3>Datos personales</h3><p>Tratamos la información según la Ley 1581 de 2012. Vea nuestra política de tratamiento de datos.</p></li>
+      <li><h3>Rigor y transparencia</h3><p>Cada resultado indica de dónde proviene y qué falta por confirmar.</p></li>
+      <li><h3>Consulta gratuita</h3><p>Consultar no tiene costo ni requiere registro.</p></li>
+    </ul>
+  </div>
+</section>
+
+{% include "home/_search_again.html" with title="¿Listo para descubrir si hay dinero o activos a su favor?" lead="Haga una consulta gratuita y vea en un solo lugar lo que Amud encuentra, de forma rápida, sencilla y precisa." %}
 
 {% endblock %}

@@ -13,7 +13,7 @@
         <label><input type="radio" name="search-scope" value="all" data-action="{{ all_url }}" data-lead="Escriba un NIT o cédula y vea todo lo que Amud identifica para ese número."><span>Todo en Amud</span></label>
       </div>
     {% endif %}
-    {% include "home/_search_form.html" with compact=True raw_document_number="" action_url=action_url form_id="search-again-form" %}
+    {% include "home/_search_form.html" with compact=True raw_document_number="" action_url=action_url form_id="search-again-form" field_id="search-again-number" %}
   </div>
 </div>
 </section>

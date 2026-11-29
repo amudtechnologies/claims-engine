@@ -376,6 +376,27 @@ deposits; we verify which ones are yours," never "this money is yours."
   ones, monitoring included, as part of what Amud does with deposits.
   Still open: the «Por su cuenta» steps describe the claim procedure, which
   §2 says is pending validation with counsel.
+- **D33.** (2026-11-29) Home redesign, iterated on a design canvas, after
+  deckard.com's structure and voice. Amud reads as a wealth-intelligence
+  platform, not as judicial deposits: the only deposit content on the home
+  is the radar's own card. Order: hero (H1 «Inteligencia patrimonial para
+  encontrar y recuperar dinero y activos que hoy son invisibles», the search
+  to `/resultados/`), «Nuestras soluciones» (the radars list), «Problemas que
+  resolvemos» (four general problems, each with Amud's answer, and
+  «Consultar ahora», an anchor up to the search), «Sobre Amud» (paragraph,
+  «Conocer a Amud» to `/nosotros/`, the four capabilities), «Privacidad y
+  confianza» (independent company, Ley 1581, rigor, free), and the closing
+  search band. Copy rules the user set: no «fuentes oficiales» or
+  «monitoreamos», no «personas y empresas», no «asociado a un NIT/cédula»
+  outside the search field, «que hoy son invisibles» rather than «sin
+  reclamar». Borrowed from Deckard's voice but never its claims: no AI,
+  real-time or automation (none exists). Not copied, since Amud has none:
+  client logos, impact figures, case studies, testimonials,
+  certifications. No contact button (Deckard's «Book a demo»): a WhatsApp
+  link on the home would be a new commercial call to action, not approved.
+  Nav and footer (site-wide) unchanged. Still open: «Estudios de
+  inteligencia» promises «análisis especializados» before that service is
+  defined.
 
 ### Architecture
 

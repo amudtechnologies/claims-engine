@@ -30,10 +30,34 @@ class HomeTests(TestCase):
         self.assertContains(response, 'action="/resultados/"')
         self.assertContains(
             response,
-            '<h1>Busque si tiene <span class="accent-word">dinero o activos</span> '
-            "a su favor sin reclamar.</h1>",
+            '<h1><span class="accent-word">Inteligencia patrimonial</span> para encontrar y '
+            'recuperar <span class="accent-word">dinero y activos</span> '
+            "que hoy son invisibles.</h1>",
         )
-        self.assertContains(response, "Muchas empresas y personas los tienen y no lo saben.")
+        self.assertNotContains(response, "Radar de acreencias")
+
+    def test_home_sections_in_order(self):
+        """D33: solutions (radars), problems, about, trust, then the closing
+        search to /resultados/ — no commercial contact, nothing deposit-specific
+        outside the radar card."""
+        html = self.client.get("/").content.decode()
+        markers = [
+            "Nuestras soluciones",
+            "Soluciones inteligentes para un problema patrimonial complejo",
+            "Tecnología propia al servicio de la recuperación patrimonial",
+            "Información tratada con rigor y responsabilidad",
+            "¿Listo para descubrir si hay dinero o activos a su favor?",
+        ]
+        positions = [html.index(m) for m in markers]
+        self.assertEqual(positions, sorted(positions))
+        main = html[html.index("<main>"):html.index("</main>")]
+        self.assertIn('href="/nosotros/"', main)
+        self.assertNotIn("wa.me/", main)
+        self.assertNotIn("fuentes oficiales", main)
+        self.assertNotIn("data-search-scope", main)
+        # Two searches on the page, two distinct field ids.
+        self.assertEqual(main.count('id="document-number"'), 1)
+        self.assertEqual(main.count('id="search-again-number"'), 1)
 
     def test_home_carries_company_concept_and_site_schema(self):
         response = self.client.get("/")
