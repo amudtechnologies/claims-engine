@@ -15,6 +15,23 @@
     });
   });
 
+  // Scope selector of a search (home/_search_again.html): the checked radio
+  // sets the form's destination and the lead above it. Hidden until wired,
+  // so without this script the search keeps its default destination.
+  document.querySelectorAll("[data-search-scope]").forEach(function (group) {
+    var form = document.getElementById(group.getAttribute("data-search-scope"));
+    if (!form) return;
+    var lead = group.closest("section") && group.closest("section").querySelector("[data-scope-lead]");
+    group.querySelectorAll("input[type=radio]").forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (!radio.checked) return;
+        form.setAttribute("action", radio.getAttribute("data-action"));
+        if (lead) lead.textContent = radio.getAttribute("data-lead");
+      });
+    });
+    group.hidden = false;
+  });
+
   // Back/forward cache restores the page in its loading state.
   window.addEventListener("pageshow", function (event) {
     if (!event.persisted) return;

@@ -55,7 +55,9 @@
 </div>
 </div>
 {% include "home/_services.html" with contact_url=whatsapp_services_url %}
-{% include "home/_search_again.html" %}
+{# Another number, on this same radar (D32): back to this page, like the landing's hero search. #}
+{% url 'judicial_deposits:detail' as detail_url %}
+{% include "home/_search_again.html" with action_url=detail_url scope_label="Depósitos judiciales" lead="Escriba otro NIT o cédula y vea si aparece asociado a algún depósito judicial." %}
 {% endif %}
 {% endblock %}
 

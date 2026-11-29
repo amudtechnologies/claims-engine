@@ -1,10 +1,19 @@
-{# The last band of a radar's detail page, before the footer: a search for another number. It submits to /resultados/ like the home hero, so it asks every radar, not just the one whose page this is. #}
+{# The last band of a radar's detail page, before the footer: a search for another number (D32). A radar passes its own detail page (`action_url`), its `scope_label`, its `lead` and, where nobody has searched yet (its landing), a `title`: one field with a scope selector above it — the radar, selected, or «Todo en Amud» (/resultados/, every radar). The choice is visible before typing and the lead follows it; never two search boxes on one page. The selector stays hidden until static/js/search.js wires it, so without JavaScript the search simply stays on the radar. Without `action_url` there is no selector and the form goes to /resultados/. #}
+{% url 'home:results' as all_url %}
 <section class="search-again" aria-labelledby="search-again-title">
 <div class="wrap search-again-inner">
   <div>
-    <h2 id="search-again-title" class="search-again-title serif">Consultar otro número</h2>
-    <p class="search-again-lead">Escriba otro NIT o cédula y vea todo lo que encontramos para ese número.</p>
+    <h2 id="search-again-title" class="search-again-title serif">{{ title|default:"Consultar otro número" }}</h2>
+    <p class="search-again-lead" data-scope-lead>{{ lead|default:"Escriba otro NIT o cédula y vea todo lo que encontramos para ese número." }}</p>
   </div>
-  {% include "home/_search_form.html" with compact=True raw_document_number="" %}
+  <div class="search-again-box">
+    {% if action_url %}
+      <div class="search-scope" role="radiogroup" aria-label="Dónde buscar" hidden data-search-scope="search-again-form">
+        <label><input type="radio" name="search-scope" value="radar" checked data-action="{{ action_url }}" data-lead="{{ lead }}"><span>{{ scope_label }}</span></label>
+        <label><input type="radio" name="search-scope" value="all" data-action="{{ all_url }}" data-lead="Escriba un NIT o cédula y vea todo lo que Amud identifica para ese número."><span>Todo en Amud</span></label>
+      </div>
+    {% endif %}
+    {% include "home/_search_form.html" with compact=True raw_document_number="" action_url=action_url form_id="search-again-form" %}
+  </div>
 </div>
 </section>

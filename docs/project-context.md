@@ -318,9 +318,8 @@ deposits; we verify which ones are yours," never "this money is yours."
   What changed on `/depositos-judiciales/`:
   - **Its own search** in the hero, straight to this radar's detail page —
     whoever searches there already chose judicial deposits. The closing
-    search («Consultar un número en Amud») goes to `/resultados/` instead,
-    every radar; its copy names no other claim types while only this radar
-    exists. The old «Consultar ahora» sent people to the home to type the
+    search («Consultar un número») is the detail page's own band, with the
+    same scope selector (deposits, selected, or «Todo en Amud»). The old «Consultar ahora» sent people to the home to type the
     number there.
   - **The latest publication** beside the search: deposits, courts, value
     and, while its window is open, the 20 business-day segments and the
@@ -344,10 +343,19 @@ deposits; we verify which ones are yours," never "this money is yours."
     Amud sobre depósitos judiciales.» (no number: nobody searched yet).
   - **Six questions**; the ones other sections already answer are gone.
   - **Services, on both pages**: the free consultation joins item 02
-    («Información estructurada y consulta gratuita»: the consultation is a
-    free «informe de inteligencia» — the published information, structured;
-    never a separate analysis), monitoring moves last. Order: identification,
+    («Información estructurada y consulta gratuita»: the published
+    information, structured — never a separate analysis), monitoring moves
+    last, and each item is one line, on both pages. Order: identification,
     structured information and free consultation, recovery, monitoring.
+  - **The detail page's «Consultar otro número»** now stays on this radar
+    (back to the detail page, like the landing's hero), no longer
+    `/resultados/` — reverses that part of D31's 2026-11-28 amendment. A
+    scope selector above the same field — «Depósitos judiciales» (selected)
+    or «Todo en Amud» (`/resultados/`) — sets where it goes and its lead:
+    one field, two scopes, never two search boxes on one page. Chosen on the
+    canvas over a text link under the field (not intuitive), a separate
+    strip without a field, and two equal buttons. Its
+    «Cómo leer este resultado» ends with a link strip to the landing.
   Considered and not done: making the services deposit-specific
   (verification, case reconstruction, filing) — the user kept the general
   ones, monitoring included, as part of what Amud does with deposits.

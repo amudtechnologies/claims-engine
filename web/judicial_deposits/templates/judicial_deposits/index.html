@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-{# The radar's landing (D32), reviewed on a design canvas first: its own search and the latest publication; what the search shows; the legal timeline; the corpus figures; claiming directly or with Amud (the page's one contact); questions; a closing search across every radar. #}
+{# The radar's landing (D32), reviewed on a design canvas first: its own search and the latest publication; what the search shows; the legal timeline; the corpus figures; claiming directly or with Amud (the page's one contact); questions; a closing search, this radar or every radar. #}
 
 <section class="jdl-hero" aria-labelledby="jdl-title">
   <div class="wrap jdl-hero-inner">
@@ -117,10 +117,10 @@
       <div>
         <p class="jdl-label">Por su cuenta</p>
         <h3>Ante el juzgado del proceso</h3>
-        <p>Cualquier persona o empresa puede presentar la solicitud sin contratar a Amud ni a terceros. Suele hacer falta:</p>
+        <p>Cualquier persona o empresa puede presentar la solicitud sin contratar a terceros. Suele hacer falta:</p>
         <ul>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Enterarse de que aparece</strong>Encontrar su NIT o cédula entre los depósitos que publica la Rama Judicial. Para eso sirve la consulta gratuita.</span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Identificar el proceso y el juzgado</strong>Desde 2018 las publicaciones no incluyen el número de radicado.</span></li>
+          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Enterarse de que aparece</strong>Encontrar su NIT o cédula asociado a un depósito judicial. Para eso sirve la consulta gratuita.</span></li>
+          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Identificar el proceso y el juzgado</strong></span></li>
           <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Acreditar que el dinero le corresponde</strong>Aparecer como parte no basta: puede ser del demandante, del demandado o de un tercero.</span></li>
           <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Hacerlo dentro del plazo</strong>20 días hábiles desde la publicación.</span></li>
         </ul>
@@ -159,16 +159,9 @@
 
 {% related_guides radar_slug %}
 
-<section class="jdl-again" aria-labelledby="jdl-again-title">
-  <div class="wrap jdl-again-inner">
-    <div>
-      <h2 id="jdl-again-title" class="jdl-again-title serif">Consultar un número en Amud</h2>
-      <p class="jdl-again-p">Vea en un solo resumen todo lo que identificamos para un NIT o cédula.</p>
-    </div>
-    {# The closing search asks every radar (/resultados/), unlike the hero's, which is this radar's own (D32). #}
-    {% include "home/_search_form.html" with compact=True raw_document_number="" %}
-  </div>
-</section>
+{# The same closing search as the detail page (D32): this radar selected, or every radar. #}
+{% url 'judicial_deposits:detail' as detail_url %}
+{% include "home/_search_again.html" with title="Consultar un número" action_url=detail_url scope_label="Depósitos judiciales" lead="Escriba un NIT o cédula y vea si aparece asociado a algún depósito judicial." %}
 
 {% endblock %}
 

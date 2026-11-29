@@ -23,12 +23,16 @@ class LandingTests(TestCase):
         for section_id in ("buscar", "plazo", "reclamar", "preguntas"):
             self.assertContains(response, f'id="{section_id}"')
         # Its own search in the hero, straight to this radar's detail page;
-        # the closing one asks every radar, like the home's (D32).
-        self.assertContains(response, 'action="/depositos-judiciales/resultado/"', count=1)
+        # the closing one is the detail page's: this radar selected, or
+        # every radar (D32). Nobody has searched yet: never «otro número».
+        self.assertContains(
+            response, 'method="get" action="/depositos-judiciales/resultado/"', count=2
+        )
         self.assertContains(response, ">Consultar depósitos<", count=1)
-        self.assertContains(response, 'action="/resultados/"', count=1)
+        self.assertContains(response, 'value="all" data-action="/resultados/"')
         self.assertContains(response, 'name="nit"', count=2)
-        self.assertContains(response, "Consultar un número en Amud")
+        self.assertContains(response, ">Consultar un número</h2>")
+        self.assertNotContains(response, "otro número")
         self.assertContains(response, "Susceptibles de prescripción")
         self.assertContains(response, "aparece asociado a algún depósito judicial")
         self.assertNotContains(response, "según la publicación")
@@ -601,11 +605,23 @@ class DetailPageTests(TestCase):
         services = html.index('id="services-title"')
         self.assertLess(html.index('id="jdr-scope-current"'), guide)
         self.assertLess(guide, services)
-        # Last, before the footer: a search for another number, submitting to
-        # the consolidated /resultados/ (every radar), empty, without the hint.
+        # Last, before the footer: a search for another number on this same
+        # radar — back to this page, like the landing's hero (D32) — empty,
+        # without the hint.
         again = html[html.index('id="search-again-title"') :]
         self.assertLess(services, html.index('id="search-again-title"'))
-        self.assertIn('action="/resultados/"', again)
+        self.assertIn('action="/depositos-judiciales/resultado/"', again)
+        self.assertNotIn('method="get" action="/resultados/"', again)
+        self.assertIn("aparece asociado a algún depósito judicial", again)
+        # A scope selector over the same field: this radar, selected, or every
+        # radar (/resultados/) — never a second search box.
+        self.assertIn('data-search-scope="search-again-form"', again)
+        self.assertIn('id="search-again-form"', again)
+        self.assertIn('value="radar" checked data-action="/depositos-judiciales/resultado/"', again)
+        self.assertIn('value="all" data-action="/resultados/"', again)
+        self.assertIn("<span>Depósitos judiciales</span>", again)
+        self.assertIn("<span>Todo en Amud</span>", again)
+        self.assertEqual(html.count('name="nit"'), 1)
         self.assertIn('value=""', again)
         self.assertNotIn("dígito de verificación", again)
         self.assertNotContains(response, "Según la publicación")
@@ -640,7 +656,7 @@ class DetailPageTests(TestCase):
         ]
         self.assertEqual(positions, sorted(positions))
         self.assertIn('<span class="services-n mono">04</span>', html)
-        self.assertContains(response, "La consulta por NIT o cédula es gratuita")
+        self.assertContains(response, "La consulta es gratuita.")
         # Periodic monitoring — never sold as automated or real-time (no
         # such system exists).
         self.assertContains(
@@ -666,6 +682,12 @@ class DetailPageTests(TestCase):
 
     def test_reading_guide(self):
         response = self._request()
+        # It ends with the way to the radar's landing (D32).
+        self.assertContains(response, '<a class="jdr-guide-more" href="/depositos-judiciales/">')
+        self.assertContains(
+            response,
+            "<strong>Más sobre los depósitos judiciales, sus plazos y cómo reclamarlos</strong>",
+        )
         for term in ("Valor publicado", "Demandante y demandado", "Plazo de reclamo", "Fuente"):
             self.assertContains(response, f"<h3>{term}</h3>")
         self.assertContains(response, "(Ley 1743 de 2014)")
