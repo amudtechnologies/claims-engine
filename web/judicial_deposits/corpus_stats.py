@@ -276,6 +276,16 @@ def landing_tabs(
     «Distribución» (department, amount range). Each tab opens with one
     sentence read off its own bars."""
     year_count, year_amount, department, amount_range = charts
+    # A figure never wraps away from its "$" inside a sentence.
+    plain_money = money
+
+    def money(amount: int) -> str:
+        return plain_money(amount).replace(" ", "\u00a0")
+
+    # The handful of deposits published without an amount would be an empty bar.
+    amount_range = replace(
+        amount_range, bars=[bar for bar in amount_range.bars if bar.label != NO_DATA]
+    )
 
     def highlight(chart: Chart) -> Chart:
         bars = [replace(bar, highlight=bar.label == latest_year) for bar in chart.bars]

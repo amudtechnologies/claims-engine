@@ -8,15 +8,15 @@
 {% endblock %}
 
 {% block content %}
-{# The radar's landing (D32), reviewed on a design canvas first: its own search and the latest publication; what the search shows; the legal timeline; the corpus figures; claiming directly or with Amud (the page's one contact); questions; a closing search. #}
+{# The radar's landing (D32), reviewed on a design canvas first: its own search and the latest publication; what the search shows; the legal timeline; the corpus figures; claiming directly or with Amud (the page's one contact); questions; a closing search across every radar. #}
 
 <section class="jdl-hero" aria-labelledby="jdl-title">
   <div class="wrap jdl-hero-inner">
     <div class="jdl-crumbs">{% breadcrumbs crumbs %}</div>
     <div class="jdl-hero-copy">
       <div class="jdl-hero-top"><span class="jdl-label">Radar</span><span class="jdl-badge jdl-badge--dark"><span class="jdl-dot" aria-hidden="true"></span>Activo</span></div>
-      <h1 id="jdl-title" class="jdl-title serif">Depósitos judiciales</h1>
-      <p class="jdl-lede">Dinero consignado a órdenes de un juzgado dentro de un proceso. Si nadie lo reclama a tiempo, prescribe a favor de la Nación. Consulte si su NIT o cédula aparece en lo que ha publicado la Rama Judicial.</p>
+      <h1 id="jdl-title" class="jdl-title serif">Depósitos judiciales<span class="jdl-title-sub">Susceptibles de prescripción</span></h1>
+      <p class="jdl-lede">Dinero consignado a órdenes de un juzgado dentro de un proceso. Si nadie lo reclama a tiempo, prescribe a favor de la Nación. Consulte si su número de identificación aparece asociado a algún depósito judicial.</p>
       <div class="jdl-hero-search" id="buscar">
         {% include "judicial_deposits/_landing_search.html" with field_id="jdl-nit" %}
         <ul class="jdl-search-meta">
@@ -58,7 +58,7 @@
     <h2 id="jdl-shows-title">Lo que muestra la consulta</h2>
     <div><h3>La publicación vigente</h3><p>Si su número aparece y cuántos días hábiles quedan.</p></div>
     <div><h3>Valor y juzgados</h3><p>Lo publicado para su número, depósito por depósito.</p></div>
-    <div><h3>Su rol en el proceso</h3><p>Demandante o demandado, según la publicación.</p></div>
+    <div><h3>Su rol en el proceso</h3><p>Demandante o demandado.</p></div>
     <div><h3>Publicaciones anteriores</h3><p>Desde 2018, con su evolución.</p></div>
   </div>
 </section>
@@ -111,7 +111,7 @@
   <div class="wrap">
     <div class="jdl-sec-head">
       <div><p class="jdl-label">Reclamar</p><h2 id="jdl-claim-title" class="jdl-h2 serif">Usted puede reclamar directamente</h2></div>
-      <p class="jdl-sec-p">La información es pública y el reclamo no exige intermediarios. Nuestro valor no está en el acceso a los datos, sino en el trabajo de verificar y hacer efectivo el derecho.</p>
+      <p class="jdl-sec-p">La información es pública y el reclamo no exige intermediarios. Nuestro valor no está en el acceso a los datos, sino en consolidarlos, presentarlos con claridad y hacer el trabajo de verificar y hacer efectivo el derecho.</p>
     </div>
     <div class="jdl-claim">
       <div>
@@ -162,11 +162,16 @@
 <section class="jdl-again" aria-labelledby="jdl-again-title">
   <div class="wrap jdl-again-inner">
     <div>
-      <h2 id="jdl-again-title" class="jdl-again-title serif">¿Hay depósitos judiciales a su nombre?</h2>
-      <p class="jdl-again-p">Consulte gratis con su NIT o cédula, sin registro.</p>
+      <h2 id="jdl-again-title" class="jdl-again-title serif">Consultar un número en Amud</h2>
+      <p class="jdl-again-p">Vea en un solo resumen todo lo que identificamos para un NIT o cédula.</p>
     </div>
-    {% include "judicial_deposits/_landing_search.html" with field_id="jdl-nit-again" compact=True %}
+    {# The closing search asks every radar (/resultados/), unlike the hero's, which is this radar's own (D32). #}
+    {% include "home/_search_form.html" with compact=True raw_document_number="" %}
   </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/detail_tabs.js' %}" defer></script>
 {% endblock %}

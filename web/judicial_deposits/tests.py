@@ -22,12 +22,18 @@ class LandingTests(TestCase):
         self.assertContains(response, '<h1 id="jdl-title" class="jdl-title serif">')
         for section_id in ("buscar", "plazo", "reclamar", "preguntas"):
             self.assertContains(response, f'id="{section_id}"')
-        # Its own search, twice (hero and closing band), straight to this
-        # radar's detail page — never the home's /resultados/ (D32).
-        self.assertContains(response, 'action="/depositos-judiciales/resultado/"', count=2)
-        self.assertNotContains(response, 'action="/resultados/"')
+        # Its own search in the hero, straight to this radar's detail page;
+        # the closing one asks every radar, like the home's (D32).
+        self.assertContains(response, 'action="/depositos-judiciales/resultado/"', count=1)
+        self.assertContains(response, ">Consultar depósitos<", count=1)
+        self.assertContains(response, 'action="/resultados/"', count=1)
         self.assertContains(response, 'name="nit"', count=2)
-        self.assertContains(response, ">Consultar depósitos<", count=2)
+        self.assertContains(response, "Consultar un número en Amud")
+        self.assertContains(response, "Susceptibles de prescripción")
+        self.assertContains(response, "aparece asociado a algún depósito judicial")
+        self.assertNotContains(response, "según la publicación")
+        # The chart cards are tabs: the script that drives them is loaded.
+        self.assertContains(response, "js/detail_tabs.js")
         # The old fictitious demo and the per-request counter are gone.
         self.assertNotContains(response, "Demostración")
         self.assertNotContains(response, "Registros encontrados")
@@ -1186,6 +1192,10 @@ class RealCacheTests(TestCase):
         self.assertIn(f'<span class="jdl-kpi-v">{total}</span>', html)
         self.assertIn("fue el año de mayor valor publicado", html)
         self.assertIn("del valor publicado.", html)
+        # Amounts never wrap away from their "$"; no empty "Sin dato" range.
+        self.assertIn("fue el año de mayor valor publicado: $\u00a0", html)
+        distribution = html[html.index('id="jdr-tabs-corpus-distribution-title"') :]
+        self.assertNotIn("<th scope=\"row\">Sin dato</th><td class=\"mono\">7</td>", distribution)
 
     def test_890300279_figures(self):
         ClaimWindow.objects.create(

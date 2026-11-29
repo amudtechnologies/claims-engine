@@ -316,11 +316,12 @@ deposits; we verify which ones are yours," never "this money is yours."
   design canvas first (the home redesign drawn on the same canvas is **not**
   approved or built). Same brief as D31: sober, data first, few sections.
   What changed on `/depositos-judiciales/`:
-  - **Its own search**, in the hero and again at the end («¿Hay depósitos
-    judiciales a su nombre?»), straight to this radar's detail page — whoever
-    searches here already chose judicial deposits; the home search still
-    goes to `/resultados/`. The old «Consultar ahora» sent people to the home
-    to type the number there.
+  - **Its own search** in the hero, straight to this radar's detail page —
+    whoever searches there already chose judicial deposits. The closing
+    search («Consultar un número en Amud») goes to `/resultados/` instead,
+    every radar; its copy names no other claim types while only this radar
+    exists. The old «Consultar ahora» sent people to the home to type the
+    number there.
   - **The latest publication** beside the search: deposits, courts, value
     and, while its window is open, the 20 business-day segments and the
     closing date; a neutral «Última publicación · Plazo vencido» otherwise.

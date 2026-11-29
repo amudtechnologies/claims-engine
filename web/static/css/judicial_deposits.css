@@ -483,6 +483,7 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdl-hero .jdl-label { color: var(--teal); }
 .jdl-hero .jdl-label--soft { color: var(--on-navy-soft); }
 .jdl-title { margin: 12px 0 0; font-size: clamp(2rem, 2.6vw + 1rem, 2.9rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; color: var(--on-navy); }
+.jdl-title-sub { display: block; margin-top: 6px; font-family: var(--font-body); font-size: 0.95rem; font-weight: 500; letter-spacing: 0; color: var(--on-navy-soft); }
 .jdl-lede { margin: 16px 0 0; max-width: 36em; font-size: 1.06rem; line-height: 1.6; color: var(--on-navy-soft); }
 .jdl-hero-search { margin-top: 28px; max-width: 560px; }
 .jdl-search-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.82rem; color: var(--on-navy-soft); }
@@ -500,12 +501,6 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdl-search.is-loading .search-progress { opacity: 1; }
 .jdl-search.is-loading .jdl-search-btn { pointer-events: none; opacity: 0.85; }
 .jdl-search.is-loading .btn-spinner { display: inline-block; }
-.jdl-search--compact .jdl-search-row { padding: 0; background: none; }
-.jdl-search--compact .jdl-search-input { height: 46px; border: 1px solid var(--hair-strong); font-size: 0.95rem; }
-.jdl-search--compact .jdl-search-input:focus-visible { outline-offset: 1px; }
-.jdl-search--compact .jdl-search-btn { height: 46px; padding: 0 20px; background: var(--navy); color: var(--white); font-weight: 600; }
-.jdl-search--compact .jdl-search-btn:hover { background: var(--teal-ink); }
-.jdl-search--compact .btn-spinner { border-color: rgba(255, 255, 255, 0.35); border-top-color: var(--white); }
 
 .jdl-now { padding: 24px; border: 1px solid var(--hair-on-navy); border-radius: var(--r-lg); background: rgba(255, 255, 255, 0.04); }
 .jdl-now-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -580,7 +575,10 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdl-again-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; padding-top: 40px; padding-bottom: 40px; }
 .jdl-again-title { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
 .jdl-again-p { margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-soft); }
-.jdl-again .jdl-search { flex: 0 1 480px; min-width: 0; }
+.jdl-again .search-form { flex: 0 1 480px; max-width: 480px; min-width: 0; }
+.jdl-again .search-form-input { flex: 1 1 auto; min-width: 0; }
+/* Room for the amount ticks («$ 300 mil M»): they hang left of the axis. */
+.jdl-charts .jd-vaxis { min-width: 5.6em; }
 
 @media (max-width: 900px) {
   .jdl-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
@@ -612,7 +610,6 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
   .jdl-claim > div { padding: 20px; }
   .jdl-faq { grid-template-columns: minmax(0, 1fr); }
   .jdl-again-inner { flex-direction: column; align-items: stretch; padding-top: 28px; padding-bottom: 32px; }
-  .jdl-again .jdl-search { flex: none; }
-  .jdl-search--compact .jdl-search-row { flex-direction: column; padding: 0; }
-  .jdl-search--compact .jdl-search-btn { width: 100%; }
+  .jdl-again .search-form { flex: none; max-width: none; flex-direction: column; }
+  .jdl-again .search-form-input, .jdl-again .search-form-btn { width: 100%; }
 }
