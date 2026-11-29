@@ -389,28 +389,18 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
 .jdr-guide-more:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .jdr-guide-more, .jdr-guide-more-arrow { transition: none; } .jdr-guide-more:hover .jdr-guide-more-arrow { transform: none; } }
 
-/* No result */
-.jdr-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: stretch; margin: 18px 0 clamp(24px, 4vw, 40px); }
-.jdr-card { padding: 32px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); min-width: 0; }
-.jdr-info { display: flex; flex-direction: column; gap: 14px; padding: 32px; background: var(--panel); border: 1px solid var(--hair); border-radius: var(--r-lg); min-width: 0; }
-.jdr-info-title { margin: 0; font-size: 1.35rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
-.jdr-step-n { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1.5px solid var(--teal); border-radius: 50%; font-weight: 700; font-size: 0.92rem; color: var(--teal-ink); }
-.jdr-none-head { display: flex; gap: 16px; align-items: flex-start; margin-top: 18px; }
-.jdr-none-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--panel); color: var(--ink-softer); }
-.jdr-none-title { margin: 0 0 6px; font-size: clamp(1.6rem, 1.5vw + 1rem, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); }
-.jdr-none-text { margin: 20px 0 0; font-size: 1rem; color: var(--slate); }
-.jdr-none-note { margin: 8px 0 0; font-size: 0.88rem; color: var(--ink-softer); }
-.jdr-none-form { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--hair-strong); }
-.jdr-none-form label { font-size: 0.9rem; font-weight: 600; }
-.jdr-none-row { display: flex; gap: 10px; margin-top: 10px; }
-.jdr-none-row input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 1.5px solid var(--hair-strong); border-radius: 10px; font: inherit; font-size: 1rem; color: var(--ink); background: var(--white); }
-.jdr-none-row input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
-.jdr-none-row .btn { height: 52px; }
-.jdr-tips { display: flex; flex-direction: column; gap: 18px; margin: 4px 0 0; padding: 0; list-style: none; }
-.jdr-tips li { display: flex; gap: 14px; align-items: flex-start; }
-.jdr-tips .jdr-step-n { width: 28px; height: 28px; font-size: 0.8rem; }
-.jdr-tips strong { display: block; font-size: 0.95rem; }
-.jdr-tips span:not(.jdr-step-n) { font-size: 0.88rem; color: var(--ink-soft); }
+/* No result (D32): the result frame, a card saying what was reviewed. */
+.jdr-none { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 18px; padding: 26px 28px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-md); }
+.jdr-none-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--mist); color: var(--ink-soft); }
+.jdr-none-title { margin: 2px 0 6px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+.jdr-none p { margin: 0; max-width: 46em; font-size: 0.92rem; color: var(--ink-soft); }
+.jdr-none p + p { margin-top: 8px; }
+.jdr-none .jdr-none-note { font-size: 0.85rem; color: var(--ink-softer); }
+.jdr-none-facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 0.85rem; }
+.jdr-none-facts div { display: flex; gap: 6px; }
+.jdr-none-facts dt { font-family: var(--font-body); color: var(--ink-softer); }
+.jdr-none-facts dd { margin: 0; font-weight: 600; color: var(--ink); }
+.jdr-guide-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .jdr-only-mobile { display: none; }
 
@@ -466,11 +456,9 @@ a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arr
   .jdr-hist-foot .btn, .jdr-preview-foot .btn { width: 100%; }
   .jd-vplot { overflow-x: auto; }
   .jdr-guide { margin-top: 28px; }
-  .jdr-guide-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .jdr-hero { grid-template-columns: 1fr; }
-  .jdr-card, .jdr-info { padding: 22px 18px; }
-  .jdr-none-row { flex-direction: column; }
-  .jdr-none-row .btn { width: 100%; }
+  .jdr-guide-grid, .jdr-guide-grid--3 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .jdr-none { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 16px; }
+  .jdr-none-icon { width: 40px; height: 40px; }
 }
 
 /* LANDING (D32) — the radar's own search and the latest publication on navy;

@@ -166,7 +166,9 @@ def detail(request):
     context["party_result"] = party_result
     if not party_result:
         context["searched_number"] = party_search.normalize_document_number(raw_document_number)
-        context["corpus_deposits"] = party_search.total_observation_count()
+        window = party_search.claim_window(latest_period)
+        context["latest_window"] = window
+        context["latest_claimable"] = party_search.claim_status(window) == "reclamable"
         return render(request, "judicial_deposits/detail.html", context)
     # A natural person's amounts show only their first two digits.
     masked = _is_natural_person(party_result)

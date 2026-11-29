@@ -53,8 +53,11 @@ page's one contact, an outlined «Conversar con Amud» link to WhatsApp
 depósitos ↓» and the history's «Consultar el histórico ↓» only scroll down to
 it (`#servicios`). There is no separate verification call to action any more
 (D31 removed «Solicitar detalle y verificación»). Last, before the footer,
-a «Consultar otro número» search (`home/_search_again.html`) that submits to
-`/resultados/`, so it asks every radar.
+a «Consultar otro número» search (`home/_search_again.html`) with a scope
+selector: «Depósitos judiciales» (default, back to this page) or «Todo en
+Amud» (`/resultados/`). With no match the page keeps the same frame (D32):
+who was searched, a card saying what was reviewed, «Antes de descartarlo»,
+the link to the landing and the same search — no services, no contact.
 The page never promises to deliver the full list of deposits, never counts
 the publications reviewed. No form, nothing stored: the visitor starts the
 conversation. `/resultados/` has no such button.

@@ -1,33 +1,25 @@
-{% load home_extras %}
-{# No match (D30): what was searched and how much was reviewed, a new search right there, and what to check before ruling it out. No contact: there is no finding to verify (D29). #}
-<div class="jdr-hero">
-  <article class="jdr-card" aria-labelledby="jdr-none-title">
-    <div class="eyebrow mono"><span class="dot"></span>DEPÓSITOS JUDICIALES SUSCEPTIBLES DE PRESCRIPCIÓN</div>
-    <div class="jdr-none-head">
-      <span class="jdr-none-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg></span>
-      <div>
-        <h1 id="jdr-none-title" class="jdr-none-title serif">No encontramos depósitos para este número</h1>
-        <p class="jdr-party-meta mono">Número consultado <strong>{{ searched_number|default:raw_document_number }}</strong></p>
-      </div>
-    </div>
-    <p class="jdr-none-text">Revisamos las publicaciones de la Rama Judicial{% if coverage_first %} desde {{ coverage_first }}{% endif %}, con <strong class="mono">{{ corpus_deposits|es_co_number }} depósitos</strong>, y este número no aparece en ninguna.</p>
-    <p class="jdr-none-note">Eso no descarta que existan depósitos a su nombre: solo indica que no aparecen en las publicaciones revisadas hasta ahora.</p>
+{# No match (D30, redesigned on the canvas as D32): the same frame as a result — what was reviewed, including the latest publication, and that this rules nothing out; what to check before ruling it out; the way to the landing. No contact: there is no finding to verify (D29). Never a count of publications or deposits reviewed (D31). #}
+<section class="jdr-none" aria-labelledby="jdr-none-title">
+  <span class="jdr-none-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+  <div>
+    <h2 id="jdr-none-title" class="jdr-none-title">Este número no aparece en las publicaciones revisadas</h2>
+    <p>Revisamos los depósitos susceptibles de prescripción que ha publicado la Rama Judicial{% if latest_period %}, incluida la publicación vigente{% endif %}.</p>
+    <p class="jdr-none-note">Eso no descarta que existan depósitos a su nombre: solo indica que no aparecen en estas publicaciones.</p>
+    {% if coverage_first or latest_period %}
+    <dl class="jdr-none-facts mono">
+      {% if coverage_first %}<div><dt>Publicaciones revisadas</dt><dd>{{ coverage_first }}{% if coverage_last != coverage_first %} a {{ coverage_last }}{% endif %}</dd></div>{% endif %}
+      {% if latest_period %}<div><dt>{% if latest_claimable %}Publicación vigente{% else %}Última publicación{% endif %}</dt><dd>{{ latest_period }}{% if latest_claimable %} · plazo hasta el {{ latest_window.closes_on|date:"d/m/Y" }}{% endif %}</dd></div>{% endif %}
+    </dl>
+    {% endif %}
+  </div>
+</section>
 
-    <form class="jdr-none-form" action="{% url 'home:results' %}" method="get" role="search">
-      <label for="jdr-none-q">Consultar otro número</label>
-      <div class="jdr-none-row">
-        <input id="jdr-none-q" name="nit" type="text" inputmode="numeric" autocomplete="off" placeholder="NIT o cédula" required>
-        <button type="submit" class="btn btn-primary">Consultar</button>
-      </div>
-    </form>
-  </article>
-
-  <aside class="jdr-info" aria-labelledby="jdr-tips-title">
-    <h2 id="jdr-tips-title" class="jdr-info-title serif">Antes de descartarlo</h2>
-    <ol class="jdr-tips">
-      <li><span class="jdr-step-n" aria-hidden="true">1</span><div><strong>Revise el número</strong><span>Puede escribirlo con o sin puntos, guiones o el dígito de verificación del NIT.</span></div></li>
-      <li><span class="jdr-step-n" aria-hidden="true">2</span><div><strong>Consulte también la otra identificación</strong><span>Si es comerciante, su cédula y su NIT pueden aparecer por separado.</span></div></li>
-      <li><span class="jdr-step-n" aria-hidden="true">3</span><div><strong>Vuelva a consultar cada semestre</strong><span>La Rama Judicial publica un listado nuevo dos veces al año, y un número que hoy no aparece puede aparecer en el siguiente.</span></div></li>
-    </ol>
-  </aside>
-</div>
+<section class="jdr-guide" aria-labelledby="jdr-checks-title">
+  <h2 id="jdr-checks-title" class="jdr-label">Antes de descartarlo</h2>
+  <div class="jdr-guide-grid jdr-guide-grid--3">
+    <div><h3>Revise el número</h3><p>Puede escribirlo con o sin puntos, guiones o el dígito de verificación del NIT.</p></div>
+    <div><h3>Consulte la otra identificación</h3><p>Si es comerciante, su cédula y su NIT pueden aparecer por separado.</p></div>
+    <div><h3>Vuelva a consultar más adelante</h3><p>Cada nueva publicación puede incluir números que hoy no aparecen.</p></div>
+  </div>
+  {% include "judicial_deposits/_landing_link.html" %}
+</section>

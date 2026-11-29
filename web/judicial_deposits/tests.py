@@ -84,7 +84,7 @@ class LandingTests(TestCase):
         self.assertIn("Publicación vigente", html)
         self.assertIn("65.618", html)
         self.assertIn("$ 35.784.171.853", html)
-        self.assertIn("Hasta el <strong class=\"mono\">17/12/2026</strong>", html)
+        self.assertIn('Hasta el <strong class="mono">17/12/2026</strong>', html)
         self.assertIn("2026-2 · hasta el 17/12/2026", html)
         # Opened 19/11, 13 business days left on 28/11: 7 segments elapsed.
         self.assertEqual(html.count('<span class="is-elapsed">'), 7)
@@ -99,7 +99,7 @@ class LandingTests(TestCase):
             html = self.client.get("/depositos-judiciales/").content.decode()
         self.assertIn("Última publicación", html)
         self.assertIn("Plazo vencido", html)
-        self.assertIn("venció el <strong class=\"mono\">17/12/2026</strong>", html)
+        self.assertIn('venció el <strong class="mono">17/12/2026</strong>', html)
         self.assertNotIn("jdl-segs", html)
         self.assertNotIn("· hasta el", html)
 
@@ -137,6 +137,9 @@ class DetailTests(TestCase):
         self.assertContains(response, "no está disponible")
 
     def test_detail_without_match(self):
+        ClaimWindow.objects.create(
+            period="2026-2", opens_on=date(2026, 11, 19), closes_on=date(2026, 12, 17)
+        )
         with (
             mock.patch("judicial_deposits.views.core_cache.is_synced", return_value=True),
             mock.patch("judicial_deposits.views.party_search.search_party", return_value=None),
@@ -148,24 +151,36 @@ class DetailTests(TestCase):
                 "judicial_deposits.views.party_search.published_periods",
                 return_value=["2026-1", "2026-2"],
             ),
-            mock.patch(
-                "judicial_deposits.views.party_search.total_observation_count",
-                return_value=1_234_567,
-            ),
+            mock.patch("django.utils.timezone.localdate", return_value=date(2026, 11, 28)),
         ):
             response = self.client.get("/depositos-judiciales/resultado/?nit=900.123.456")
-        self.assertContains(response, "No encontramos depósitos para este número")
-        self.assertContains(response, "Número consultado <strong>900123456</strong>")
+        html = response.content.decode()
+        # The result frame (D32): who was searched, source and coverage.
         self.assertContains(
-            response, "Revisamos las publicaciones de la Rama Judicial desde 2026-1"
+            response, '<h1 class="jdr-party-name serif">Sin depósitos asociados</h1>'
         )
-        self.assertNotContains(response, "2 publicaciones")
-        self.assertContains(response, "1.234.567 depósitos")
+        self.assertContains(response, 'Identificación <strong class="mono">900123456</strong>')
+        self.assertContains(response, "<dt>Cobertura</dt><dd>2026-1 a 2026-2</dd>")
+        self.assertContains(response, "Este número no aparece en las publicaciones revisadas")
+        self.assertContains(response, "incluida la publicación vigente")
+        self.assertContains(
+            response, "<dt>Publicación vigente</dt><dd>2026-2 · plazo hasta el 17/12/2026</dd>"
+        )
+        # Never a count of publications or deposits reviewed, nor semesters (D31).
+        for removed in (
+            "publicaciones</strong>",
+            "depósitos</strong>",
+            "semestre",
+            "dos veces al año",
+        ):
+            self.assertNotIn(removed, html)
         self.assertContains(response, "Antes de descartarlo")
-        # A new search right there, and no contact: there is no finding (D29).
-        self.assertContains(response, 'action="/resultados/" method="get"')
+        self.assertContains(response, '<a class="jdr-guide-more" href="/depositos-judiciales/">')
+        # The same scoped closing search as a result page; no contact (D29).
+        self.assertContains(response, 'data-search-scope="search-again-form"')
+        self.assertContains(response, 'method="get" action="/depositos-judiciales/resultado/"')
         self.assertNotContains(response, "wa.me")
-        self.assertNotContains(response, "¿Desea consultar otro número?")
+        self.assertNotContains(response, 'id="servicios"')
 
 
 class RadarContractTests(TestCase):
@@ -345,6 +360,8 @@ NBSP = "\u00a0"
 def _comparison(period, value, count):
     """A comparison chart summary; no-break spaces keep "valor +12,3 %" whole."""
     return f"Frente a {period}: valor{NBSP}{value}{NBSP}%, depósitos{NBSP}{count}{NBSP}%"
+
+
 OPEN_WINDOW_NOTE = "ni confirma que siga disponible."
 PERIODS = ["2017-1", "2025-1", "2025-2", "2026-2"]
 
@@ -887,10 +904,8 @@ class DetailPageTests(TestCase):
         )
         html = self._request().content.decode()
         current = self._between(html, 'id="jdr-scope-current"', 'id="jdr-scope-history"')
-        self.assertIn("+0,4 %</strong> frente a <span class=\"jdr-nowrap\">2025-2</span>", current)
-        self.assertIn(
-            "+100,0 %</strong> frente a <span class=\"jdr-nowrap\">2025-2</span>", current
-        )
+        self.assertIn('+0,4 %</strong> frente a <span class="jdr-nowrap">2025-2</span>', current)
+        self.assertIn('+100,0 %</strong> frente a <span class="jdr-nowrap">2025-2</span>', current)
 
     # Chrome
 
@@ -1217,7 +1232,7 @@ class RealCacheTests(TestCase):
         # Amounts never wrap away from their "$"; no empty "Sin dato" range.
         self.assertIn("fue el año de mayor valor publicado: $\u00a0", html)
         distribution = html[html.index('id="jdr-tabs-corpus-distribution-title"') :]
-        self.assertNotIn("<th scope=\"row\">Sin dato</th><td class=\"mono\">7</td>", distribution)
+        self.assertNotIn('<th scope="row">Sin dato</th><td class="mono">7</td>', distribution)
 
     def test_890300279_figures(self):
         ClaimWindow.objects.create(
@@ -1269,10 +1284,10 @@ class RealCacheTests(TestCase):
         self.assertIn('jdr-kpi-v mono">$ 456.144.596<', current)
         self.assertIn('jdr-kpi-v mono">373<', current)
         self.assertIn(
-            "−26,9\u00a0%</strong> frente a <span class=\"jdr-nowrap\">2026-1</span>", current
+            '−26,9\u00a0%</strong> frente a <span class="jdr-nowrap">2026-1</span>', current
         )
         self.assertIn(
-            "−81,9\u00a0%</strong> frente a <span class=\"jdr-nowrap\">2026-1</span>", current
+            '−81,9\u00a0%</strong> frente a <span class="jdr-nowrap">2026-1</span>', current
         )
         self.assertIn("Bogotá D.C. reúne el 40", current)
         self.assertIn("370 depósitos más</strong> por $ 367.188.941", current)
@@ -1316,9 +1331,7 @@ class PreviewTests(TestCase):
         self.assertTrue(built.visible.city == "—" or built.visible.city.endswith("••••"))
 
     def test_two_faded_rows_with_two_digits(self):
-        built = preview.build_preview(
-            [self._deposit(amount * 1_000_000) for amount in range(1, 7)]
-        )
+        built = preview.build_preview([self._deposit(amount * 1_000_000) for amount in range(1, 7)])
         self.assertEqual(built.visible.amount, "$ 6.000.000")
         # The next two, amounts cut to two digits (D30); the rest is counted.
         self.assertEqual([row.amount for row in built.faded], ["$ 5.0••.•••", "$ 4.0••.•••"])

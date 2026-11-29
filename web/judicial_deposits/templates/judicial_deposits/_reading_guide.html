@@ -7,9 +7,5 @@
     <div><h3>Plazo de reclamo</h3><p>20 días hábiles desde la publicación, ante el juzgado que conoció el proceso.</p></div>
     <div><h3>Fuente</h3><p>Depósitos judiciales susceptibles de prescripción publicados por la Rama Judicial (Ley 1743 de 2014).</p></div>
   </div>
-  {# The way to the radar's landing (timeline, claiming directly, questions): a full-width link strip before the services — visible, but not a button. #}
-  <a class="jdr-guide-more" href="{% url 'judicial_deposits:index' %}">
-    <span class="jdr-guide-more-text"><strong>Más sobre los depósitos judiciales, sus plazos y cómo reclamarlos</strong><span>Cuándo prescriben, cómo reclamar por su cuenta y las preguntas frecuentes.</span></span>
-    <span class="jdr-guide-more-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-  </a>
+  {% include "judicial_deposits/_landing_link.html" %}
 </section>

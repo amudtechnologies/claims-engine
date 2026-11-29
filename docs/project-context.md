@@ -356,6 +356,15 @@ deposits; we verify which ones are yours," never "this money is yours."
     canvas over a text link under the field (not intuitive), a separate
     strip without a field, and two equal buttons. Its
     «Cómo leer este resultado» ends with a link strip to the landing.
+  - **No-match page**, redesigned on the canvas (2026-11-29): the same
+    frame as a result — white identity header («Sin depósitos asociados»,
+    the number, source and coverage), then on the grey ground a card
+    («Este número no aparece en las publicaciones revisadas», reviewed
+    range and the latest publication with its window), «Antes de
+    descartarlo» (no semesters, «vuelva a consultar más adelante»), the
+    link to the landing and the scoped «Consultar otro número». The
+    deposit count it used to show is gone (D31: no counts of what was
+    reviewed). Still no services and no contact: there is no finding (D29).
   Considered and not done: making the services deposit-specific
   (verification, case reconstruction, filing) — the user kept the general
   ones, monitoring included, as part of what Amud does with deposits.
