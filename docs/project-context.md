@@ -424,9 +424,9 @@ deposits; we verify which ones are yours," never "this money is yours."
   logo (the way home; no «Inicio»), «Soluciones» — a hover/focus panel
   listing every active radar with its status and one line, «Ver todas las
   soluciones» to the home's section; on phones the drawer lists the radars
-  under it —, «Nosotros» (was footer-only) and «Consultar gratis».
-  «Aprenda» left the nav (the user preferred no section name to a generic
-  «Blog»); the articles stay reachable from the footer. Footer: logo, the company description (admin, CompanyProfile)
+  under it — and «Consultar gratis». «Nosotros» and «Aprenda» are
+  footer-only: Nosotros was tried in the nav, then removed by the user, and
+  for the articles the user preferred no nav entry to a generic «Blog». Footer: logo, the company description (admin, CompanyProfile)
   and an outlined «Consultar gratis»; columns Soluciones (radars), Compañía
   (Nosotros, Aprenda), Legal (the CMS footer pages other than Nosotros),
   Contacto (email, Colombia); © and the independence line below. Also: on

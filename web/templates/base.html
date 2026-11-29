@@ -64,7 +64,6 @@
         <span class="wordmark-text"><span>amud</span><span>technologies</span></span>
       </a>
       <input type="checkbox" id="nav-toggle" class="nav-toggle-input">
-      {% url 'cms:page' 'nosotros' as about_url %}
       <nav class="nav-links" aria-label="Principal">
         {# D35: «Soluciones» lists every active radar; the logo is the way home. #}
         <div class="nav-dd">
@@ -77,7 +76,6 @@
             <a class="nav-dd-all" href="{% url 'home:index' %}#radares">Ver todas las soluciones <span aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
-        <a href="{{ about_url }}" class="{% if request.path == about_url %}is-active{% endif %}">Nosotros</a>
         <a href="{% url 'home:index' %}#buscar" class="btn btn-primary nav-drawer-cta">Consultar gratis</a>
       </nav>
       <div class="nav-right">

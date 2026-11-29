@@ -70,15 +70,16 @@ class HomeTests(TestCase):
         self.assertNotContains(response, 'name="description" content="Consulte gratis')
 
     def test_nav_and_footer(self):
-        """D35: no masthead and no «Inicio» (the logo goes home); «Soluciones»
-        lists the active radars; the footer splits Compañía and Legal."""
+        """D35: no masthead, no «Inicio» (the logo goes home), no «Nosotros»;
+        «Soluciones» lists the active radars; the footer splits Compañía and
+        Legal."""
         html = self.client.get("/").content.decode()
         nav = html[html.index('<header class="nav">'):html.index("</header>")]
         self.assertNotIn("masthead", html)
         self.assertNotIn(">Inicio<", nav)
         self.assertIn("Soluciones", nav)
         self.assertIn('class="nav-dd-item" href="/depositos-judiciales/"', nav)
-        self.assertIn('href="/nosotros/"', nav)
+        self.assertNotIn("Nosotros", nav)
         footer = html[html.index('<footer class="footer">'):html.index("</footer>")]
         for title in ("Soluciones", "Compañía", "Contacto"):
             self.assertIn(f'<h2 class="footer-col-title">{title}</h2>', footer)
