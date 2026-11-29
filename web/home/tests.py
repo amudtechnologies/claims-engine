@@ -32,7 +32,7 @@ class HomeTests(TestCase):
             response,
             '<h1><span class="accent-word">Inteligencia patrimonial</span> para encontrar y '
             'recuperar <span class="accent-word">dinero y activos</span> '
-            "que hoy son invisibles.</h1>",
+            "ocultos en información dispersa</h1>",
         )
         self.assertNotContains(response, "Radar de acreencias")
 
@@ -85,10 +85,12 @@ class RadarRegistryTests(TestCase):
     def test_home_radars_section_lists_active_radars(self):
         response = self.client.get("/")
         self.assertContains(response, 'id="radares"')
-        # The radar draws its own card (same overview as its landing page):
-        # title, legal-terms strip, CTA and figures, with its own stylesheet.
+        # The radar draws its own card (D33): title, what the money is, the
+        # legal terms and its figures, with its own stylesheet.
         self.assertContains(response, "Depósitos judiciales")
+        self.assertContains(response, "Susceptibles de prescripción")
         self.assertContains(response, "20 días hábiles")
+        self.assertContains(response, "Ley 1743 de 2014")
         self.assertContains(
             response, 'href="/depositos-judiciales/" class="radar-list-item radar-card"'
         )

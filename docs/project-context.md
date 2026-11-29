@@ -380,16 +380,22 @@ deposits; we verify which ones are yours," never "this money is yours."
   deckard.com's structure and voice. Amud reads as a wealth-intelligence
   platform, not as judicial deposits: the only deposit content on the home
   is the radar's own card. Order: hero (H1 «Inteligencia patrimonial para
-  encontrar y recuperar dinero y activos que hoy son invisibles», the search
+  encontrar y recuperar dinero y activos ocultos en información dispersa»,
+  the search
   to `/resultados/`), «Nuestras soluciones» (the radars list), «Problemas que
   resolvemos» (four general problems, each with Amud's answer, and
   «Consultar ahora», an anchor up to the search), «Sobre Amud» (paragraph,
   «Conocer a Amud» to `/nosotros/`, the four capabilities), «Privacidad y
   confianza» (independent company, Ley 1581, rigor, free), and the closing
-  search band. Copy rules the user set: no «fuentes oficiales» or
-  «monitoreamos», no «personas y empresas», no «asociado a un NIT/cédula»
-  outside the search field, «que hoy son invisibles» rather than «sin
-  reclamar». Borrowed from Deckard's voice but never its claims: no AI,
+  search band. Copy rules the user set: no «fuentes oficiales», no «personas y empresas», no «asociado a un NIT/cédula»
+  outside the search field, «difíciles de encontrar» rather than «sin
+  reclamar» (and not «invisibles», which overstated it); first person
+  («Monitoreamos y consolidamos», «Ayudamos», «desarrollamos»; monitoring
+  as a service, never automatic or real-time, per D31). The radar card: what the money is,
+  the legal terms, and below them the
+  landing's four figures of everything identified to date (the user asked
+  for them back; labelled «identificados», never as money available now).
+  No latest-publication line on the card (tried, then removed by the user). Borrowed from Deckard's voice but never its claims: no AI,
   real-time or automation (none exists). Not copied, since Amud has none:
   client logos, impact figures, case studies, testimonials,
   certifications. No contact button (Deckard's «Book a demo»): a WhatsApp

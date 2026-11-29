@@ -219,6 +219,17 @@ class RadarContractTests(TestCase):
             ],
         )
 
+    def test_card_shows_corpus_figures_not_the_latest_publication(self):
+        from django.template.loader import render_to_string
+
+        stats = [("$ 970.428.695.188", "Valor total de los depósitos identificados a la fecha")]
+        html = render_to_string(
+            "judicial_deposits/_card.html", {"spec": radar.spec, "stats": stats}
+        )
+        self.assertIn("$ 970.428.695.188", html)
+        self.assertIn("Ley 1743 de 2014", html)
+        self.assertNotIn("Publicación", html)
+
 
 def _deposit(period, amount_cop, court_office="Juzgado 1", court_account=None, name=None):
     return Deposit(

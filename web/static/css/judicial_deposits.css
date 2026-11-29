@@ -144,67 +144,55 @@
   .jd-role-grid { grid-template-columns: 1fr; }
 }
 
-/* FACT STRIP — legal terms on this radar's landing page */
-.fact-strip { display: flex; flex-wrap: wrap; margin: 0 0 24px 0; padding: 0 22px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-md); }
-.fact-item {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  flex: 1 1 280px;
-  padding: 13px 0;
-  font-size: 0.84rem;
-  color: var(--ink-softer);
-  border-top: 1px solid var(--hair);
-}
-.fact-item:nth-child(-n+3) { border-top: none; }
-.fact-item .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--accent); position: relative; top: -1px; }
-.fact-num { font-weight: 700; color: var(--ink); flex: none; }
-
 @media (max-width: 640px) {
   /* Two lines on purpose instead of a wrap that strands "·" and starts the
      second line with a lowercase "quedan". */
   .jd-deadline-sep { display: none; }
   .jd-deadline-left { display: block; }
   .jd-deadline-left::first-letter { text-transform: uppercase; }
-  .fact-item { flex-basis: 100%; }
-  .fact-item:nth-child(-n+3) { border-top: 1px solid var(--hair); }
-  .fact-item:first-child { border-top: none; }
 }
 
-/* COMPACT CARD in the home #radares section (judicial_deposits/_card.html) */
-.radar-card { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; }
-a.radar-card { padding-right: 22px; }
+/* HOME CARD in «Nuestras soluciones» (judicial_deposits/_card.html, D33):
+   what the money is and the latest window on the left, the legal terms on
+   the right. Stacks on narrow screens. */
+a.radar-card { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); padding: 0; overflow: hidden; border-color: var(--hair-strong); border-radius: 16px; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 a.radar-card::after { display: none; }
-.radar-card-body, .radar-card-main { display: flex; flex-direction: column; gap: 12px; }
-.radar-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.radar-card-title { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); }
-.radar-card-desc { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--ink-soft); }
-.radar-card .fact-strip { flex-direction: column; margin: 0; padding: 4px 14px; background: var(--panel); }
-.radar-card .fact-item { flex: none; padding: 7px 0; font-size: 0.78rem; border-top: 1px solid var(--hair); }
-.radar-card .fact-item:first-child { border-top: none; }
-.radar-card .fact-item:nth-child(-n+3):not(:first-child) { border-top: 1px solid var(--hair); }
-.radar-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; padding-top: 12px; border-top: 1px solid var(--hair); }
-.radar-card-stats dd { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.radar-card-stats dt { margin-top: 2px; font-size: 0.72rem; line-height: 1.35; color: var(--ink-softer); }
-/* Make the whole card read as clickable: a full-width action strip at the
-   bottom, and a hover/focus state on the entire card. */
-a.radar-card { overflow: hidden; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
-/* Horizontal card on wide screens: overview on the left, figures on the
-   right, action strip across the bottom. Stacks back on narrow screens. */
-@media (min-width: 860px) {
-  .radar-card-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: center; }
-  .radar-card-stats { padding: 0 0 0 28px; border-top: none; border-left: 1px solid var(--hair); gap: 20px 24px; align-self: stretch; align-content: center; }
-  .radar-card-stats dd { font-size: 1.15rem; }
-}
-a.radar-card:hover, a.radar-card:focus-visible { background: var(--white); border-color: var(--teal); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+a.radar-card:hover, a.radar-card:focus-visible { background: var(--surface); border-color: var(--teal-ink); box-shadow: 0 8px 24px rgba(16, 31, 53, 0.08); }
 a.radar-card:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-.radar-card-action { display: flex; align-items: center; justify-content: space-between; margin: 4px -22px -20px; padding: 14px 22px; font-size: 0.9rem; font-weight: 600; color: var(--teal-ink); background: var(--panel); border-top: 1px solid var(--hair); transition: background 0.15s ease, color 0.15s ease; }
-.radar-card-arrow { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--white); border: 1px solid var(--hair-strong); transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease; }
-a.radar-card:hover .radar-card-action, a.radar-card:focus-visible .radar-card-action { background: var(--teal); color: var(--white); }
-a.radar-card:hover .radar-card-arrow, a.radar-card:focus-visible .radar-card-arrow { transform: translateX(3px); border-color: var(--navy); }
+.jdc-main { display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; }
+.jdc-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.jdc-title { margin: 0; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); }
+.jdc-title small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 0.82rem; font-weight: 500; letter-spacing: 0; color: var(--ink-softer); }
+.jdc-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #e3f5f2; color: var(--teal-ink); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.jdc-badge .dot, .jdc-desc { margin: 0; max-width: 36em; font-size: 0.95rem; line-height: 1.55; color: var(--ink-soft); }
+.jdc-go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 600; color: var(--teal-ink); }
+.jdc-go span { transition: transform 0.15s ease; }
+a.radar-card:hover .jdc-go span { transform: translateX(3px); }
+.jdc-side { display: flex; flex-direction: column; gap: 18px; padding: 28px 32px; background: #f9fbfc; border-left: 1px solid var(--hair); }
+.jdc-rules { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.jdc-rules div { display: flex; align-items: baseline; gap: 12px; }
+.jdc-rules dt { flex: none; min-width: 8.5em; font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.jdc-rules dd { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+.jdc-src { margin: 0; padding-top: 16px; border-top: 1px solid var(--hair); font-size: 0.78rem; color: var(--ink-softer); }
+.jdc-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--hair); }
+.jdc-stats div { padding: 20px 32px 22px; }
+.jdc-stats div + div { border-left: 1px solid var(--hair); }
+.jdc-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jdc-stats dt { margin-top: 2px; font-size: 0.76rem; line-height: 1.35; color: var(--ink-softer); }
+@media (max-width: 760px) {
+  a.radar-card { grid-template-columns: minmax(0, 1fr); }
+  .jdc-main, .jdc-side { padding: 20px; }
+  .jdc-side { border-left: 0; border-top: 1px solid var(--hair); }
+  .jdc-rules dt { min-width: 7.5em; font-size: 1rem; }
+  /* The value first, on its own row; the three short figures below it. */
+  .jdc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jdc-stats div { padding: 14px 12px 16px 20px; }
+  .jdc-stats div:nth-child(4) { order: -1; grid-column: 1 / -1; border-left: 0; border-bottom: 1px solid var(--hair); }
+  .jdc-stats div:first-child { border-left: 0; }
+  .jdc-stats dd { font-size: 1rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-  a.radar-card, a.radar-card:hover { transform: none; }
-  a.radar-card:hover .radar-card-arrow { transform: none; }
+  a.radar-card:hover .jdc-go span { transform: none; }
 }
 
 /* DETAIL PAGE (D31) — a consultation tool, not a landing: who was searched;

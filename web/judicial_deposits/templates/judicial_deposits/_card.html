@@ -1,18 +1,22 @@
-{% comment %}Compact version of this radar's landing page, for its card in the home #radares section.
-The shell wraps it in a link to the landing, so it contains no links.{% endcomment %}
-<div class="radar-card-body">
-<div class="radar-card-main">
-<div class="radar-card-head">
-  <h2 class="radar-card-title">Depósitos judiciales</h2>
-  <span class="results-status results-status--active"><span class="dot"></span>{{ spec.status_label }}</span>
+{% comment %}This radar's card in the home's «Nuestras soluciones» (D33): what the money is, the legal terms, and the figures of everything identified to date (`stats`, the landing's four). The shell wraps it in a link to the landing, so it contains no links.{% endcomment %}
+<div class="jdc-main">
+  <div class="jdc-head">
+    <h3 class="jdc-title">Depósitos judiciales<small>Susceptibles de prescripción</small></h3>
+    <span class="jdc-badge"><span class="dot"></span>{{ spec.status_label }}</span>
+  </div>
+  <p class="jdc-desc">Dinero consignado a órdenes de un juzgado dentro de un proceso. Si nadie lo reclama a tiempo, prescribe a favor de la Nación.</p>
+  <span class="jdc-go">Ver el radar <span aria-hidden="true">&rarr;</span></span>
 </div>
-<p class="radar-card-desc">{{ spec.problem }}</p>
-{% include "judicial_deposits/_legal_facts.html" %}
+<div class="jdc-side">
+  <dl class="jdc-rules">
+    <div><dt>2 años</dt><dd>desde que termina el proceso</dd></div>
+    <div><dt>3 años</dt><dd>en procesos laborales</dd></div>
+    <div><dt>20 días hábiles</dt><dd>para reclamar desde la publicación</dd></div>
+  </dl>
+  <p class="jdc-src">Ley 1743 de 2014</p>
 </div>
 {% if stats %}
-<dl class="radar-card-stats">
-  {% for value, label in stats %}<div><dd>{{ value }}</dd><dt>{{ label }}</dt></div>{% endfor %}
+<dl class="jdc-stats">
+  {% for value, label in stats %}<div><dd class="mono">{{ value }}</dd><dt>{{ label }}</dt></div>{% endfor %}
 </dl>
 {% endif %}
-</div>
-<span class="radar-card-action">Ver el radar <span class="radar-card-arrow" aria-hidden="true">&rarr;</span></span>

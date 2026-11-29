@@ -36,7 +36,7 @@ def index(request):
         "page_title": "Dinero, acreencias y activos sin reclamar a su nombre — Amud Technologies",
         "page_description": (
             "Inteligencia patrimonial: Amud Technologies reúne información "
-            "dispersa para encontrar y recuperar dinero y activos que hoy son invisibles."
+            "dispersa para encontrar y recuperar dinero y activos difíciles de encontrar."
         ),
         # The "Radares" section (#radares): one card per registered radar.
         # Only active radars are shown — no "En desarrollo" placeholders.
