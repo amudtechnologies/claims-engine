@@ -931,7 +931,7 @@ class DetailPageTests(TestCase):
         self.assertContains(
             response, 'href="/resultados/?nit=890300279">&larr; Resumen de la consulta'
         )
-        self.assertContains(response, 'class="masthead"')
+        self.assertNotContains(response, 'class="masthead"')  # removed (D35)
         self.assertContains(response, "ACME SAS</h1>")
         self.assertContains(response, "<dd>Rama Judicial</dd>")
         self.assertContains(response, "<dd>2017-1 a 2026-2</dd>")

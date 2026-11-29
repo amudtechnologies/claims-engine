@@ -20,8 +20,9 @@
         <p>Las publicaciones donde aparece ya cerraron su plazo de reclamo.</p>
       </div>
     {% endif %}
-    <span class="rcard-go">Ver detalle <span aria-hidden="true">&rarr;</span></span>
   </div>
+  {# Its own grid area: under the claimable block on wide screens, last on phones. #}
+  <div class="rcard-foot"><span class="rcard-go">Ver detalle <span aria-hidden="true">&rarr;</span></span></div>
   <div class="rcard-side">
     {% if match.extra.first_appearance and claimable %}
       {# Same figures as the claimable block: say what's new instead of repeating them. #}

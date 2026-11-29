@@ -52,11 +52,6 @@
 </head>
 <body>
 
-  <div class="masthead">
-    <div class="wrap masthead-inner mono">
-      <span>DATOS CON PROPÓSITO · COLOMBIA</span>
-    </div>
-  </div>
 
   <header class="nav">
     <div class="wrap nav-inner">
@@ -69,10 +64,21 @@
         <span class="wordmark-text"><span>amud</span><span>technologies</span></span>
       </a>
       <input type="checkbox" id="nav-toggle" class="nav-toggle-input">
-      <nav class="nav-links">
-        <a href="{% url 'home:index' %}" class="{% if active_nav == 'home' %}is-active{% endif %}">Inicio</a>
-        <a href="{% url 'home:index' %}#radares" class="{% if active_nav == 'judicial_deposits' %}is-active{% endif %}">Radares</a>
-        {% if articles_enabled %}<a href="{% url 'cms:article_list' %}" class="{% if active_nav == 'articles' %}is-active{% endif %}">Aprenda</a>{% endif %}
+      {% url 'cms:page' 'nosotros' as about_url %}
+      <nav class="nav-links" aria-label="Principal">
+        {# D35: «Soluciones» lists every active radar; the logo is the way home. #}
+        <div class="nav-dd">
+          <a href="{% url 'home:index' %}#radares" class="nav-dd-trigger{% if active_nav == 'judicial_deposits' %} is-active{% endif %}" aria-haspopup="true">Soluciones <svg class="nav-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+          <div class="nav-dd-panel">
+            <p class="nav-dd-k">Radares</p>
+            {% for radar in site_radars %}
+            <a class="nav-dd-item" href="{% url radar.landing_url_name %}"><span class="nav-dd-dot" aria-hidden="true"></span><span><strong>{{ radar.name }}</strong><small>{{ radar.problem }}</small></span><span class="nav-dd-badge">{{ radar.status_label }}</span></a>
+            {% endfor %}
+            <a class="nav-dd-all" href="{% url 'home:index' %}#radares">Ver todas las soluciones <span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+        <a href="{{ about_url }}" class="{% if request.path == about_url %}is-active{% endif %}">Nosotros</a>
+        <a href="{% url 'home:index' %}#buscar" class="btn btn-primary nav-drawer-cta">Consultar gratis</a>
       </nav>
       <div class="nav-right">
         <a href="{% url 'home:index' %}#buscar" class="btn btn-primary nav-cta">Consultar gratis</a>
@@ -101,41 +107,42 @@
         {% if company_profile.description %}
           <p class="footer-desc">{{ company_profile.description }}</p>
         {% endif %}
+        <a href="{% url 'home:index' %}#buscar" class="footer-cta">Consultar gratis <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <nav class="footer-col" aria-label="Navegación del sitio">
-        <h2 class="footer-col-title">Amud Technologies</h2>
-        <ul>
-          <li><a href="{% url 'home:index' %}">Inicio</a></li>
-          <li><a href="{% url 'home:index' %}#radares">Radares</a></li>
-          {% if articles_enabled %}<li><a href="{% url 'cms:article_list' %}">Aprenda</a></li>{% endif %}
-        </ul>
-      </nav>
       {% if site_radars %}
-      <nav class="footer-col" aria-label="Radares">
-        <h2 class="footer-col-title">Radares</h2>
+      <nav class="footer-col" aria-label="Soluciones">
+        <h2 class="footer-col-title">Soluciones</h2>
         <ul>
           {% for radar in site_radars %}<li><a href="{% url radar.landing_url_name %}">{{ radar.name }}</a></li>{% endfor %}
         </ul>
       </nav>
       {% endif %}
-      {% if footer_pages %}
-      <nav class="footer-col" aria-label="Información legal e institucional">
-        <h2 class="footer-col-title">Información</h2>
+      <nav class="footer-col" aria-label="Compañía">
+        <h2 class="footer-col-title">Compañía</h2>
         <ul>
-          {% for footer_page in footer_pages %}<li><a href="{{ footer_page.get_absolute_url }}">{{ footer_page.title }}</a></li>{% endfor %}
+          <li><a href="{% url 'cms:page' 'nosotros' %}">Nosotros</a></li>
+          {% if articles_enabled %}<li><a href="{% url 'cms:article_list' %}">Aprenda</a></li>{% endif %}
+        </ul>
+      </nav>
+      {% if footer_pages %}
+      <nav class="footer-col" aria-label="Legal">
+        <h2 class="footer-col-title">Legal</h2>
+        <ul>
+          {% for footer_page in footer_pages %}{% if footer_page.slug != 'nosotros' %}<li><a href="{{ footer_page.get_absolute_url }}">{{ footer_page.title }}</a></li>{% endif %}{% endfor %}
         </ul>
       </nav>
       {% endif %}
-      {% if company_profile.email %}
       <div class="footer-col">
         <h2 class="footer-col-title">Contacto</h2>
-        <ul><li><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a></li></ul>
+        <ul>
+          {% if company_profile.email %}<li><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a></li>{% endif %}
+          <li class="footer-muted">Colombia</li>
+        </ul>
       </div>
-      {% endif %}
     </div>
     <div class="wrap footer-bottom">
-      <p class="footer-independence">Amud Technologies es una empresa privada e independiente. No pertenece al Estado ni a ninguna entidad pública.</p>
       <div class="footer-copy">© {% now "Y" %} Amud Technologies</div>
+      <p class="footer-independence">Empresa privada e independiente. No pertenece al Estado ni a ninguna entidad pública.</p>
     </div>
   </footer>
 

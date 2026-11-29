@@ -419,6 +419,19 @@ deposits; we verify which ones are yours," never "this money is yours."
   the disabled «Avisarme si aparezco en un próximo listado» button (alerts
   were never built, D30) and «las fuentes que monitoreamos». Unchanged: no
   WhatsApp contact on this page (D29/D31), natural-person masking.
+- **D35.** (2026-11-29) Site-wide nav and footer, reviewed on the design
+  canvas first. The «DATOS CON PROPÓSITO · COLOMBIA» masthead is gone. Nav:
+  logo (the way home; no «Inicio»), «Soluciones» — a hover/focus panel
+  listing every active radar with its status and one line, «Ver todas las
+  soluciones» to the home's section; on phones the drawer lists the radars
+  under it —, «Nosotros» (was footer-only) and «Consultar gratis».
+  «Aprenda» left the nav (the user preferred no section name to a generic
+  «Blog»); the articles stay reachable from the footer. Footer: logo, the company description (admin, CompanyProfile)
+  and an outlined «Consultar gratis»; columns Soluciones (radars), Compañía
+  (Nosotros, Aprenda), Legal (the CMS footer pages other than Nosotros),
+  Contacto (email, Colombia); © and the independence line below. Also: on
+  `/resultados/` phones, a radar card's «Ver detalle» moves to the end of the
+  card.
 
 ### Architecture
 

@@ -206,10 +206,12 @@ class ArticleTests(TestCase):
         self.assertEqual(len(response.context["groups"][0]["articles"]), 6)
         self.assertContains(response, "Ver las 8 guías")
 
-    def test_nav_and_footer_link_to_articles(self):
+    def test_footer_links_to_articles_not_the_nav(self):
+        """D35: the articles left the top nav; the footer keeps the link."""
         html = self.client.get("/").content.decode()
-        self.assertEqual(html.count('href="/guias/"'), 2)
-        self.assertIn(">Aprenda</a>", html)
+        self.assertEqual(html.count('href="/guias/"'), 1)
+        footer = html[html.index('<footer class="footer">'):]
+        self.assertIn('href="/guias/">Aprenda</a>', footer)
 
     def test_empty_list_is_noindex_and_not_in_sitemap(self):
         self.assertContains(self.client.get("/guias/"), "noindex")

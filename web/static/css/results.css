@@ -26,10 +26,11 @@
 .rcards { display: flex; flex-direction: column; gap: 16px; }
 
 /* RADAR CARD — the layout every radar's card shares (its template fills it) */
-.rcard { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); overflow: hidden; color: var(--ink); background: var(--surface); border: 1px solid var(--hair-strong); border-radius: 16px; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.rcard { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "main side" "foot side"; grid-template-rows: auto 1fr; overflow: hidden; color: var(--ink); background: var(--surface); border: 1px solid var(--hair-strong); border-radius: 16px; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 .rcard:hover, .rcard:focus-visible { color: var(--ink); border-color: var(--teal-ink); box-shadow: 0 8px 24px rgba(16, 31, 53, 0.08); }
 .rcard:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-.rcard-main { display: flex; flex-direction: column; gap: 16px; padding: 28px 32px; }
+.rcard-main { grid-area: main; display: flex; flex-direction: column; gap: 16px; padding: 28px 32px 0; }
+.rcard-foot { grid-area: foot; display: flex; align-items: flex-start; padding: 16px 32px 28px; }
 .rcard-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .rcard-title { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.01em; }
 .rcard-title small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 0.82rem; font-weight: 500; letter-spacing: 0; color: var(--ink-softer); }
@@ -45,7 +46,7 @@
 .rcard-now--closed .rcard-now-v { font-size: 1.2rem; color: var(--ink); }
 .rcard-go { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: var(--r-sm); background: var(--navy); color: var(--white); font-size: 0.9rem; font-weight: 600; transition: background 0.15s ease; }
 .rcard:hover .rcard-go, .rcard:focus-visible .rcard-go { background: var(--teal-ink); }
-.rcard-side { display: flex; flex-direction: column; gap: 16px; padding: 28px 32px; background: #f9fbfc; border-left: 1px solid var(--hair); }
+.rcard-side { grid-area: side; display: flex; flex-direction: column; gap: 16px; padding: 28px 32px; background: #f9fbfc; border-left: 1px solid var(--hair); }
 .rcard-figs { display: flex; flex-direction: column; margin: 0; }
 .rcard-figs div { padding: 14px 0; border-top: 1px solid var(--hair); }
 .rcard-figs div:first-child { padding-top: 0; border-top: 0; }
@@ -73,11 +74,13 @@
   .rhead .search-form { flex: none; width: 100%; }
   .rhead .search-form-btn { padding: 0 14px; }
   .rhead-meta { flex-direction: column; gap: 4px; }
-  .rcard { grid-template-columns: minmax(0, 1fr); }
+  .rcard { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "side" "foot"; grid-template-rows: auto; }
   .rcard-main, .rcard-side { padding: 20px; }
+  .rcard-foot { padding: 0 20px 20px; background: #f9fbfc; }
+  .rcard-foot .rcard-go { flex: 1; }
   .rcard-side { border-left: 0; border-top: 1px solid var(--hair); }
   .rcard-now-v { font-size: 1.45rem; }
-  .rcard-go { align-self: stretch; justify-content: center; }
+  .rcard-go { justify-content: center; }
   .rnone { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .rcheck { grid-template-columns: minmax(0, 1fr); }
   .rcheck li { padding: 18px 0; border-bottom: 1px solid var(--hair); }

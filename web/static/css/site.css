@@ -102,17 +102,6 @@ h1, h2, h3 { text-wrap: balance; }
   padding-right: clamp(20px, 5vw, 64px);
 }
 
-/* MASTHEAD */
-.masthead { background: var(--navy); padding-top: 9px; padding-bottom: 9px; }
-.masthead-inner {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: var(--on-navy-soft);
-}
-
 .eyebrow {
   display: flex;
   align-items: center;
@@ -170,7 +159,7 @@ h1, h2, h3 { text-wrap: balance; }
 .footer .wordmark-text { flex-direction: row; gap: 5px; line-height: 1; }
 .footer .wordmark-mark { width: 30px; height: 30px; }
 
-.nav-links { display: flex; align-items: center; gap: 28px; flex: 1; justify-content: center; }
+.nav-links { display: flex; align-items: center; gap: 30px; flex: 1; justify-content: flex-end; }
 .nav-links a { font-size: 0.92rem; font-weight: 500; color: var(--ink-soft); }
 .nav-links a:hover { color: var(--ink); }
 .nav-links a.is-active { color: var(--ink); border-bottom: 1.5px solid var(--accent); padding-bottom: 2px; }
@@ -384,7 +373,10 @@ a.radar-list-item:hover::after {
 .footer { background: var(--navy); color: var(--on-navy-soft); padding-top: 48px; padding-bottom: 40px; --wm-halo: var(--navy); }
 .footer .wordmark { color: var(--on-navy); }
 
-.footer-desc { margin: 0; font-size: 0.82rem; line-height: 1.55; color: var(--on-navy-soft); }
+.footer-desc { margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--on-navy-soft); }
+.footer-cta { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--hair-on-navy); border-radius: var(--r-sm); font-size: 0.86rem; font-weight: 600; color: var(--on-navy); }
+.footer-cta:hover { border-color: var(--teal); color: var(--teal); }
+.footer-muted { font-size: 0.9rem; color: rgba(233, 238, 243, 0.5); }
 .footer-copy { font-size: 0.8rem; color: var(--on-navy-soft); }
 
 @media (max-width: 900px) {
@@ -398,9 +390,6 @@ a.radar-list-item:hover::after {
   .search-form:not(.search-form--compact) { flex-direction: column; max-width: none; }
   .search-form:not(.search-form--compact) .search-form-input,
   .search-form:not(.search-form--compact) .search-form-btn { width: 100%; }
-
-  /* Secondary, low-value chrome — reclaim the vertical space on a phone. */
-  .masthead { display: none; }
 
   .nav-toggle { display: flex; width: 44px; height: 44px; }
   .nav-links {
@@ -422,10 +411,40 @@ a.radar-list-item:hover::after {
     transition: max-height 0.25s ease, opacity 0.2s ease;
   }
   .nav-links a { padding: 13px 2px; font-size: 1rem; }
-  .nav-toggle-input:checked ~ .nav-links { max-height: 420px; opacity: 1; }
+  .nav-toggle-input:checked ~ .nav-links { max-height: 560px; opacity: 1; }
+
   .nav-cta { display: none; }
 
   }
+
+/* NAV «Soluciones» dropdown (D35): opens on hover and keyboard focus. */
+.nav-dd { position: relative; }
+.nav-dd-trigger { display: inline-flex; align-items: center; gap: 6px; }
+.nav-dd-chev { transition: transform 0.15s ease; }
+.nav-dd:hover .nav-dd-chev, .nav-dd:focus-within .nav-dd-chev { transform: rotate(180deg); }
+.nav-dd-panel { position: absolute; top: calc(100% + 14px); right: -24px; width: 380px; padding: 14px; background: var(--white); border: 1px solid var(--hair); border-radius: 14px; box-shadow: 0 16px 40px rgba(16, 31, 53, 0.14); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s; }
+.nav-dd-panel::before { content: ""; position: absolute; top: -16px; left: 0; right: 0; height: 16px; }
+.nav-dd:hover .nav-dd-panel, .nav-dd:focus-within .nav-dd-panel { opacity: 1; visibility: visible; transform: none; }
+.nav-dd-k { margin: 2px 10px 8px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-softer); }
+.nav-links .nav-dd-item { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 10px; border-radius: 10px; border: 0; }
+.nav-links .nav-dd-item:hover { background: var(--panel); }
+.nav-dd-dot { width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--teal); }
+.nav-dd-item strong { display: block; font-size: 0.92rem; color: var(--ink); }
+.nav-dd-item small { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 400; line-height: 1.45; color: var(--ink-softer); }
+.nav-dd-badge { padding: 2px 8px; border-radius: 999px; background: #e3f5f2; color: var(--teal-ink); font-size: 0.7rem; font-weight: 600; }
+.nav-links .nav-dd-all { display: flex; margin: 6px 10px 2px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 0.86rem; font-weight: 600; color: var(--teal-ink); }
+.nav-drawer-cta { display: none; }
+@media (max-width: 900px) {
+  /* The drawer lists the radars under «Soluciones» instead of a hover panel,
+     and ends with the search call to action. */
+  .nav-dd-trigger svg { display: none; }
+  .nav-links .nav-dd-trigger { padding: 16px 2px 4px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-softer); border: 0; pointer-events: none; }
+  .nav-dd-panel { position: static; width: auto; padding: 0 0 4px; border: 0; border-radius: 0; box-shadow: none; opacity: 1; visibility: visible; transform: none; }
+  .nav-dd-panel::before, .nav-dd-k, .nav-dd-item small, .nav-dd-badge, .nav-links .nav-dd-all, .nav-dd-dot { display: none; }
+  .nav-links .nav-dd-item { display: block; padding: 12px 2px 12px 14px; border-radius: 0; }
+  .nav-dd-item strong { font-size: 1rem; font-weight: 500; }
+  .nav-links .nav-drawer-cta { display: flex; margin-top: 14px; padding: 0; color: var(--white); }
+}
 
 /* NAV CTA + FOOTER (dynamic pages) */
 .nav-cta { height: 38px; padding: 0 16px; font-size: 0.86rem; }
