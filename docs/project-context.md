@@ -364,7 +364,13 @@ deposits; we verify which ones are yours," never "this money is yours."
     descartarlo» (no semesters, «vuelva a consultar más adelante»), the
     link to the landing and the scoped «Consultar otro número». The
     deposit count it used to show is gone (D31: no counts of what was
-    reviewed). Still no services and no contact: there is no finding (D29).
+    reviewed). No services section. *(Amended the same day, at the user's
+    request:* one contact under the «Eso no descarta…» note — «Si cree que
+    tiene depósitos judiciales o quiere investigarlo más a fondo,
+    escríbanos y lo revisamos con usted.» and «Conversar con Amud» to
+    WhatsApp, message naming the number and that nothing was found. This
+    reverses D30's rejection of a contact on the no-match page; it promises
+    a review, never a finding.)*
   Considered and not done: making the services deposit-specific
   (verification, case reconstruction, filing) — the user kept the general
   ones, monitoring included, as part of what Amud does with deposits.

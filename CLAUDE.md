@@ -57,7 +57,8 @@ a «Consultar otro número» search (`home/_search_again.html`) with a scope
 selector: «Depósitos judiciales» (default, back to this page) or «Todo en
 Amud» (`/resultados/`). With no match the page keeps the same frame (D32):
 who was searched, a card saying what was reviewed, «Antes de descartarlo»,
-the link to the landing and the same search — no services, no contact.
+the link to the landing and the same search — no services; one «Conversar
+con Amud» under the «no descarta» note, offering to look into it.
 The page never promises to deliver the full list of deposits, never counts
 the publications reviewed. No form, nothing stored: the visitor starts the
 conversation. `/resultados/` has no such button.

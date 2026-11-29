@@ -176,10 +176,13 @@ class DetailTests(TestCase):
             self.assertNotIn(removed, html)
         self.assertContains(response, "Antes de descartarlo")
         self.assertContains(response, '<a class="jdr-guide-more" href="/depositos-judiciales/">')
-        # The same scoped closing search as a result page; no contact (D29).
+        # The same scoped closing search as a result page.
         self.assertContains(response, 'data-search-scope="search-again-form"')
         self.assertContains(response, 'method="get" action="/depositos-judiciales/resultado/"')
-        self.assertNotContains(response, "wa.me")
+        # One contact, under the «no descarta» note (D32), naming the number.
+        self.assertContains(response, "wa.me/", count=1)
+        self.assertContains(response, "quiere investigarlo más a fondo")
+        self.assertContains(response, "consult%C3%A9%20el%20n%C3%BAmero%20900123456")
         self.assertNotContains(response, 'id="servicios"')
 
 

@@ -28,6 +28,16 @@ def _millions(count: int) -> str:
     return f"{es_co_number(count / 1_000_000, 2)}\u00a0M"
 
 
+def _whatsapp_no_match_url(document_number: str) -> str:
+    """The no-match page's contact (D32): nothing was found, so the message
+    names the number and asks to look into it — never a promise of a finding."""
+    message = (
+        f"Hola, consulté el número {document_number} en Amud Technologies, no "
+        "aparecieron depósitos judiciales y quiero revisar si tengo alguno."
+    )
+    return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
+
+
 def _whatsapp_landing_url() -> str:
     """The landing's contact (D32), in its «Con Amud» column. Nobody has
     searched a number yet, so the message names the radar, not a number."""
@@ -169,6 +179,7 @@ def detail(request):
         window = party_search.claim_window(latest_period)
         context["latest_window"] = window
         context["latest_claimable"] = party_search.claim_status(window) == "reclamable"
+        context["whatsapp_none_url"] = _whatsapp_no_match_url(context["searched_number"])
         return render(request, "judicial_deposits/detail.html", context)
     # A natural person's amounts show only their first two digits.
     masked = _is_natural_person(party_result)
