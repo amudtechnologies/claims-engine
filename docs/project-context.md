@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-11-28.
+Last updated: 2026-11-30.
 
 ---
 
@@ -432,6 +432,42 @@ deposits; we verify which ones are yours," never "this money is yours."
   Contacto (email, Colombia); © and the independence line below. Also: on
   `/resultados/` phones, a radar card's «Ver detalle» moves to the end of the
   card.
+  *(Footer superseded by D36.)*
+- **D36.** (2026-11-30) Footer reduced, with a site-wide WhatsApp contact.
+  The footer keeps the logo, the company description, «Consultar gratis»
+  and the independence line. Columns, in this order and each shown
+  only when it has something to list: «Soluciones», every active radar's
+  landing, «Compañía» (below), «Recursos», and «Contacto», read from CompanyProfile — email (mailto), phone and address, each with an icon and
+  shown only when filled. The phone opens WhatsApp (wa.me to the profile's
+  number, message «Hola, quiero conocer los servicios de Amud.»), at the
+  user's request. This is a new commercial contact on every page, the home
+  and `/resultados/` included, which D29/D31/D33/D34 had kept without one;
+  those decisions still govern each page's own content (the detail page's
+  one «Conversar con Amud», none in the home or `/resultados/` body). A
+  «Compañía» column, shown only when there is something to list, holds
+  the live CMS pages flagged «mostrar en el footer» *and* «columna», in
+  footer order. A page with neither flag is not in the footer at all. «Recursos» has one link,
+  «Artículos», to the articles section (`/guias/`), shown only while the
+  articles are enabled; individual articles are never listed. The section
+  is called «Artículos» site-wide (was «Aprenda»): it will hold news and
+  notes as well as guides; the URL stays `/guias/`. The bottom bar: the © and the independence
+  line on the left; on the right, apart from them, every live CMS
+  page flagged «mostrar en el footer» but not «columna», in footer order — nothing in the template names a page, so a page only appears
+  once it exists and is published. Also removed: the `ServiceRequest`
+  model and table (the pre-D29 request form's leftovers, admin-only).
+- **D37.** (2026-11-30) CMS pages can go in the top nav. A page gets
+  «mostrar en el menú» and «orden en el menú» (admin, «Menú» section,
+  publish permission), independent of its footer placement: every live
+  page so flagged is listed, in menu order, in a «Compañía» dropdown
+  after «Soluciones» (same panel as Soluciones; on phones, a group in the
+  drawer); the trigger is a button that only opens the panel (no page of its
+  own) and is marked active on any of their URLs. Reopens D35's footer-only «Nosotros», as a per-page
+  choice: with no published page flagged, the menu has no «Compañía».
+  After «Compañía», «Recursos»: a plain link, no dropdown, to the
+  articles (`/guias/`). Then «Contacto», a link down to the footer's
+  «Contacto» column (`#contacto`), shown only when that column is. Shown only while the
+  articles are enabled. Menu order: Soluciones, Compañía, Recursos,
+  Contacto, as in the footer.
 
 ### Architecture
 

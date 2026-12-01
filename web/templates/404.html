@@ -14,7 +14,7 @@
     <p>
       <a href="{% url 'home:index' %}" class="btn-link">Ir al inicio</a>
       {% for radar in site_radars %} · <a href="{% url radar.landing_url_name %}" class="btn-link">{{ radar.name }}</a>{% endfor %}
-      {% if articles_enabled %} · <a href="{% url 'cms:article_list' %}" class="btn-link">Aprenda</a>{% endif %}
+      {% if articles_enabled %} · <a href="{% url 'cms:article_list' %}" class="btn-link">Artículos</a>{% endif %}
     </p>
   </div>
 </section>

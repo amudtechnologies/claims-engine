@@ -1,3 +1,6 @@
+import html
+import re
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
@@ -114,6 +117,14 @@ class PublishableContent(models.Model):
         )
 
     @property
+    def body_text(self) -> str:
+        """The body as plain text, whitespace collapsed: what cards and the
+        meta-description fallback show. Every tag becomes a space so adjacent
+        blocks ("<p>a</p><p>b</p>") never run together."""
+        text = html.unescape(re.sub(r"<[^>]+>", " ", self.body or ""))
+        return " ".join(text.split())
+
+    @property
     def seo_title(self) -> str:
         return self.meta_title or self.title
 
@@ -149,8 +160,20 @@ class PublishableContent(models.Model):
 class Page(PublishableContent):
     """Institutional, legal and landing pages served at /<slug>/."""
 
+    # Footer placement (D36): flagged → the bottom bar, or the «Compañía»
+    # column when `footer_column` is also set; unflagged → not in the footer.
     show_in_footer = models.BooleanField("mostrar en el footer", default=False)
+    footer_column = models.BooleanField(
+        "columna",
+        default=False,
+        help_text=(
+            "Con «mostrar en el footer»: en la columna Compañía en lugar de la franja inferior."
+        ),
+    )
     footer_order = models.PositiveSmallIntegerField("orden en el footer", default=100)
+    # Top-menu placement, independent of the footer: a link after «Soluciones».
+    show_in_nav = models.BooleanField("mostrar en el menú", default=False)
+    nav_order = models.PositiveSmallIntegerField("orden en el menú", default=100)
 
     class Meta:
         ordering = ["footer_order", "title"]
@@ -168,7 +191,6 @@ class Page(PublishableContent):
 
 
 class Article(PublishableContent):
-    excerpt = models.TextField("resumen", max_length=400)
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,

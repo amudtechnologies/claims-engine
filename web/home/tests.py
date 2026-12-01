@@ -71,8 +71,13 @@ class HomeTests(TestCase):
 
     def test_nav_and_footer(self):
         """D35: no masthead, no «Inicio» (the logo goes home), no «Nosotros»;
-        «Soluciones» lists the active radars; the footer splits Compañía and
-        Legal."""
+        «Soluciones» lists the active radars; the footer has the
+        Soluciones and Contacto columns; CMS pages flagged for it sit in the bottom bar."""
+        CompanyProfile.objects.get_or_create(
+            defaults=dict(
+                name="Amud", nit="1", phone="", email="a@b.co", address="", description="d"
+            )
+        )
         html = self.client.get("/").content.decode()
         nav = html[html.index('<header class="nav">'):html.index("</header>")]
         self.assertNotIn("masthead", html)
@@ -81,15 +86,13 @@ class HomeTests(TestCase):
         self.assertIn('class="nav-dd-item" href="/depositos-judiciales/"', nav)
         self.assertNotIn("Nosotros", nav)
         footer = html[html.index('<footer class="footer">'):html.index("</footer>")]
-        for title in ("Soluciones", "Compañía", "Contacto"):
-            self.assertIn(f'<h2 class="footer-col-title">{title}</h2>', footer)
+        # Soluciones, Recursos and Contacto; Compañía only with live pages.
+        self.assertEqual(footer.count('class="footer-col-title"'), 3)
+        self.assertIn('<h2 class="footer-col-title">Recursos</h2>', footer)
+        self.assertIn('<h2 class="footer-col-title">Soluciones</h2>', footer)
+        self.assertIn('<h2 class="footer-col-title">Contacto</h2>', footer)
+        self.assertIn('<li><a href="/depositos-judiciales/">Depósitos judiciales</a></li>', footer)
         self.assertIn('class="footer-cta"', footer)
-
-    def test_footer_lists_active_radar_landings(self):
-        response = self.client.get("/")
-        self.assertContains(
-            response, '<li><a href="/depositos-judiciales/">Depósitos judiciales</a></li>'
-        )
 
 
 class RadarRegistryTests(TestCase):
@@ -221,9 +224,11 @@ class ResultsTests(TestCase):
         self.assertContains(response, "Radares revisados: <strong>Depósitos judiciales</strong>")
         self.assertContains(response, "Consultar otro número")
         self.assertContains(response, 'content="noindex,nofollow"')
-        # A per-query page: no nav item is active, and no contact (D29/D31).
+        # A per-query page: no nav item is active, and no contact in the
+        # page itself (D29/D31); the site footer's WhatsApp (D36) is not part of it.
         self.assertNotContains(response, 'class="is-active"')
-        self.assertNotContains(response, "wa.me/")
+        html = response.content.decode()
+        self.assertNotIn("wa.me/", html[html.index("<main>"):html.index("</main>")])
         # The shared page never explains one radar (D34).
         self.assertNotContains(response, "Cómo leer")
 

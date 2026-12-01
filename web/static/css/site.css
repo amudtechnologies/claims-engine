@@ -376,7 +376,6 @@ a.radar-list-item:hover::after {
 .footer-desc { margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--on-navy-soft); }
 .footer-cta { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--hair-on-navy); border-radius: var(--r-sm); font-size: 0.86rem; font-weight: 600; color: var(--on-navy); }
 .footer-cta:hover { border-color: var(--teal); color: var(--teal); }
-.footer-muted { font-size: 0.9rem; color: rgba(233, 238, 243, 0.5); }
 .footer-copy { font-size: 0.8rem; color: var(--on-navy-soft); }
 
 @media (max-width: 900px) {
@@ -420,6 +419,10 @@ a.radar-list-item:hover::after {
 /* NAV «Soluciones» dropdown (D35): opens on hover and keyboard focus. */
 .nav-dd { position: relative; }
 .nav-dd-trigger { display: inline-flex; align-items: center; gap: 6px; }
+/* «Compañía» only opens its panel (no page of its own): a button styled as the nav links. */
+button.nav-dd-trigger { margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 0.92rem; font-weight: 500; color: var(--ink-soft); cursor: pointer; }
+button.nav-dd-trigger:hover { color: var(--ink); }
+button.nav-dd-trigger.is-active { color: var(--ink); border-bottom: 1.5px solid var(--accent); padding-bottom: 2px; }
 .nav-dd-chev { transition: transform 0.15s ease; }
 .nav-dd:hover .nav-dd-chev, .nav-dd:focus-within .nav-dd-chev { transform: rotate(180deg); }
 .nav-dd-panel { position: absolute; top: calc(100% + 14px); right: -24px; width: 380px; padding: 14px; background: var(--white); border: 1px solid var(--hair); border-radius: 14px; box-shadow: 0 16px 40px rgba(16, 31, 53, 0.14); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s; }
@@ -475,23 +478,27 @@ a.radar-list-item:hover::after {
 }
 
 /* FOOTER */
-.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr 1.3fr; gap: 40px 32px; align-items: start; }
+.footer-grid { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 40px 64px; }
 .footer-brand { display: flex; flex-direction: column; gap: 14px; max-width: 360px; }
+/* Columns share one row, however many render (each is conditional). */
+.footer-cols { flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 32px 40px; }
+@media (max-width: 760px) {
+  .footer-cols { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .footer-cols { grid-template-columns: 1fr; }
+}
 .footer-col-title { margin: 0 0 14px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-navy); }
-.footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.footer-col a { font-size: 0.9rem; color: var(--on-navy-soft); overflow-wrap: anywhere; }
-.footer-col a:hover { color: var(--teal); }
+.footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.9rem; line-height: 1.5; color: var(--on-navy-soft); }
+.footer-col a, .footer-legal a { color: var(--on-navy-soft); overflow-wrap: anywhere; }
+.footer-contact { display: flex; align-items: flex-start; gap: 10px; }
+.footer-icon { flex: none; margin-top: 0.15em; color: var(--teal); }
+.footer-company { display: flex; flex-direction: column; gap: 4px; }
+.footer-legal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; font-size: 0.8rem; }
 .footer-bottom { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 12px 32px; flex-wrap: wrap; margin-top: 40px; padding-top: 20px; }
 /* Divider aligned to the content edges, not to .wrap's padding box. */
 .footer-bottom::before { content: ""; position: absolute; top: 0; left: clamp(20px, 5vw, 64px); right: clamp(20px, 5vw, 64px); border-top: 1px solid var(--hair-on-navy); }
 .footer-independence { margin: 0; max-width: 72ch; font-size: 0.8rem; line-height: 1.55; color: var(--on-navy-soft); }
-@media (max-width: 900px) {
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-  .footer-brand { grid-column: 1 / -1; max-width: none; }
-}
-@media (max-width: 480px) {
-  .footer-grid { grid-template-columns: 1fr; }
-}
 
 /* #radares: one full-width (horizontal) card per radar */
 .radars-index .radar-list { display: grid; grid-template-columns: 1fr; gap: 16px; }

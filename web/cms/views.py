@@ -86,7 +86,7 @@ def article_detail(request, slug):
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": article.seo_title,
-        "description": article.meta_description or article.excerpt[:160],
+        "description": article.meta_description or article.body_text[:160].rstrip(),
         "mainEntityOfPage": canonical_url,
         "author": {"@type": "Organization" if not article.author else "Person",
                    "name": article.author_display},
@@ -117,12 +117,12 @@ def article_detail(request, slug):
             "article_ld": article_ld,
             "crumbs": [
                 ("Inicio", reverse("home:index")),
-                ("Aprenda", reverse("cms:article_list")),
+                ("Artículos", reverse("cms:article_list")),
                 (article.title, None),
             ],
             "active_nav": "articles",
             "page_title": f"{article.seo_title} — Amud Technologies",
-            "page_description": article.meta_description or article.excerpt[:160],
+            "page_description": article.meta_description or article.body_text[:160].rstrip(),
             "is_preview": not article.is_live,
         },
     )
@@ -182,9 +182,9 @@ def article_list(request, category_slug=None):
         )
     crumbs = [("Inicio", reverse("home:index"))]
     if category:
-        crumbs += [("Aprenda", reverse("cms:article_list")), (category.name, None)]
+        crumbs += [("Artículos", reverse("cms:article_list")), (category.name, None)]
     else:
-        crumbs.append(("Aprenda", None))
+        crumbs.append(("Artículos", None))
     list_ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",

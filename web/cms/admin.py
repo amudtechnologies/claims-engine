@@ -61,23 +61,30 @@ class PublishPermissionMixin:
 @admin.register(Page)
 class PageAdmin(PublishPermissionMixin, admin.ModelAdmin):
     publish_perm = "cms.publish_page"
-    list_display = ("title", "slug", "status", "show_in_footer", "footer_order", "updated_at")
-    list_filter = ("status", "show_in_footer")
+    list_display = (
+        "title", "slug", "status", "show_in_nav", "show_in_footer", "footer_column", "updated_at"
+    )
+    list_filter = ("status", "show_in_footer", "footer_column", "show_in_nav")
     search_fields = ("title", "slug")
     prepopulated_fields = {"slug": ("title",)}
     date_hierarchy = "published_at"
     fieldsets = (
         (None, {"fields": ("title", "slug", "body", "featured_image")}),
-        ("Publicación", {"fields": ("status", "published_at", "show_in_footer", "footer_order")}),
+        ("Publicación", {"fields": ("status", "published_at")}),
+        ("Menú", {"fields": ("show_in_nav", "nav_order")}),
+        ("Footer", {"fields": ("show_in_footer", "footer_column", "footer_order")}),
         ("SEO", {"fields": ("meta_title", "meta_description")}),
     )
 
     def get_readonly_fields(self, request, obj=None):
-        # Footer placement is a publication decision, so it follows the
+        # Menu and footer placement are publication decisions, so they follow the
         # same permission as status.
         readonly = super().get_readonly_fields(request, obj)
         if not self._can_publish(request):
-            readonly = [*readonly, "show_in_footer", "footer_order"]
+            readonly = [
+                *readonly,
+                "show_in_nav", "nav_order", "show_in_footer", "footer_column", "footer_order",
+            ]
         return readonly
 
     def view_on_site(self, obj):
@@ -89,13 +96,13 @@ class ArticleAdmin(PublishPermissionMixin, admin.ModelAdmin):
     publish_perm = "cms.publish_article"
     list_display = ("title", "status", "author", "published_at", "updated_at")
     list_filter = ("status", "categories")
-    search_fields = ("title", "slug", "excerpt")
+    search_fields = ("title", "slug")
     prepopulated_fields = {"slug": ("title",)}
     filter_horizontal = ("categories",)
     autocomplete_fields = ("author",)
     date_hierarchy = "published_at"
     fieldsets = (
-        (None, {"fields": ("title", "slug", "excerpt", "body", "featured_image")}),
+        (None, {"fields": ("title", "slug", "body", "featured_image")}),
         ("Clasificación", {"fields": ("author", "categories")}),
         ("Publicación", {"fields": ("status", "published_at")}),
         ("SEO", {"fields": ("meta_title", "meta_description")}),

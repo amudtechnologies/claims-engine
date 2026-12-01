@@ -111,7 +111,7 @@ remove content.
   `cms.0002_seed_draft_pages` creates *draft* placeholders (Nosotros, política
   de datos, términos); the legal ones need counsel review before publishing.
 - **Artículos** (`/guias/<slug>/`, listing `/guias/`, categories
-  `/guias/categoria/<slug>/`) with author, categories, excerpt and SEO fields.
+  `/guias/categoria/<slug>/`) with author, categories and SEO fields (cards show the start of the body).
 - Visibility: only `status = Publicado` with `published_at <= now` is public,
   in the footer and in `/sitemap.xml`. Drafts 404 publicly; staff with change
   permission can preview them (marked `noindex`). A future `published_at`

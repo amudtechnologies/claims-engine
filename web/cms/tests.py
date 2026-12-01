@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from home.models import CompanyProfile
 
 from .models import Article, Category, Page, Redirect, Status
 from .sanitize import sanitize_html
@@ -19,7 +20,6 @@ def make_page(slug="quienes-somos", **kwargs):
 
 def make_article(slug="guia", **kwargs):
     kwargs.setdefault("title", slug.title())
-    kwargs.setdefault("excerpt", "Resumen")
     kwargs.setdefault("status", Status.PUBLISHED)
     return Article.objects.create(slug=slug, **kwargs)
 
@@ -125,9 +125,83 @@ class FooterTests(TestCase):
         make_page("oculta", title="Oculta", show_in_footer=False)
         make_page("borrador", title="Borrador", show_in_footer=True, status=Status.DRAFT)
         html = self.client.get("/").content.decode()
-        self.assertLess(html.index("Primera"), html.index("Segunda"))
-        self.assertNotIn(">Oculta<", html)
-        self.assertNotIn(">Borrador<", html)
+        legal = html[html.index('<nav class="footer-legal"'):html.index("</footer>")]
+        self.assertLess(legal.index(">Primera<"), legal.index(">Segunda<"))
+        self.assertNotIn(">Oculta<", legal)
+        self.assertNotIn(">Borrador<", legal)
+
+    def test_company_column_lists_live_footer_pages_marked_column(self):
+        html = self.client.get("/").content.decode()
+        self.assertNotIn(">Compañía</h2>", html)  # no such page yet: no column
+        column_page = dict(show_in_footer=True, footer_column=True)
+        make_page("quienes-somos", title="Nosotros", footer_order=20, **column_page)
+        make_page("equipo", title="Equipo", footer_order=10, **column_page)
+        make_page("aviso", title="Legal", show_in_footer=True)
+        make_page("sin-footer", title="Fuera", footer_column=True)
+        make_page("pendiente", title="Borrador", status=Status.DRAFT, **column_page)
+        html = self.client.get("/").content.decode()
+        start = html.index('<nav class="footer-col" aria-label="Compañía">')
+        column = html[start:html.index("</nav>", start)]
+        self.assertLess(column.index(">Equipo<"), column.index(">Nosotros<"))
+        self.assertNotIn(">Legal<", column)
+        self.assertNotIn(">Fuera<", html)  # «columna» alone doesn't put it in the footer
+        self.assertNotIn(">Borrador<", column)
+        self.assertIn(">Legal<", html[html.index('<nav class="footer-legal"'):])
+
+    def test_resources_column_links_the_articles_section(self):
+        html = self.client.get("/").content.decode()
+        start = html.index('<nav class="footer-col" aria-label="Recursos">')
+        column = html[start:html.index("</nav>", start)]
+        self.assertIn('<a href="/guias/">Artículos</a>', column)
+        with self.settings(CMS_ARTICLES_ENABLED=False):
+            self.assertNotIn(">Recursos</h2>", self.client.get("/").content.decode())
+
+    def test_no_company_menu_without_flagged_pages(self):
+        self.assertNotContains(self.client.get("/"), ">Compañía <svg")
+
+    def test_nav_lists_live_pages_flagged_for_the_menu(self):
+        make_page("segunda", title="Segunda", show_in_nav=True, nav_order=20)
+        make_page("primera", title="Primera", show_in_nav=True, nav_order=10)
+        make_page("solo-footer", title="Solo footer", show_in_footer=True)
+        make_page("borrador", title="Borrador", show_in_nav=True, status=Status.DRAFT)
+        html = self.client.get("/primera/").content.decode()
+        start = html.index('<nav class="nav-links"')
+        nav = html[start:html.index("</nav>", start)]
+        # A «Compañía» dropdown after «Soluciones», listing them in menu order.
+        self.assertLess(nav.index(">Soluciones <"), nav.index(">Compañía <"))
+        self.assertLess(nav.index(">Primera<"), nav.index(">Segunda<"))
+        self.assertIn('href="/primera/" aria-current="page"', nav)
+        # «Compañía» only opens the panel; it doesn't open a page itself.
+        self.assertIn('<button type="button" class="nav-dd-trigger is-active"', nav)
+        self.assertNotIn(">Solo footer<", nav)
+        self.assertNotIn(">Borrador<", nav)
+
+    def test_contact_column_lists_company_profile(self):
+        CompanyProfile.objects.all().delete()
+        CompanyProfile.objects.create(
+            name="Amud", nit="1", phone="300 123 4567", email="a@b.co",
+            address="Calle 1, Medellín", description="d",
+        )
+        html = self.client.get("/").content.decode()
+        # The top nav's «Contacto» jumps down to this column (D37).
+        nav = html[html.index('<header class="nav">'):html.index("</header>")]
+        self.assertIn('<a href="#contacto">Contacto</a>', nav)
+        footer = html[html.index('<footer class="footer">'):]
+        self.assertIn('<div class="footer-col" id="contacto">', footer)
+        self.assertIn('href="mailto:a@b.co"', footer)
+        self.assertIn(
+            'href="https://wa.me/573001234567?text=Hola%2C%20quiero%20conocer%20los%20servicios'
+            '%20de%20Amud." target="_blank"',
+            footer,
+        )
+        self.assertIn("<span>300 123 4567</span>", footer)
+        self.assertIn("Calle 1, Medellín", footer)
+
+    def test_no_contact_column_without_contact_data(self):
+        CompanyProfile.objects.all().delete()
+        response = self.client.get("/")
+        self.assertNotContains(response, ">Contacto</h2>")
+        self.assertNotContains(response, 'href="#contacto"')
 
 
 class ArticleTests(TestCase):
@@ -182,8 +256,8 @@ class ArticleTests(TestCase):
     def test_list_groups_by_category_with_chips_and_clipped_summary(self):
         legal = Category.objects.create(name="Legal", slug="legal")
         deposits = Category.objects.create(name="Depósitos", slug="depositos")
-        long_excerpt = "x" * 80
-        make_article("a1", title="Primera", excerpt=long_excerpt).categories.add(legal, deposits)
+        long_body = "<p>" + "x" * 40 + "</p><p>" + "y" * 40 + "</p>"
+        make_article("a1", title="Primera", body=long_body).categories.add(legal, deposits)
         make_article("a2", title="Segunda").categories.add(legal)
         make_article("a3", title="Sin categoría")
         response = self.client.get("/guias/")
@@ -191,8 +265,14 @@ class ArticleTests(TestCase):
         # Each article appears once, under its first category (alphabetical).
         self.assertEqual([g["category"] for g in groups], [deposits, legal, None])
         self.assertContains(response, 'href="/guias/categoria/legal/"')  # chip links
-        self.assertContains(response, "x" * 50 + "...")
-        self.assertNotContains(response, "x" * 51)
+        # The card shows the body as text: tags gone, blocks kept apart.
+        self.assertContains(response, "x" * 40 + " " + "y" * 9 + "...")
+        self.assertNotContains(response, "y" * 10)
+
+    def test_meta_description_falls_back_to_body_text(self):
+        make_article("sin-meta", body="<h2>Plazo</h2><p>Veinte días &amp; hábiles.</p>")
+        response = self.client.get("/guias/sin-meta/")
+        self.assertContains(response, 'content="Plazo Veinte días &amp; hábiles."')
 
     def test_placeholder_image_when_no_featured_image(self):
         make_article("sin-imagen")
@@ -206,12 +286,16 @@ class ArticleTests(TestCase):
         self.assertEqual(len(response.context["groups"][0]["articles"]), 6)
         self.assertContains(response, "Ver las 8 guías")
 
-    def test_footer_links_to_articles_not_the_nav(self):
-        """D35: the articles left the top nav; the footer keeps the link."""
+    def test_nav_resources_opens_the_articles(self):
+        """The articles are under «Recursos», in the footer (D36) and the
+        top nav (D37)."""
         html = self.client.get("/").content.decode()
-        self.assertEqual(html.count('href="/guias/"'), 1)
-        footer = html[html.index('<footer class="footer">'):]
-        self.assertIn('href="/guias/">Aprenda</a>', footer)
+        nav = html[html.index('<header class="nav">'):html.index("</header>")]
+        # D37: «Recursos», after «Soluciones», opens the articles.
+        self.assertIn('<a href="/guias/">Recursos</a>', nav)
+        self.assertLess(nav.index(">Soluciones <"), nav.index(">Recursos<"))
+        with self.settings(CMS_ARTICLES_ENABLED=False):
+            self.assertNotContains(self.client.get("/"), ">Recursos</a>")
 
     def test_empty_list_is_noindex_and_not_in_sitemap(self):
         self.assertContains(self.client.get("/guias/"), "noindex")
