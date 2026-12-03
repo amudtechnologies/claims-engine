@@ -409,7 +409,7 @@ a.radar-list-item:hover::after {
     opacity: 0;
     transition: max-height 0.25s ease, opacity 0.2s ease;
   }
-  .nav-links a { padding: 13px 2px; font-size: 1rem; }
+  .nav-links a { padding: 14px 0; font-size: 1rem; }
   .nav-toggle-input:checked ~ .nav-links { max-height: 560px; opacity: 1; }
 
   .nav-cta { display: none; }
@@ -441,11 +441,20 @@ button.nav-dd-trigger.is-active { color: var(--ink); border-bottom: 1.5px solid 
   /* The drawer lists the radars under «Soluciones» instead of a hover panel,
      and ends with the search call to action. */
   .nav-dd-trigger svg { display: none; }
-  .nav-links .nav-dd-trigger { padding: 16px 2px 4px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-softer); border: 0; pointer-events: none; }
+  /* One type style for every destination in the drawer (radars, pages,
+     Recursos, Contacto); group names are quiet sentence-case labels, and
+     groups are separated by hairlines instead of indentation. */
+  .nav-links > .nav-dd, .nav-links > a:not(.nav-drawer-cta) { border-top: 1px solid var(--hair); }
+  .nav-links > :first-child { border-top: 0; }
+  .nav-links > a:not(.nav-drawer-cta), .nav-links .nav-dd-item strong { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .nav-links > a.is-active { border-bottom: 0; padding-bottom: 14px; color: var(--teal-ink); }
+  .nav-links .nav-dd-trigger, .nav-links button.nav-dd-trigger { padding: 14px 0 0; font-family: var(--font-body); font-size: 0.8rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-softer); border: 0; pointer-events: none; }
   .nav-dd-panel { position: static; width: auto; padding: 0 0 4px; border: 0; border-radius: 0; box-shadow: none; opacity: 1; visibility: visible; transform: none; }
   .nav-dd-panel::before, .nav-dd-k, .nav-dd-item small, .nav-dd-badge, .nav-links .nav-dd-all, .nav-dd-dot { display: none; }
-  .nav-links .nav-dd-item { display: block; padding: 12px 2px 12px 14px; border-radius: 0; }
-  .nav-dd-item strong { font-size: 1rem; font-weight: 500; }
+  .nav-links .nav-dd-item { display: block; padding: 8px 0 14px; border-radius: 0; }
+  .nav-links .nav-dd-item + .nav-dd-item { padding-top: 0; }
+  .nav-links .nav-dd-item:hover { background: none; }
+  .nav-links .nav-dd-item[aria-current="page"] strong { color: var(--teal-ink); }
   .nav-links .nav-drawer-cta { display: flex; margin-top: 14px; padding: 0; color: var(--white); }
 }
 
