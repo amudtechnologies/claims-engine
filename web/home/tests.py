@@ -42,11 +42,11 @@ class HomeTests(TestCase):
         html = self.client.get("/").content.decode()
         markers = [
             "Nuestras soluciones",
-            "La información sobre dinero y activos está dispersa en múltiples fuentes",
-            "Consolidamos la información y facilitamos la recuperación",
+            "El dinero, los activos y los derechos económicos que no se identifican a tiempo",
+            "Identificamos dinero, activos y derechos económicos para facilitar su recuperación",
             "Tecnología propia al servicio de la recuperación patrimonial",
             "Información tratada con rigor y responsabilidad",
-            "¿Listo para descubrir si hay dinero o activos a su favor?",
+            "Consultar un número de identificación",
         ]
         positions = [html.index(m) for m in markers]
         self.assertEqual(positions, sorted(positions))

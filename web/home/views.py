@@ -35,9 +35,8 @@ def index(request):
         # queries, so the two don't compete for the same terms.
         "page_title": "Dinero, acreencias y activos sin reclamar a su nombre — Amud Technologies",
         "page_description": (
-            "Inteligencia patrimonial: Amud Technologies conecta y analiza información "
-            "de múltiples fuentes para identificar y recuperar dinero, activos y "
-            "derechos económicos."
+            "Inteligencia patrimonial: Amud Technologies identifica dinero, activos y "
+            "derechos económicos para facilitar su recuperación."
         ),
         # The "Radares" section (#radares): one card per registered radar.
         # Only active radars are shown — no "En desarrollo" placeholders.

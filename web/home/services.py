@@ -8,7 +8,7 @@ two can never drift apart. One line per item, on both pages.
 Worded for anyone — person, company or institution: never "entidad",
 "organización" or "empresas". Item 04 is a periodic monitoring — never
 "automatic", "real-time" or "alerts": no such system exists. Item 02's
-free consultation is the published information, structured — never a
+free consultation is the deposits on record, structured — never a
 separate analysis (D31 dropped that promise).
 """
 
@@ -22,11 +22,11 @@ LEAD = (
 ITEMS = (
     (
         "Identificación de depósitos judiciales",
-        "Ubicamos los depósitos asociados a un NIT o cédula y consolidamos sus valores.",
+        "Ubicamos los depósitos asociados a un NIT o cédula y su valor.",
     ),
     (
         "Información estructurada y consulta gratuita",
-        "Organizamos las publicaciones judiciales por identificación, juzgado y periodo. "
+        "Presentamos los depósitos por identificación, juzgado y periodo. "
         "La consulta es gratuita.",
     ),
     (

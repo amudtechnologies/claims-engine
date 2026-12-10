@@ -61,6 +61,17 @@ def _pct(value: int, top: int) -> str:
     return f"{value / top * 100:.2f}"
 
 
+def _tip_side(index: int, count: int) -> str:
+    """Which way a column's tooltip opens: from its left edge for the first
+    third of the columns, from its right edge for the last third, centred
+    otherwise — so it never runs past the chart's sides on a phone."""
+    if index < count / 3:
+        return "start"
+    if index >= count * 2 / 3:
+        return "end"
+    return "mid"
+
+
 @register.simple_tag
 def chart_layout(chart) -> dict:
     """Bars with their length as a percentage of the axis maximum, and the
@@ -71,10 +82,11 @@ def chart_layout(chart) -> dict:
     # ticks, or "$750 M" and "$1 mil M" run into each other.
     ticks = axis_ticks(max(values, default=0), 4 if chart.orientation == "vertical" else 2)
     top = ticks[-1]
+    count = len(values)
     return {
         "bars": [
-            {"bar": bar, "pct": _pct(value, top)}
-            for bar, value in zip(chart.bars, values, strict=True)
+            {"bar": bar, "pct": _pct(value, top), "tip": _tip_side(index, count)}
+            for index, (bar, value) in enumerate(zip(chart.bars, values, strict=True))
         ],
         "ticks": [
             {

@@ -39,7 +39,7 @@
         <li>Radares revisados: <strong>{% for spec in available_radars %}{{ spec.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong></li>
       </ul>
       {% if matches %}
-        <p class="rhead-lede">Consolidamos en una sola vista lo que encontramos para este número en cada radar. Abra el detalle para ver cada hallazgo.</p>
+        <p class="rhead-lede">Estos son los hallazgos para este número en cada radar. Abra el detalle para ver cada uno.</p>
       {% else %}
         <p class="rhead-lede">Revisamos los radares activos y este número no aparece en ninguno.</p>
       {% endif %}
@@ -91,7 +91,7 @@
 </section>
 {% endif %}
 
-{% include "home/_search_again.html" with lead="Escriba un NIT o cédula y vea todo lo que Amud encuentra para ese número." %}
+{% include "home/_search_again.html" with lead="Ingrese un NIT o una cédula para consultar los hallazgos de todos los radares de Amud." %}
 {% endif %}
 
 {% endblock %}

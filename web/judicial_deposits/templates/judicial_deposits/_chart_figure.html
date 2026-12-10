@@ -14,7 +14,7 @@
           {% for item in layout.bars %}
             <div class="jd-vslot{% if item.bar.highlight %} is-current{% endif %}">
               <span class="jd-vbar" style="height: {{ item.pct }}%"></span>
-              <span class="jd-tip">{{ item.bar.label }}<br>{{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop }}</span>
+              <span class="jd-tip jd-tip--{{ item.tip }}">{{ item.bar.label }}<br>{{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop }}</span>
               <span class="jd-vlabel">{{ item.bar.label }}</span>
             </div>
           {% endfor %}

@@ -98,6 +98,10 @@
 .jd-vslot.is-current .jd-vlabel { color: var(--ink); font-weight: 700; }
 .jd-vslot .jd-tip { bottom: calc(100% + 4px); }
 .jd-vslot:hover .jd-tip { display: block; }
+/* The first and last thirds open inward, so a tooltip never runs past the
+   chart's sides (layout from jd_charts.chart_layout). */
+.jd-vslot .jd-tip--start { left: 0; transform: none; }
+.jd-vslot .jd-tip--end { left: auto; right: 0; transform: none; }
 .jd-vslot:hover .jd-vbar { filter: brightness(0.92); }
 
 /* Horizontal bars (previous publication, amount range, department) */
@@ -444,7 +448,9 @@ a.radar-card:hover .jdc-go span { transform: translateX(3px); }
   .jdr-pub-toggle a > span { display: none; }
   .jdr-pubs-table > tbody > tr.jdr-pub-detail > td { padding: 0 8px 10px; }
   .jdr-hist-foot .btn, .jdr-preview-foot .btn { width: 100%; }
-  .jd-vplot { overflow-x: auto; }
+  /* No horizontal scroller: it clipped the tooltips above the columns, and
+     the columns already shrink to fit. The tooltip wraps instead. */
+  .jd-vslot .jd-tip { width: 10rem; white-space: normal; }
   .jdr-guide { margin-top: 28px; }
   .jdr-guide-grid, .jdr-guide-grid--3 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .jdr-none { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 16px; }

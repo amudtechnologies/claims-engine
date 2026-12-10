@@ -299,13 +299,13 @@ def landing_tabs(
         ChartTab(
             highlight(year_amount),
             "Valor",
-            f"{top_value.label} fue el año de mayor valor publicado: "
+            f"{top_value.label} fue el año de mayor valor identificado: "
             f"{money(top_value.amount_cop)}.",
         ),
         ChartTab(
             highlight(year_count),
             "Depósitos",
-            f"{top_count.label} fue el año con más depósitos publicados: {count_text}.",
+            f"{top_count.label} fue el año con más depósitos identificados: {count_text}.",
         ),
     ]
     # The largest amount range that has deposits: its weight in the value.
@@ -319,13 +319,13 @@ def landing_tabs(
         range_text = (
             f"{insights._deposit_word(big.count)} {phrase} {verb} "
             f"{money(big.amount_cop)}, el {_share(big.amount_cop, amount_range.total_amount_cop)}"
-            "\u00a0% del valor publicado."
+            "\u00a0% del valor identificado."
         )
     distribution = [
         ChartTab(
             department,
             "Por departamento",
-            insights.department_insight(department, "publicado", money),
+            insights.department_insight(department, "identificado", money),
         ),
         ChartTab(replace(amount_range, measure="amount"), "Por rango de valor", range_text),
     ]

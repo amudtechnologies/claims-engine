@@ -34,7 +34,7 @@ class LandingTests(TestCase):
         self.assertContains(response, ">Consultar un número</h2>")
         self.assertNotContains(response, "otro número")
         self.assertContains(response, "Susceptibles de prescripción")
-        self.assertContains(response, "aparece asociado a algún depósito judicial")
+        self.assertContains(response, "figura en algún depósito judicial")
         self.assertNotContains(response, "según la publicación")
         # The chart cards are tabs: the script that drives them is loaded.
         self.assertContains(response, "js/detail_tabs.js")
@@ -54,8 +54,8 @@ class LandingTests(TestCase):
         html = response.content.decode()
         claim = html[html.index('id="reclamar"') : html.index('id="preguntas"')]
         # Claiming directly comes first, starting with finding out.
-        self.assertLess(claim.index("Por su cuenta"), claim.index("Con Amud"))
-        self.assertIn("<strong>Enterarse de que aparece</strong>", claim)
+        self.assertLess(claim.index("Directamente"), claim.index("Con Amud"))
+        self.assertIn("<strong>Conocer la existencia del depósito</strong>", claim)
         # The same services, in the same order, as the detail page (home/services.py).
         self.assertIn(services.TITLE, claim)
         positions = [claim.index(f"<strong>{title}</strong>") for title, _ in services.ITEMS]
@@ -81,7 +81,11 @@ class LandingTests(TestCase):
             mock.patch("django.utils.timezone.localdate", return_value=date(2026, 11, 28)),
         ):
             html = self.client.get("/depositos-judiciales/").content.decode()
-        self.assertIn("Publicación vigente", html)
+        self.assertIn("Periodo vigente", html)
+        # The landing never names the source's publications.
+        self.assertNotIn("publicación de la Rama Judicial", html)
+        self.assertNotIn("publicaciones de la Rama Judicial", html)
+        self.assertNotIn("¿De dónde sale la información?", html)
         self.assertIn("65.618", html)
         self.assertIn("$ 35.784.171.853", html)
         self.assertIn('Hasta el <strong class="mono">17/12/2026</strong>', html)
@@ -97,7 +101,7 @@ class LandingTests(TestCase):
             mock.patch("django.utils.timezone.localdate", return_value=date(2027, 1, 10)),
         ):
             html = self.client.get("/depositos-judiciales/").content.decode()
-        self.assertIn("Última publicación", html)
+        self.assertIn("Último periodo", html)
         self.assertIn("Plazo vencido", html)
         self.assertIn('venció el <strong class="mono">17/12/2026</strong>', html)
         self.assertNotIn("jdl-segs", html)
@@ -675,7 +679,7 @@ class DetailPageTests(TestCase):
         self.assertLess(services, html.index('id="search-again-title"'))
         self.assertIn('action="/depositos-judiciales/resultado/"', again)
         self.assertNotIn('method="get" action="/resultados/"', again)
-        self.assertIn("aparece asociado a algún depósito judicial", again)
+        self.assertIn("figura en algún depósito judicial", again)
         # A scope selector over the same field: this radar, selected, or every
         # radar (/resultados/) — never a second search box.
         self.assertIn('data-search-scope="search-again-form"', again)
@@ -1273,10 +1277,10 @@ class RealCacheTests(TestCase):
         total = cop(party_search.total_claim_amount_cop())
         self.assertEqual(html.count(f'<td class="mono">{total}</td>'), 4)
         self.assertIn(f'<span class="jdl-kpi-v">{total}</span>', html)
-        self.assertIn("fue el año de mayor valor publicado", html)
-        self.assertIn("del valor publicado.", html)
+        self.assertIn("fue el año de mayor valor identificado", html)
+        self.assertIn("del valor identificado.", html)
         # Amounts never wrap away from their "$"; no empty "Sin dato" range.
-        self.assertIn("fue el año de mayor valor publicado: $\u00a0", html)
+        self.assertIn("fue el año de mayor valor identificado: $\u00a0", html)
         distribution = html[html.index('id="jdr-tabs-corpus-distribution-title"') :]
         self.assertNotIn('<th scope="row">Sin dato</th><td class="mono">7</td>', distribution)
 

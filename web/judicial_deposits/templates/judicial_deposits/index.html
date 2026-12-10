@@ -16,11 +16,11 @@
     <div class="jdl-hero-copy">
       <div class="jdl-hero-top"><span class="jdl-label">Radar</span><span class="jdl-badge jdl-badge--dark"><span class="jdl-dot" aria-hidden="true"></span>Activo</span></div>
       <h1 id="jdl-title" class="jdl-title serif">Depósitos judiciales<span class="jdl-title-sub">Susceptibles de prescripción</span></h1>
-      <p class="jdl-lede">Dinero consignado a órdenes de un juzgado dentro de un proceso. Si nadie lo reclama a tiempo, prescribe a favor de la Nación. Consulte si su número de identificación aparece asociado a algún depósito judicial.</p>
+      <p class="jdl-lede">Sumas consignadas a órdenes de un despacho judicial en el marco de un proceso. Si no se reclaman dentro del término legal, prescriben a favor de la Nación. Consulte si un número de identificación figura en algún depósito judicial.</p>
       <div class="jdl-hero-search" id="buscar">
         {% include "judicial_deposits/_landing_search.html" with field_id="jdl-nit" %}
         <ul class="jdl-search-meta">
-          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Gratis</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Consulta gratuita</li>
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Sin registro</li>
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>NIT con o sin dígito de verificación</li>
         </ul>
@@ -30,14 +30,14 @@
     {% if latest %}
     <aside class="jdl-now" aria-labelledby="jdl-now-title">
       <div class="jdl-now-top">
-        <span class="jdl-label jdl-label--soft">{% if latest_claimable %}Publicación vigente{% else %}Última publicación{% endif %}</span>
+        <span class="jdl-label jdl-label--soft">{% if latest_claimable %}Periodo vigente{% else %}Último periodo{% endif %}</span>
         {% if latest_claimable %}<span class="jdl-badge jdl-badge--dark"><span class="jdl-dot" aria-hidden="true"></span>Plazo abierto</span>{% elif latest_window %}<span class="jdl-badge jdl-badge--muted">Plazo vencido</span>{% endif %}
       </div>
       <h2 id="jdl-now-title" class="jdl-now-title">{{ latest.period }}</h2>
       <dl class="jdl-now-figs mono">
-        <div><dt>Depósitos publicados</dt><dd>{{ latest.deposit_count|es_co_number }}</dd></div>
+        <div><dt>Depósitos</dt><dd>{{ latest.deposit_count|es_co_number }}</dd></div>
         <div><dt>Juzgados o despachos</dt><dd>{{ latest.court_count|es_co_number }}</dd></div>
-        <div class="jdl-wide"><dt>Valor publicado</dt><dd>{{ latest.amount_cop|cop }}</dd></div>
+        <div class="jdl-wide"><dt>Valor</dt><dd>{{ latest.amount_cop|cop }}</dd></div>
       </dl>
       {% if latest_claimable %}
         <div class="jdl-win">
@@ -46,7 +46,7 @@
           <p class="jdl-win-s">Hasta el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>, ante el juzgado que conoció el proceso.</p>
         </div>
       {% elif latest_window %}
-        <div class="jdl-win"><p class="jdl-win-s">El plazo de reclamo de esta publicación venció el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>.</p></div>
+        <div class="jdl-win"><p class="jdl-win-s">El término para reclamar los depósitos de este periodo venció el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>.</p></div>
       {% endif %}
     </aside>
     {% endif %}
@@ -56,25 +56,25 @@
 <section class="jdl-shows" aria-labelledby="jdl-shows-title">
   <div class="wrap jdl-shows-inner">
     <h2 id="jdl-shows-title">Lo que muestra la consulta</h2>
-    <div><h3>La publicación vigente</h3><p>Si su número aparece y cuántos días hábiles quedan.</p></div>
-    <div><h3>Valor y juzgados</h3><p>Lo publicado para su número, depósito por depósito.</p></div>
-    <div><h3>Su rol en el proceso</h3><p>Demandante o demandado.</p></div>
-    <div><h3>Publicaciones anteriores</h3><p>Desde 2018, con su evolución.</p></div>
+    <div><h3>El periodo vigente</h3><p>Si el número figura en el periodo vigente y los días hábiles restantes para reclamar.</p></div>
+    <div><h3>Valor y juzgados</h3><p>El valor y el despacho de cada depósito asociado al número.</p></div>
+    <div><h3>Calidad procesal</h3><p>Demandante o demandado, según la información disponible.</p></div>
+    <div><h3>Periodos anteriores</h3><p>Los depósitos identificados desde 2018 y su evolución.</p></div>
   </div>
 </section>
 
 <section class="jdl-sec jdl-sec--panel" id="plazo" aria-labelledby="jdl-tl-title">
   <div class="wrap">
     <div class="jdl-sec-head">
-      <div><p class="jdl-label">El plazo</p><h2 id="jdl-tl-title" class="jdl-h2 serif">De un depósito olvidado a la prescripción</h2></div>
-      <p class="jdl-sec-p">La publicación de la Rama Judicial no anuncia depósitos que van a vencer algún día. Es el último aviso: después de ella quedan 20 días hábiles.</p>
+      <div><p class="jdl-label">Marco legal</p><h2 id="jdl-tl-title" class="jdl-h2 serif">De la terminación del proceso a la prescripción</h2></div>
+      <p class="jdl-sec-p">El aviso de la Rama Judicial se produce cuando el término de prescripción ya se ha cumplido. A partir de ese momento, el titular dispone de 20 días hábiles para presentar la reclamación ante el juzgado del proceso.</p>
     </div>
     <ol class="jdl-tl">
-      <li><span class="jdl-tl-k">Fin del proceso</span><h3>El depósito queda sin reclamar</h3><p>El dinero sigue consignado a órdenes del juzgado.</p></li>
-      <li><span class="jdl-tl-k mono">2 años</span><h3>Sin que nadie lo reclame</h3><p>3 años si el proceso es laboral.</p></li>
-      <li><span class="jdl-tl-k">Reporte</span><h3>El juzgado lo informa</h3><p>Al Consejo Superior de la Judicatura, que consolida la lista.</p></li>
-      <li class="is-now"><span class="jdl-tl-k mono">20 días hábiles</span><h3>Publicación y plazo de reclamo</h3><p>En un diario nacional y en la página de la Rama Judicial. Se reclama ante el juzgado del proceso.</p>{% if latest_claimable %}<span class="jdl-badge jdl-tl-now"><span class="jdl-dot" aria-hidden="true"></span>{{ latest.period }} · hasta el {{ latest_window.closes_on|date:"d/m/Y" }}</span>{% endif %}</li>
-      <li class="is-end"><span class="jdl-tl-k">Prescripción</span><h3>Pasa a la Rama Judicial</h3><p>Al Fondo para la Modernización, Descongestión y Bienestar de la Administración de Justicia.</p></li>
+      <li><span class="jdl-tl-k">Terminación del proceso</span><h3>El depósito permanece sin reclamar</h3><p>La suma continúa consignada a órdenes del despacho.</p></li>
+      <li><span class="jdl-tl-k mono">2 años</span><h3>Término sin reclamación</h3><p>Tres años en los procesos laborales.</p></li>
+      <li><span class="jdl-tl-k">Reporte</span><h3>El despacho informa el depósito</h3><p>Al Consejo Superior de la Judicatura, que consolida la relación de depósitos.</p></li>
+      <li class="is-now"><span class="jdl-tl-k mono">20 días hábiles</span><h3>Aviso y término para reclamar</h3><p>La Rama Judicial emite el aviso. La reclamación se presenta ante el despacho que conoció el proceso.</p>{% if latest_claimable %}<span class="jdl-badge jdl-tl-now"><span class="jdl-dot" aria-hidden="true"></span>{{ latest.period }} · hasta el {{ latest_window.closes_on|date:"d/m/Y" }}</span>{% endif %}</li>
+      <li class="is-end"><span class="jdl-tl-k">Prescripción</span><h3>Los recursos pasan a la Rama Judicial</h3><p>Con destino al Fondo para la Modernización, Descongestión y Bienestar de la Administración de Justicia.</p></li>
     </ol>
     <p class="jdl-tl-note">Ley 1743 de 2014 (artículos 4 y 5) y Acuerdo PCSJA21-11731 de 2021.</p>
   </div>
@@ -84,21 +84,21 @@
 <section class="jdl-sec" id="estadisticas" aria-labelledby="jdl-figs-title">
   <div class="wrap">
     <div class="jdl-sec-head">
-      <div><p class="jdl-label">Cifras del radar</p><h2 id="jdl-figs-title" class="jdl-h2 serif">Lo publicado hasta hoy</h2></div>
-      <p class="jdl-sec-p">El acumulado de las publicaciones de la Rama Judicial que hemos procesado. Sirve para dimensionar el fenómeno: la mayoría de esos plazos ya venció.</p>
+      <div><p class="jdl-label">Cifras del radar</p><h2 id="jdl-figs-title" class="jdl-h2 serif">Depósitos identificados a la fecha</h2></div>
+      <p class="jdl-sec-p">Acumulado de los depósitos identificados por el radar. El término para reclamar la mayoría de ellos ya venció.</p>
     </div>
     <div class="jdl-kpis mono">
-      <div class="jdl-kpi jdl-kpi--wide"><span class="jdl-kpi-l">Valor publicado</span><span class="jdl-kpi-v">{{ corpus_amount_cop|cop }}</span></div>
-      <div class="jdl-kpi"><span class="jdl-kpi-l">Depósitos publicados</span><span class="jdl-kpi-v">{{ corpus_deposit_count|es_co_number }}</span></div>
+      <div class="jdl-kpi jdl-kpi--wide"><span class="jdl-kpi-l">Valor identificado</span><span class="jdl-kpi-v">{{ corpus_amount_cop|cop }}</span></div>
+      <div class="jdl-kpi"><span class="jdl-kpi-l">Depósitos identificados</span><span class="jdl-kpi-v">{{ corpus_deposit_count|es_co_number }}</span></div>
       <div class="jdl-kpi"><span class="jdl-kpi-l">Despachos judiciales</span><span class="jdl-kpi-v">{{ corpus_court_count|es_co_number }}</span></div>
       <div class="jdl-kpi jdl-kpi--wide"><span class="jdl-kpi-l">Partes identificadas</span><span class="jdl-kpi-v">{{ corpus_party_label }}</span></div>
     </div>
-    <p class="jdl-kpi-note">Un valor publicado no es dinero disponible hoy ni indica a quién pertenece.</p>
+    <p class="jdl-kpi-note">El valor identificado no corresponde a recursos disponibles en la actualidad ni indica su titularidad.</p>
     <div class="jdl-charts">
       {% if latest_year %}
-        {% include "judicial_deposits/_chart_tabs.html" with tabs=evolution_tabs tabs_scope="corpus-evolution" title="Evolución por año" subtitle="Valor y depósitos publicados por año. "|add:latest_year|add:" incluye la última publicación." tablist_label="Medida" %}
+        {% include "judicial_deposits/_chart_tabs.html" with tabs=evolution_tabs tabs_scope="corpus-evolution" title="Evolución por año" subtitle="Valor y depósitos identificados por año. "|add:latest_year|add:" incluye el periodo más reciente." tablist_label="Medida" %}
       {% else %}
-        {% include "judicial_deposits/_chart_tabs.html" with tabs=evolution_tabs tabs_scope="corpus-evolution" title="Evolución por año" subtitle="Valor y depósitos publicados por año." tablist_label="Medida" %}
+        {% include "judicial_deposits/_chart_tabs.html" with tabs=evolution_tabs tabs_scope="corpus-evolution" title="Evolución por año" subtitle="Valor y depósitos identificados por año." tablist_label="Medida" %}
       {% endif %}
       {% include "judicial_deposits/_chart_tabs.html" with tabs=distribution_tabs tabs_scope="corpus-distribution" title="Distribución" subtitle="Valor y número de depósitos por grupo." tablist_label="Agrupar por" %}
     </div>
@@ -110,19 +110,19 @@
 <section class="jdl-sec jdl-sec--panel" id="reclamar" aria-labelledby="jdl-claim-title">
   <div class="wrap">
     <div class="jdl-sec-head">
-      <div><p class="jdl-label">Reclamar</p><h2 id="jdl-claim-title" class="jdl-h2 serif">Usted puede reclamar directamente</h2></div>
-      <p class="jdl-sec-p">La información es pública y el reclamo no exige intermediarios. Nuestro valor no está en el acceso a los datos, sino en consolidarlos, presentarlos con claridad, verificar y hacer efectivo el derecho.</p>
+      <div><p class="jdl-label">Reclamación</p><h2 id="jdl-claim-title" class="jdl-h2 serif">La reclamación puede presentarse directamente</h2></div>
+      <p class="jdl-sec-p">La reclamación no requiere intermediarios. Amud aporta la identificación de los depósitos, la verificación de la titularidad y la gestión del trámite hasta hacer efectivo el derecho.</p>
     </div>
     <div class="jdl-claim">
       <div>
-        <p class="jdl-label">Por su cuenta</p>
-        <h3>Ante el juzgado del proceso</h3>
-        <p>Cualquier persona o empresa puede presentar la solicitud sin contratar a terceros. Suele hacer falta:</p>
+        <p class="jdl-label">Directamente</p>
+        <h3>Ante el despacho del proceso</h3>
+        <p>El titular puede presentar la solicitud sin contratar a terceros. Por lo general, se requiere:</p>
         <ul>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Enterarse de que aparece</strong>Encontrar su NIT o cédula asociado a un depósito judicial. Para eso sirve la consulta gratuita.</span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Identificar el proceso y el juzgado</strong></span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Acreditar que el dinero le corresponde</strong>Aparecer como parte no basta: puede ser del demandante, del demandado o de un tercero.</span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Hacerlo dentro del plazo</strong>20 días hábiles desde la publicación.</span></li>
+          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Conocer la existencia del depósito</strong>Establecer que el número de identificación figura en un depósito judicial. La consulta gratuita cumple esta función.</span></li>
+          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Identificar el proceso y el despacho</strong></span></li>
+          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Acreditar la titularidad</strong>Figurar como parte no es suficiente: los recursos pueden corresponder al demandante, al demandado o a un tercero.</span></li>
+          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Actuar dentro del término</strong>20 días hábiles a partir del aviso de la Rama Judicial.</span></li>
         </ul>
       </div>
       <div class="is-amud">
@@ -147,12 +147,11 @@
       <div><p class="jdl-label">Preguntas frecuentes</p><h2 id="jdl-faq-title" class="jdl-h2 serif">Antes de consultar</h2></div>
     </div>
     <div class="jdl-faq">
-      <details><summary>¿Qué es un depósito judicial?</summary><p>Una suma consignada a órdenes de un juzgado, generalmente en el Banco Agrario, mientras se define su destino en un proceso. Puede venir de embargos, consignaciones, garantías o remates. También se llama título judicial.</p></details>
-      <details><summary>¿Encontrar un depósito significa que puedo reclamarlo?</summary><p>No necesariamente. La publicación dice quiénes son las partes, no a quién pertenece el dinero. Hay que revisar el proceso, el origen del depósito y las decisiones del juzgado.</p></details>
-      <details><summary>¿Por qué hay depósitos sin reclamar?</summary><p>Porque quien tiene derecho no sabe que existen, cambió de datos, el proceso es antiguo o no está claro a quién corresponde el dinero.</p></details>
-      <details><summary>¿Necesito un abogado?</summary><p>Depende del proceso. A veces el beneficiario presenta la solicitud directamente; otras veces debe acreditar representación, una sucesión u otra condición jurídica.</p></details>
-      <details><summary>¿De dónde sale la información?</summary><p>De las publicaciones de depósitos susceptibles de prescripción de la Rama Judicial, previstas en la Ley 1743 de 2014. Las procesamos sin modificar lo que dicen.</p></details>
-      <details><summary>¿Cuánto tarda recuperar un depósito?</summary><p>Depende de la antigüedad del depósito, del expediente y del juzgado. Los tiempos y la decisión de entrega son del juzgado.</p></details>
+      <details><summary>¿Qué es un depósito judicial?</summary><p>Es una suma consignada a órdenes de un despacho judicial, por lo general en el Banco Agrario de Colombia, mientras se define su destino dentro de un proceso. Puede originarse en embargos, consignaciones, garantías o remates. También se denomina título judicial.</p></details>
+      <details><summary>¿Figurar en un depósito otorga derecho a reclamarlo?</summary><p>No necesariamente. La información disponible indica quiénes son las partes del proceso, no a quién pertenecen los recursos. Es necesario revisar el expediente, el origen del depósito y las decisiones del despacho.</p></details>
+      <details><summary>¿Por qué existen depósitos sin reclamar?</summary><p>Por lo general, porque el titular desconoce su existencia, sus datos cambiaron, el proceso es antiguo o la titularidad no está definida.</p></details>
+      <details><summary>¿Se requiere un abogado?</summary><p>Depende del proceso. En algunos casos el beneficiario presenta la solicitud directamente; en otros debe acreditar representación, una sucesión u otra condición jurídica.</p></details>
+      <details><summary>¿Cuánto tiempo toma recuperar un depósito?</summary><p>Depende de la antigüedad del depósito, del estado del expediente y del despacho. Los tiempos y la decisión de entrega corresponden al juzgado.</p></details>
     </div>
   </div>
 </section>
@@ -161,7 +160,7 @@
 
 {# The same closing search as the detail page (D32): this radar selected, or every radar. #}
 {% url 'judicial_deposits:detail' as detail_url %}
-{% include "home/_search_again.html" with title="Consultar un número" action_url=detail_url scope_label="Depósitos judiciales" lead="Escriba un NIT o cédula y vea si aparece asociado a algún depósito judicial." %}
+{% include "home/_search_again.html" with title="Consultar un número" action_url=detail_url scope_label="Depósitos judiciales" lead="Ingrese un NIT o una cédula para verificar si figura en algún depósito judicial." %}
 
 {% endblock %}
 

@@ -4,13 +4,13 @@
 <div class="wrap search-again-inner">
   <div>
     <h2 id="search-again-title" class="search-again-title serif">{{ title|default:"Consultar otro número" }}</h2>
-    <p class="search-again-lead" data-scope-lead>{{ lead|default:"Escriba otro NIT o cédula y vea todo lo que encontramos para ese número." }}</p>
+    <p class="search-again-lead" data-scope-lead>{{ lead|default:"Ingrese otro NIT o cédula para consultar los hallazgos de Amud para ese número." }}</p>
   </div>
   <div class="search-again-box">
     {% if action_url %}
       <div class="search-scope" role="radiogroup" aria-label="Dónde buscar" hidden data-search-scope="search-again-form">
         <label><input type="radio" name="search-scope" value="radar" checked data-action="{{ action_url }}" data-lead="{{ lead }}"><span>{{ scope_label }}</span></label>
-        <label><input type="radio" name="search-scope" value="all" data-action="{{ all_url }}" data-lead="Escriba un NIT o cédula y vea todo lo que Amud identifica para ese número."><span>Todo en Amud</span></label>
+        <label><input type="radio" name="search-scope" value="all" data-action="{{ all_url }}" data-lead="Ingrese un NIT o una cédula para consultar los hallazgos de todos los radares de Amud."><span>Todo en Amud</span></label>
       </div>
     {% endif %}
     {% include "home/_search_form.html" with compact=True raw_document_number="" action_url=action_url form_id="search-again-form" field_id="search-again-number" %}
