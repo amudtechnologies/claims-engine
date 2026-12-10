@@ -6,7 +6,7 @@
 .hero .search-form-btn { height: 48px; }
 .hero .search-progress { bottom: -14px; }
 
-/* Home sections (D33): solutions, problems, about, trust. */
+/* Home sections (D33): solutions, the problem, what we do, about, trust. */
 .home-sec { padding: clamp(56px, 7vw, 88px) 0; }
 .home-sec--panel { background: var(--panel); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
 .home-sec--navy { background: var(--navy); color: var(--on-navy); }
@@ -19,21 +19,26 @@
 .home-h2 { margin: 0; font-size: clamp(1.45rem, 1.6vw + 0.9rem, 1.9rem); line-height: 1.22; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
 .home-sec-p { margin: 12px 0 0; font-size: 1rem; line-height: 1.6; color: var(--ink-soft); }
 .radars-index .radar-list { margin-bottom: 0; }
-.home-problems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; border-top: 1px solid var(--hair-strong); }
-.home-problems li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--hair); }
-.home-problems-n { font-size: 0.85rem; font-weight: 700; color: var(--teal-ink); }
-.home-sec--navy .home-problems-n { color: var(--teal); }
-.home-problems h3, .home-points h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+.home-problems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.home-problems li { padding-top: 22px; border-top: 2px solid var(--ink); }
+.home-problems h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.home-points-n { display: block; margin-bottom: 6px; font-size: 0.85rem; font-weight: 700; color: var(--teal-ink); }
+.home-sec--navy .home-points-n { color: var(--teal); }
+.home-points h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
 .home-problems p, .home-points p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); }
-.home-problems .home-problems-a { margin-top: 8px; font-weight: 600; color: var(--teal-ink); }
-.home-btn { margin-top: 28px; }
+
 .home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 72px; align-items: start; }
 .home-points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 .home-points li { padding: 20px 0; border-top: 1px solid var(--hair-strong); }
-.home-points .home-problems-n { display: block; margin-bottom: 6px; }
+.home-split--center { align-items: center; }
+.home-sec-p--flush { margin-top: 0; }
+.home-btn { margin-top: 28px; }
+
+@media (max-width: 1024px) {
+  .home-problems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
+}
 
 @media (max-width: 760px) {
   .home-problems, .home-points, .home-split { grid-template-columns: minmax(0, 1fr); }
-  .home-problems li { grid-template-columns: 36px minmax(0, 1fr); padding: 20px 0; }
   .home-btn { width: 100%; justify-content: center; }
 }

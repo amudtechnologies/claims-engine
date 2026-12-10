@@ -1,7 +1,7 @@
 {% load home_extras %}
 {# The first scope (D31): `hero`'s indicators — value, deposits, courts, claim window —, its procedural-role split, the masked preview of its largest deposits (open window only, D29) and its distribution card. With no window open, a neutral notice leads instead of any call to action. #}
 {% with summary=hero.summary %}
-<h2 class="jdr-scope-heading serif">{% if current %}Publicación vigente{% else %}Última publicación en la que aparece{% endif %} · {{ hero.period }} {% include "judicial_deposits/_status_tag.html" %}</h2>
+<h2 class="jdr-scope-heading serif">{% if current %}{% if latest_claimable %}Publicación vigente{% else %}Última publicación{% endif %}{% else %}Última publicación en la que aparece{% endif %} · {{ hero.period }} {% include "judicial_deposits/_status_tag.html" %}</h2>
 
 {% if not claimable %}
   <p class="jdr-banner">

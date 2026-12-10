@@ -1,0 +1,11 @@
+{% load home_extras %}
+{# The latest-publication scope tab (_scope.html). #}
+<button type="button" role="tab" class="jdr-scope-tab" id="jdr-tab-scope-current" aria-controls="jdr-scope-current" aria-selected="true" data-jdr-tab>
+  <span class="jdr-scope-top">
+    <span class="jdr-scope-name">{% if current %}{% if latest_claimable %}Publicación vigente{% else %}Última publicación{% endif %}{% else %}Última publicación en la que aparece{% endif %}<span class="jdr-scope-sep"> · </span><span class="jdr-scope-period">{{ hero.period }}</span></span>
+    {% include "judicial_deposits/_status_tag.html" %}
+  </span>
+  <span class="jdr-scope-val mono">{{ hero.summary.total_amount_cop|cop_for:mask_amounts }}</span>
+  <span class="jdr-scope-sub mono">{{ hero.summary.deposit_count|es_co_number }} depósito{{ hero.summary.deposit_count|pluralize }} · {{ hero.summary.court_office_count|es_co_number }} juzgado{{ hero.summary.court_office_count|pluralize }}</span>
+  <span class="jdr-scope-go" aria-hidden="true"><span class="jdr-scope-go-on">Detalles<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="jdr-scope-go-off">{% if current and latest_claimable %}Ver publicación vigente{% else %}Ver última publicación{% endif %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+</button>

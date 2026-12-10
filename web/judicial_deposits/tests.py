@@ -485,6 +485,22 @@ class DetailPageTests(TestCase):
         self.assertLess(html.index('id="jdr-scope-current"'), html.index('id="jdr-scope-history"'))
         self.assertContains(response=self._request(), text="detail_tabs.js")
 
+    def test_nothing_to_claim_puts_the_history_first(self):
+        for kwargs in (
+            {"today": date(2026, 11, 18)},
+            {"today": date(2026, 11, 18), "latest": "2027-1"},
+        ):
+            html = self._request(**kwargs).content.decode()
+            tabs = self._between(html, 'class="jdr-scope-tabs"', 'id="jdr-scope-')
+            self.assertLess(
+                tabs.index('id="jdr-tab-scope-history"'), tabs.index('id="jdr-tab-scope-current"')
+            )
+            self.assertLess(
+                html.index('id="jdr-scope-history"'), html.index('id="jdr-scope-current"')
+            )
+            # The leading tab, history, opens first.
+            self.assertNotIn("data-jdr-initial", html)
+
     def test_opening_a_publication_starts_on_the_history_scope(self):
         html = self._request(url=DETAIL_URL + "&pub=2025-1").content.decode()
         self.assertIn('data-jdr-tabs data-jdr-initial="1"', html)
@@ -515,7 +531,7 @@ class DetailPageTests(TestCase):
     def test_expired_state(self):
         response = self._request(today=date(2026, 11, 18))
         html = response.content.decode()
-        current = self._between(html, 'id="jdr-scope-current"', 'id="jdr-scope-history"')
+        current = self._between(html, 'id="jdr-scope-current"', 'id="jdr-guide-title"')
         self.assertIn('jdr-tag--closed">Plazo vencido<', current)
         self.assertIn("No hay depósitos que se puedan reclamar hoy.", current)
         self.assertIn("El plazo de reclamo de 2026-2 ya venció", current)
@@ -526,14 +542,28 @@ class DetailPageTests(TestCase):
         # No call to action without an open window.
         self.assertNotContains(response, "Solicitar detalle y verificación")
 
+    def test_expired_latest_publication_is_never_called_vigente(self):
+        response = self._request(today=date(2026, 11, 18))
+        html = response.content.decode()
+        self.assertIn(
+            'Última publicación<span class="jdr-scope-sep"> · </span>'
+            '<span class="jdr-scope-period">2026-2</span>',
+            html,
+        )
+        self.assertIn("Ver última publicación", html)
+        self.assertIn("Última publicación · 2026-2", html)
+        self.assertNotIn("vigente", html)
+
     def test_absent_from_latest_publication_state(self):
         response = self._request(today=date(2026, 11, 18), latest="2027-1")
         html = response.content.decode()
-        self.assertContains(response, "No aparece en la publicación vigente (2027-1)")
+        # 2027-1 has no open window: «última», never «vigente».
+        self.assertContains(response, "No aparece en la última publicación (2027-1)")
+        self.assertNotContains(response, "vigente")
         self.assertLess(
-            html.index("No aparece en la publicación vigente"), html.index('id="jdr-scope-current"')
+            html.index("No aparece en la última publicación"), html.index('id="jdr-scope-current"')
         )
-        current = self._between(html, 'id="jdr-scope-current"', 'id="jdr-scope-history"')
+        current = self._between(html, 'id="jdr-scope-current"', 'id="jdr-guide-title"')
         self.assertIn("Última publicación en la que aparece · 2026-2", current)
         self.assertIn('jdr-tag--closed">Plazo vencido<', current)
         self.assertIn('jdr-kpi-v mono">$ 500<', current)

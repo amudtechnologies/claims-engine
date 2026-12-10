@@ -30,20 +30,20 @@ class HomeTests(TestCase):
         self.assertContains(response, 'action="/resultados/"')
         self.assertContains(
             response,
-            '<h1><span class="accent-word">Inteligencia patrimonial</span> para encontrar y '
-            'recuperar <span class="accent-word">dinero y activos</span> '
-            "ocultos en información dispersa</h1>",
+            '<h1><span class="accent-word">Inteligencia patrimonial</span> para identificar y '
+            'recuperar <span class="accent-word">dinero, activos y derechos económicos</span></h1>',
         )
         self.assertNotContains(response, "Radar de acreencias")
 
     def test_home_sections_in_order(self):
-        """D33: solutions (radars), problems, about, trust, then the closing
+        """D33: solutions (radars), the problem, what we do, about, trust, then the closing
         search to /resultados/ — no commercial contact, nothing deposit-specific
         outside the radar card."""
         html = self.client.get("/").content.decode()
         markers = [
             "Nuestras soluciones",
-            "Soluciones inteligentes para un problema patrimonial complejo",
+            "La información sobre dinero y activos está dispersa en múltiples fuentes",
+            "Consolidamos la información y facilitamos la recuperación",
             "Tecnología propia al servicio de la recuperación patrimonial",
             "Información tratada con rigor y responsabilidad",
             "¿Listo para descubrir si hay dinero o activos a su favor?",
@@ -51,7 +51,9 @@ class HomeTests(TestCase):
         positions = [html.index(m) for m in markers]
         self.assertEqual(positions, sorted(positions))
         main = html[html.index("<main>"):html.index("</main>")]
-        self.assertIn('href="/nosotros/"', main)
+        # «Sobre Amud» points down to the footer's «Contacto» column, shown only
+        # when that column is (no contact details here, so neither is).
+        self.assertNotIn("Contactar a Amud", main)
         self.assertNotIn("wa.me/", main)
         self.assertNotIn("fuentes oficiales", main)
         self.assertNotIn("data-search-scope", main)
@@ -186,6 +188,14 @@ class ResultsTests(TestCase):
                 "first_appearance": first_appearance,
             },
         )
+
+    def test_about_contact_goes_to_the_footer(self):
+        CompanyProfile.objects.create(name="Amud", nit="1", email="info@example.co")
+        html = self.client.get("/").content.decode()
+        main = html[html.index("<main>"):html.index("</main>")]
+        self.assertIn('href="#contacto">Contactar a Amud</a>', main)
+        self.assertIn('id="contacto"', html)
+        self.assertNotIn("wa.me/", main)
 
     def test_results_render_each_radars_own_row(self):
         CompanyProfile.objects.create(

@@ -1,0 +1,16 @@
+{% load home_extras %}
+{# The previous-publications scope tab (_scope.html). #}
+<button type="button" role="tab" class="jdr-scope-tab is-history" id="jdr-tab-scope-history" aria-controls="jdr-scope-history" aria-selected="false" data-jdr-tab>
+  <span class="jdr-scope-top">
+    <span class="jdr-scope-name">Publicaciones anteriores{% if history_span %}<span class="jdr-scope-sep"> · </span><span class="jdr-scope-period">{{ history_span }}</span>{% endif %}</span>
+    <span class="jdr-tag jdr-tag--closed">{% if first_appearance %}Primera vez{% else %}Plazos vencidos{% endif %}</span>
+  </span>
+  {% if first_appearance %}
+    <span class="jdr-scope-val">—</span>
+    <span class="jdr-scope-sub">Sin publicaciones anteriores</span>
+  {% else %}
+    <span class="jdr-scope-val mono">{{ history_summary.total_amount_cop|cop_for:mask_amounts }}</span>
+    <span class="jdr-scope-sub mono">{{ history_summary.deposit_count|es_co_number }} depósito{{ history_summary.deposit_count|pluralize }} · {{ history_summary.court_office_count|es_co_number }} juzgado{{ history_summary.court_office_count|pluralize }}</span>
+  {% endif %}
+  <span class="jdr-scope-go" aria-hidden="true"><span class="jdr-scope-go-on">Detalles<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="jdr-scope-go-off">Ver publicaciones anteriores<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+</button>

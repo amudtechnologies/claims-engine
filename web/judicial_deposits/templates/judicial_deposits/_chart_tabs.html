@@ -21,6 +21,6 @@
     </div>
   {% endfor %}
   {% if legend_period %}
-    <p class="jdr-chart-legend"><span><span class="jdr-swatch jdr-swatch--muted" aria-hidden="true"></span>Publicaciones anteriores (plazo vencido)</span><span><span class="jdr-swatch jdr-swatch--current" aria-hidden="true"></span>{{ legend_period }}, publicación vigente</span></p>
+    <p class="jdr-chart-legend"><span><span class="jdr-swatch jdr-swatch--muted" aria-hidden="true"></span>Publicaciones anteriores (plazo vencido)</span><span><span class="jdr-swatch jdr-swatch--current" aria-hidden="true"></span>{{ legend_period }}, {% if latest_claimable %}publicación vigente{% else %}última publicación{% endif %}</span></p>
   {% endif %}
 </section>

@@ -190,6 +190,12 @@ def detail(request):
 
     current = party_search.current_publication(party_result, latest_period)
     context["current"] = current
+    # «Vigente» only while the latest publication's window is open; once it
+    # closes the copy says «última publicación», never «vigente» next to
+    # «Plazo vencido».
+    context["latest_claimable"] = (
+        party_search.claim_status(party_search.claim_window(latest_period)) == "reclamable"
+    )
     context["first_appearance"] = party_search.is_first_appearance(party_result, latest_period)
     # The first scope: the latest publication, or else the last one it appears in.
     hero = current
@@ -213,9 +219,7 @@ def detail(request):
         context["window_days"] = CLAIM_WINDOW_DAYS
         if context["claimable"]:
             context["deposit_preview"] = preview.build_preview(summary.deposits, masked=masked)
-        context["hero_change"] = insights.period_change(
-            party_result.deposits, periods, hero.period
-        )
+        context["hero_change"] = insights.period_change(party_result.deposits, periods, hero.period)
         context["hero_top_department"] = insights.top_department(summary.deposits)
         context["hero_tabs"] = insights.distribution_tabs(summary.deposits, "publicado", money)
     context["whatsapp_services_url"] = _whatsapp_services_url(party_result)
@@ -223,9 +227,14 @@ def detail(request):
     # The history scope opens first when the visitor just opened or closed
     # one of its publications (the list is driven by the query string).
     context["history_first"] = "pub" in request.GET or not hero
-    context["has_history"] = bool(context["history_summary"].deposits) or context[
-        "first_appearance"
-    ]
+    # With nothing to claim in the latest publication, the previous ones lead:
+    # their tab goes left and opens first.
+    context["history_lead"] = not context.get("claimable") and bool(
+        context["history_summary"].deposits
+    )
+    context["has_history"] = (
+        bool(context["history_summary"].deposits) or context["first_appearance"]
+    )
 
     return render(request, "judicial_deposits/detail.html", context)
 
@@ -310,8 +319,8 @@ def _add_history(request, context, party_result, periods, latest_period, money) 
     context["more_publications"] = len(groups) > len(visible)
     # The most recent publication opens by default. Closing it sends
     # pub=ninguna, which matches no publication, so nothing reopens.
-    opened = request.GET.get("pub") if "pub" in request.GET else (
-        groups[0].period if groups else None
+    opened = (
+        request.GET.get("pub") if "pub" in request.GET else (groups[0].period if groups else None)
     )
     if opened not in expandable:
         opened = None
@@ -330,9 +339,7 @@ def _add_history(request, context, party_result, periods, latest_period, money) 
         for group in visible
     ]
     if opened:
-        rows = history.publication_sample(
-            previous, opened, masked=_is_natural_person(party_result)
-        )
+        rows = history.publication_sample(previous, opened, masked=_is_natural_person(party_result))
         group = next(group for group in groups if group.period == opened)
         context["history_rows"] = rows
         context["history_total"] = group.deposit_count

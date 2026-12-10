@@ -58,7 +58,7 @@
 <div class="jdr-ground">
 <div class="wrap jdr-body">
   {% if hero and not current %}
-    <p class="jdr-absent"><span class="jdr-tag jdr-tag--pub">Última publicación · {{ latest_period }}</span> <strong>No aparece en la publicación vigente ({{ latest_period }})</strong></p>
+    <p class="jdr-absent"><span class="jdr-tag jdr-tag--pub">Última publicación · {{ latest_period }}</span> <strong>No aparece en la {% if latest_claimable %}publicación vigente{% else %}última publicación{% endif %} ({{ latest_period }})</strong></p>
   {% endif %}
   {% include "judicial_deposits/_scope.html" %}
   {% include "judicial_deposits/_reading_guide.html" %}
