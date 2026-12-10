@@ -83,7 +83,7 @@ def mask_date(value: date | None) -> str:
 
 
 def court_display_name(raw: str | None) -> str:
-    """"680014303000-OFICINA EJECU CIVIL MPAL BUCARAMANGA" ->
+    """ "680014303000-OFICINA EJECU CIVIL MPAL BUCARAMANGA" ->
     "Oficina Ejecu Civil Mpal Bucaramanga". Drops the leading code and fixes
     the casing; the source's own abbreviations stay as published."""
     if not raw or not raw.strip():
@@ -141,7 +141,7 @@ NATURAL_PERSON_VISIBLE = 2
 
 
 def mask_text(value: str, visible: int = NATURAL_PERSON_VISIBLE) -> str:
-    """"Juz 006 Civil Municipal Pereira" -> "Ju••••••••••••"."""
+    """ "Juz 006 Civil Municipal Pereira" -> "Ju••••••••••••"."""
     return value[:visible] + MASK * 12 if value and value != "—" else value
 
 
@@ -155,9 +155,7 @@ def masked_court(raw: str | None) -> str:
     return f"{court_display_name(raw).split()[0]} {MASK * 14}"
 
 
-def _masked_row(
-    deposit: Deposit, hide_amount: bool = True, hide_role: bool = True
-) -> PreviewRow:
+def _masked_row(deposit: Deposit, hide_amount: bool = True, hide_role: bool = True) -> PreviewRow:
     """Two leading letters / digits of court, city and amount; the numbers
     and date as in any other row. A natural person's rows, and a lone
     deposit's (one readable row would be the whole finding), which keeps
@@ -209,8 +207,7 @@ def build_preview(deposits: list[Deposit], masked: bool = False) -> DepositPrevi
     return DepositPreview(
         visible=visible,
         faded=[
-            _masked_row(deposit) if masked else _faded(deposit)
-            for deposit in rest[:FADED_ROWS]
+            _masked_row(deposit) if masked else _faded(deposit) for deposit in rest[:FADED_ROWS]
         ],
         # Beyond the rows shown: what "N depósitos más por $ X" announces.
         remaining_count=len(rest[FADED_ROWS:]),

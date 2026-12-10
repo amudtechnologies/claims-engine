@@ -78,6 +78,7 @@ DANE_DEPARTMENTS = {
     "99": "Vichada",
 }
 
+
 @dataclass(frozen=True)
 class Bar:
     label: str
@@ -318,7 +319,7 @@ def _share(part: int, whole: int) -> int:
 
 
 def department_insight(chart: Chart, scope: str, money: Callable[[int], str]) -> str:
-    """"Bogotá D.C. concentra $ X en N depósitos, el P % del valor publicado."."""
+    """ "Bogotá D.C. concentra $ X en N depósitos, el P % del valor publicado."."""
     top = next((bar for bar in chart.bars if bar.label not in (OTHERS, NO_DATA)), None)
     if top is None:
         return ""
@@ -402,9 +403,7 @@ class PeriodChange:
     count_change: str | None
 
 
-def period_change(
-    deposits: list[Deposit], periods: list[str], period: str
-) -> PeriodChange | None:
+def period_change(deposits: list[Deposit], periods: list[str], period: str) -> PeriodChange | None:
     """`by_previous_period`'s comparison, as the two indicators' subtitles."""
     chart = by_previous_period(deposits, periods, period)
     if chart is None:

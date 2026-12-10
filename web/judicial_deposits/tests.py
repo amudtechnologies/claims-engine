@@ -962,6 +962,8 @@ class DetailPageTests(TestCase):
     def test_page_chrome(self):
         response = self._request()
         self.assertContains(response, '<meta name="robots" content="noindex,nofollow">')
+        self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow, noarchive")
+        self.assertNotContains(response, 'rel="canonical"')
         self.assertContains(
             response, 'href="/resultados/?nit=890300279">&larr; Resumen de la consulta'
         )

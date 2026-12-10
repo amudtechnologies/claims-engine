@@ -7,19 +7,13 @@ from . import radars
 
 
 def robots_txt(request):
-    """Excludes the per-query result pages (/resultados/ and each radar's own
-    detail page) from crawling — personalized utility pages, also marked
-    noindex in their templates, never a page a search result should point to.
-    This is both a thin-content and a privacy consideration, since a crawled
-    URL could otherwise carry a real document number (see
-    docs/seo-strategy.md). The sitemap itself is django.contrib.sitemaps
-    (cms/sitemaps.py), wired in urls.py."""
-    private_paths = [reverse("home:results")] + [
-        reverse(name) for spec in radars.all_radars() for name in spec.private_url_names
-    ]
+    """Only the admin is disallowed. The per-query pages (/resultados/ and
+    each radar's own) stay crawlable on purpose so search engines can read
+    their noindex — see home/middleware.py and docs/seo-strategy.md §8. The
+    sitemap itself is django.contrib.sitemaps (cms/sitemaps.py), wired in
+    urls.py."""
     lines = [
         "User-agent: *",
-        *(f"Disallow: {path}" for path in private_paths),
         "Disallow: /management/",
         "",
         f"Sitemap: {request.scheme}://{request.get_host()}/sitemap.xml",
@@ -33,10 +27,13 @@ def index(request):
         # The home page carries the company concept (money, claims and assets
         # found in public data); each radar landing owns its own product
         # queries, so the two don't compete for the same terms.
-        "page_title": "Dinero, acreencias y activos sin reclamar a su nombre — Amud Technologies",
+        # Brand + category: «a su nombre» / «sin reclamar» promised what a
+        # finding cannot confirm, and the product terms belong to each radar.
+        "page_title": "Amud Technologies: inteligencia patrimonial en Colombia",
         "page_description": (
-            "Inteligencia patrimonial: Amud Technologies identifica dinero, activos y "
-            "derechos económicos para facilitar su recuperación."
+            "Inteligencia patrimonial en Colombia: identificamos dinero, activos y "
+            "derechos económicos para facilitar su recuperación. Consulta gratuita "
+            "por NIT o cédula."
         ),
         # The "Radares" section (#radares): one card per registered radar.
         # Only active radars are shown — no "En desarrollo" placeholders.

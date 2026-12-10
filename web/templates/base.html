@@ -8,7 +8,7 @@
   <meta name="description" content="{{ page_description|default:'Amud Technologies identifica dinero, activos y derechos económicos que podrían pertenecerle, con el fin de facilitar su recuperación.' }}">
   {% block robots_meta %}{% endblock %}
   {% block extra_head %}{% endblock %}
-  <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
+  {% block canonical_link %}<link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">{% endblock %}
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
   <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon-16.png' %}">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
@@ -40,7 +40,8 @@
     "alternateName": "AmudTech",
     "url": "{{ request.scheme }}://{{ request.get_host }}/",
     "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/favicon-192.png' %}",
-    "description": "Amud Technologies es una empresa privada e independiente de tecnología que identifica dinero, activos y derechos económicos para facilitar su recuperación.",{% if company_profile.email %}
+    "description": "Amud Technologies es una empresa privada e independiente de tecnología que identifica dinero, activos y derechos económicos para facilitar su recuperación.",
+    "knowsAbout": ["Inteligencia patrimonial", "Depósitos judiciales", "Prescripción de depósitos judiciales", "Recuperación de activos"],{% if company_profile.email %}
     "email": "{{ company_profile.email }}",{% endif %}
     "areaServed": {"@type": "Country", "name": "Colombia"}
   }

@@ -33,7 +33,7 @@
         <span class="jdl-label jdl-label--soft">{% if latest_claimable %}Periodo vigente{% else %}Último periodo{% endif %}</span>
         {% if latest_claimable %}<span class="jdl-badge jdl-badge--dark"><span class="jdl-dot" aria-hidden="true"></span>Plazo abierto</span>{% elif latest_window %}<span class="jdl-badge jdl-badge--muted">Plazo vencido</span>{% endif %}
       </div>
-      <h2 id="jdl-now-title" class="jdl-now-title">{{ latest.period }}</h2>
+      <h2 id="jdl-now-title" class="jdl-now-title"><span class="visually-hidden">{% if latest_claimable %}Periodo vigente{% else %}Último periodo{% endif %} </span>{{ latest.period }}</h2>
       <dl class="jdl-now-figs mono">
         <div><dt>Depósitos</dt><dd>{{ latest.deposit_count|es_co_number }}</dd></div>
         <div><dt>Juzgados o despachos</dt><dd>{{ latest.court_count|es_co_number }}</dd></div>
@@ -67,13 +67,13 @@
   <div class="wrap">
     <div class="jdl-sec-head">
       <div><p class="jdl-label">Marco legal</p><h2 id="jdl-tl-title" class="jdl-h2 serif">De la terminación del proceso a la prescripción</h2></div>
-      <p class="jdl-sec-p">El aviso de la Rama Judicial se produce cuando el término de prescripción ya se ha cumplido. A partir de ese momento, el titular dispone de 20 días hábiles para presentar la reclamación ante el juzgado del proceso.</p>
+      <p class="jdl-sec-p">Cuando un depósito permanece sin reclamar durante el término legal, la Rama Judicial lo incluye en el inventario de depósitos susceptibles de prescripción. A partir de su publicación, el titular dispone de 20 días hábiles para presentar la reclamación ante el juzgado del proceso.</p>
     </div>
     <ol class="jdl-tl">
       <li><span class="jdl-tl-k">Terminación del proceso</span><h3>El depósito permanece sin reclamar</h3><p>La suma continúa consignada a órdenes del despacho.</p></li>
       <li><span class="jdl-tl-k mono">2 años</span><h3>Término sin reclamación</h3><p>Tres años en los procesos laborales.</p></li>
       <li><span class="jdl-tl-k">Reporte</span><h3>El despacho informa el depósito</h3><p>Al Consejo Superior de la Judicatura, que consolida la relación de depósitos.</p></li>
-      <li class="is-now"><span class="jdl-tl-k mono">20 días hábiles</span><h3>Aviso y término para reclamar</h3><p>La Rama Judicial emite el aviso. La reclamación se presenta ante el despacho que conoció el proceso.</p>{% if latest_claimable %}<span class="jdl-badge jdl-tl-now"><span class="jdl-dot" aria-hidden="true"></span>{{ latest.period }} · hasta el {{ latest_window.closes_on|date:"d/m/Y" }}</span>{% endif %}</li>
+      <li class="is-now"><span class="jdl-tl-k mono">20 días hábiles</span><h3>Inventario y término para reclamar</h3><p>La Rama Judicial publica el inventario en su página web y en un diario de amplia circulación. La reclamación se presenta ante el despacho que conoció el proceso.</p>{% if latest_claimable %}<span class="jdl-badge jdl-tl-now"><span class="jdl-dot" aria-hidden="true"></span>{{ latest.period }} · hasta el {{ latest_window.closes_on|date:"d/m/Y" }}</span>{% endif %}</li>
       <li class="is-end"><span class="jdl-tl-k">Prescripción</span><h3>Los recursos pasan a la Rama Judicial</h3><p>Con destino al Fondo para la Modernización, Descongestión y Bienestar de la Administración de Justicia.</p></li>
     </ol>
     <p class="jdl-tl-note">Ley 1743 de 2014 (artículos 4 y 5) y Acuerdo PCSJA21-11731 de 2021.</p>
@@ -122,7 +122,7 @@
           <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Conocer la existencia del depósito</strong>Establecer que el número de identificación figura en un depósito judicial. La consulta gratuita cumple esta función.</span></li>
           <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Identificar el proceso y el despacho</strong></span></li>
           <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Acreditar la titularidad</strong>Figurar como parte no es suficiente: los recursos pueden corresponder al demandante, al demandado o a un tercero.</span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Actuar dentro del término</strong>20 días hábiles a partir del aviso de la Rama Judicial.</span></li>
+          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Actuar dentro del término</strong>20 días hábiles a partir de la publicación del inventario.</span></li>
         </ul>
       </div>
       <div class="is-amud">
@@ -148,6 +148,7 @@
     </div>
     <div class="jdl-faq">
       <details><summary>¿Qué es un depósito judicial?</summary><p>Es una suma consignada a órdenes de un despacho judicial, por lo general en el Banco Agrario de Colombia, mientras se define su destino dentro de un proceso. Puede originarse en embargos, consignaciones, garantías o remates. También se denomina título judicial.</p></details>
+      <details><summary>¿Cómo se consultan los depósitos judiciales por NIT o cédula?</summary><p>Ingrese el número en el buscador de esta página, sin puntos ni guiones; el NIT puede incluir o no el dígito de verificación. La consulta es gratuita, no requiere registro y muestra los depósitos asociados al número en el periodo vigente y en los periodos anteriores.</p></details>
       <details><summary>¿Figurar en un depósito otorga derecho a reclamarlo?</summary><p>No necesariamente. La información disponible indica quiénes son las partes del proceso, no a quién pertenecen los recursos. Es necesario revisar el expediente, el origen del depósito y las decisiones del despacho.</p></details>
       <details><summary>¿Por qué existen depósitos sin reclamar?</summary><p>Por lo general, porque el titular desconoce su existencia, sus datos cambiaron, el proceso es antiguo o la titularidad no está definida.</p></details>
       <details><summary>¿Se requiere un abogado?</summary><p>Depende del proceso. En algunos casos el beneficiario presenta la solicitud directamente; en otros debe acreditar representación, una sucesión u otra condición jurídica.</p></details>

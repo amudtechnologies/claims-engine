@@ -2,6 +2,8 @@
 {% load static home_extras %}
 
 {% block robots_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{# Per-query page: no canonical — it is noindex, and its bare URL only redirects (docs/seo-strategy.md §8). #}
+{% block canonical_link %}{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/judicial_deposits.css' %}">
 {% endblock %}

@@ -363,11 +363,27 @@ class RobotsTests(TestCase):
         self.assertIn("Disallow: /management/", body)
         self.assertIn("Sitemap:", body)
 
-    def test_robots_blocks_per_query_result_pages(self):
+    def test_per_query_pages_are_crawlable_but_never_indexed(self):
+        # Crawlable, so the noindex is read; a robots.txt block would hide it.
         body = self.client.get("/robots.txt").content.decode()
-        self.assertIn("Disallow: /resultados/", body)
-        # Declared by the radar (RadarSpec.private_url_names), not by the shell.
-        self.assertIn("Disallow: /depositos-judiciales/resultado/", body)
+        self.assertNotIn("Disallow: /resultados/", body)
+        self.assertNotIn("Disallow: /depositos-judiciales/resultado/", body)
+        # Every response on those paths says noindex, redirects included;
+        # the radar's page is declared by the radar (private_url_names).
+        for url in ("/resultados/", "/depositos-judiciales/resultado/"):
+            response = self.client.get(url)
+            self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow, noarchive", url)
+        # Public pages carry no such header.
+        self.assertNotIn("X-Robots-Tag", self.client.get("/robots.txt"))
+
+
+class SummaryTests(TestCase):
+    def test_summary_reads_paragraphs_not_headings(self):
+        from cms.views import _summary
+
+        body = "<h2>Capítulo I</h2><h3>Cláusula 1</h3><p>El sitio web es de Amud.</p>"
+        self.assertEqual(_summary(body), "El sitio web es de Amud.")
+        self.assertEqual(_summary("Texto sin párrafos"), "Texto sin párrafos")
 
 
 class SeoLinkingTests(TestCase):

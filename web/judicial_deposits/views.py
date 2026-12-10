@@ -96,8 +96,9 @@ def index(request):
             "Depósitos judiciales sin reclamar: consulte por NIT o cédula — Amud Technologies"
         ),
         "page_description": (
-            "Consulte gratis con su NIT o cédula si tiene depósitos judiciales "
-            "sin reclamar. Qué son, qué plazos aplican y cómo reclamarlos."
+            "Consulte gratis por NIT o cédula si figura en depósitos judiciales "
+            "susceptibles de prescripción. Plazos de la Ley 1743 de 2014 y cómo "
+            "presentar la reclamación."
         ),
         "crumbs": [
             ("Inicio", reverse("home:index")),

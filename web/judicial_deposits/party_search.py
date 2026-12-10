@@ -156,7 +156,7 @@ class PartySearchResult:
 
 
 def _collapse_doubled(name: str) -> str:
-    """"BANCO FINANDINA SA BANCO FINANDINA SA" -> "BANCO FINANDINA SA".
+    """ "BANCO FINANDINA SA BANCO FINANDINA SA" -> "BANCO FINANDINA SA".
 
     Some publications (2023-2 is the worst) state a party's name with the
     whole phrase written twice — apparently two name fields both filled and
@@ -180,7 +180,7 @@ def claim_window(period: str | None) -> ClaimWindow | None:
 
 
 def claim_status(window: ClaimWindow | None, source: str | None = None) -> str | None:
-    """"activo" for a deposit from the active-deposits radar — it was never
+    """ "activo" for a deposit from the active-deposits radar — it was never
     part of a 20-business-day-countdown publication, so it's never checked
     against a `ClaimWindow` at all (a data-entry lag on a real expiring
     period must stay distinguishable from this — see the module docstring
@@ -320,9 +320,9 @@ def published_periods() -> list[str]:
     rows = con.execute(
         f"""
         SELECT DISTINCT f.period
-        FROM read_parquet('{core_cache.table_path('observation')}') o
-        JOIN read_parquet('{core_cache.table_path('capture')}') cap USING (capture_id)
-        JOIN read_parquet('{core_cache.table_path('file')}') f USING (file_id)
+        FROM read_parquet('{core_cache.table_path("observation")}') o
+        JOIN read_parquet('{core_cache.table_path("capture")}') cap USING (capture_id)
+        JOIN read_parquet('{core_cache.table_path("file")}') f USING (file_id)
         WHERE f.source = ? AND f.period IS NOT NULL
         ORDER BY f.period
         """,
@@ -378,7 +378,7 @@ def _find_party(con: duckdb.DuckDBPyConnection, digits: str) -> tuple[str, str, 
         row = con.execute(
             f"""
             SELECT party_id, document_number, document_type
-            FROM read_parquet('{core_cache.table_path('party')}')
+            FROM read_parquet('{core_cache.table_path("party")}')
             WHERE document_number = ?
             """,
             [candidate],
@@ -420,8 +420,8 @@ def _fetch_deposits(con: duckdb.DuckDBPyConnection, party_id: str) -> list[Depos
         WITH party_claims AS (
             SELECT cp.claim_id, cp.procedural_role, cp.attributes, c.court_id,
                    c.amount_cop, c.origin_date, c.deposit_no
-            FROM read_parquet('{core_cache.table_path('claim_party')}') cp
-            JOIN read_parquet('{core_cache.table_path('claim')}') c USING (claim_id)
+            FROM read_parquet('{core_cache.table_path("claim_party")}') cp
+            JOIN read_parquet('{core_cache.table_path("claim")}') c USING (claim_id)
             WHERE cp.party_id = ?
         ),
         claim_periods AS (
@@ -432,15 +432,15 @@ def _fetch_deposits(con: duckdb.DuckDBPyConnection, party_id: str) -> list[Depos
             -- arbitrary source, which could pair a claim's newest period
             -- with a stale source.
             SELECT o.claim_id, f.period, f.source
-            FROM read_parquet('{core_cache.table_path('observation')}') o
-            JOIN read_parquet('{core_cache.table_path('capture')}') cap USING (capture_id)
-            JOIN read_parquet('{core_cache.table_path('file')}') f USING (file_id)
+            FROM read_parquet('{core_cache.table_path("observation")}') o
+            JOIN read_parquet('{core_cache.table_path("capture")}') cap USING (capture_id)
+            JOIN read_parquet('{core_cache.table_path("file")}') f USING (file_id)
             WHERE o.claim_id IN (SELECT claim_id FROM party_claims)
             QUALIFY ROW_NUMBER() OVER (PARTITION BY o.claim_id ORDER BY f.period DESC) = 1
         ),
         court_names AS (
             SELECT court_id, name
-            FROM read_parquet('{core_cache.table_path('court_name')}')
+            FROM read_parquet('{core_cache.table_path("court_name")}')
             QUALIFY ROW_NUMBER() OVER (PARTITION BY court_id ORDER BY last_period DESC) = 1
         )
         SELECT
@@ -458,7 +458,7 @@ def _fetch_deposits(con: duckdb.DuckDBPyConnection, party_id: str) -> list[Depos
         FROM party_claims
         LEFT JOIN claim_periods USING (claim_id)
         LEFT JOIN court_names USING (court_id)
-        LEFT JOIN read_parquet('{core_cache.table_path('court')}') courts USING (court_id)
+        LEFT JOIN read_parquet('{core_cache.table_path("court")}') courts USING (court_id)
         """,
         [party_id],
     ).fetchall()

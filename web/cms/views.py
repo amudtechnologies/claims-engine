@@ -1,5 +1,6 @@
 import mimetypes
 import posixpath
+import re
 
 from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
@@ -17,8 +18,13 @@ ARTICLES_PER_PAGE = 9
 
 def _summary(html: str, limit: int = 155) -> str:
     """Plain-text opening of an HTML body, for a meta description the editor
-    left blank — so pages don't all fall back to the same site-wide text."""
-    text = " ".join(strip_tags(html).split())
+    left blank — so pages don't all fall back to the same site-wide text.
+    Read from the body's paragraphs, not its headings: a legal page opening
+    with «Capítulo I…» / «Cláusula 1…» headings otherwise ran them together
+    («…generalesCláusula 1…») into the snippet."""
+    paragraphs = re.findall(r"<p[\s>].*?</p>", html, flags=re.S | re.I)
+    source = " ".join(paragraphs) if paragraphs else html
+    text = " ".join(strip_tags(source).split())
     return Truncator(text).chars(limit)
 
 

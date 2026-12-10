@@ -49,7 +49,8 @@ class RadarSpec:
     card_template: str | None = None
     stylesheet: str | None = None
     # URL names of the radar's per-query pages (they carry a document number
-    # in the query string): robots.txt disallows them, like /resultados/.
+    # in the query string): like /resultados/, they are sent with
+    # X-Robots-Tag: noindex (home/middleware.py) and carry no canonical.
     private_url_names: tuple[str, ...] = ()
     status: str = "active"  # "active" | "in_development"
     cta_label: str = "Conocer el radar"
