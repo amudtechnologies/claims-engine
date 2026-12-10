@@ -12,6 +12,11 @@ from . import core_cache, corpus_stats, history, insights, party_search, preview
 _DOCUMENT_REFERENCE = {"legal_entity": "el NIT", "natural_person": "la cédula"}
 
 
+def _wa_me(message: str) -> str:
+    """wa.me link to Amud's WhatsApp number with `message` prefilled."""
+    return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
+
+
 def _whatsapp(party_result, request_text: str) -> str:
     """wa.me link with a message that already names the number consulted,
     so whoever answers knows the case without asking."""
@@ -20,7 +25,7 @@ def _whatsapp(party_result, request_text: str) -> str:
         f"Hola, consulté {reference} {party_result.document_number} en Amud "
         f"Technologies y quiero {request_text}."
     )
-    return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
+    return _wa_me(message)
 
 
 def _millions(count: int) -> str:
@@ -35,14 +40,14 @@ def _whatsapp_no_match_url(document_number: str) -> str:
         f"Hola, consulté el número {document_number} en Amud Technologies, no "
         "aparecieron depósitos judiciales y quiero revisar si tengo alguno."
     )
-    return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
+    return _wa_me(message)
 
 
 def _whatsapp_landing_url() -> str:
     """The landing's contact (D32), in its «Con Amud» column. Nobody has
     searched a number yet, so the message names the radar, not a number."""
     message = "Hola, quiero conocer los servicios de Amud sobre depósitos judiciales."
-    return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
+    return _wa_me(message)
 
 
 def _whatsapp_services_url(party_result) -> str:
@@ -125,8 +130,7 @@ def index(request):
             days_left = party_search.business_days_left(window.closes_on)
             context["latest_days_left"] = days_left
             if days_left <= CLAIM_WINDOW_DAYS:
-                elapsed = CLAIM_WINDOW_DAYS - days_left
-                context["window_segments"] = [i < elapsed for i in range(CLAIM_WINDOW_DAYS)]
+                context["window_segments"] = _window_segments(days_left)
 
     charts = corpus_stats.corpus_charts()
     if charts:
@@ -172,13 +176,16 @@ def detail(request):
     periods = party_search.published_periods()
     if periods:
         context["coverage_first"], context["coverage_last"] = periods[0], periods[-1]
+    latest_window = party_search.claim_window(latest_period)
+    # «Vigente» only while the latest publication's window is open; once it
+    # closes the copy says «última publicación», never «vigente» next to
+    # «Plazo vencido».
+    context["latest_claimable"] = party_search.claim_status(latest_window) == "reclamable"
     party_result = party_search.search_party(raw_document_number)
     context["party_result"] = party_result
     if not party_result:
         context["searched_number"] = party_search.normalize_document_number(raw_document_number)
-        window = party_search.claim_window(latest_period)
-        context["latest_window"] = window
-        context["latest_claimable"] = party_search.claim_status(window) == "reclamable"
+        context["latest_window"] = latest_window
         context["whatsapp_none_url"] = _whatsapp_no_match_url(context["searched_number"])
         return render(request, "judicial_deposits/detail.html", context)
     # A natural person's amounts show only their first two digits.
@@ -190,12 +197,6 @@ def detail(request):
 
     current = party_search.current_publication(party_result, latest_period)
     context["current"] = current
-    # «Vigente» only while the latest publication's window is open; once it
-    # closes the copy says «última publicación», never «vigente» next to
-    # «Plazo vencido».
-    context["latest_claimable"] = (
-        party_search.claim_status(party_search.claim_window(latest_period)) == "reclamable"
-    )
     context["first_appearance"] = party_search.is_first_appearance(party_result, latest_period)
     # The first scope: the latest publication, or else the last one it appears in.
     hero = current
@@ -214,8 +215,7 @@ def detail(request):
         context["claimable"] = hero is current and current.claimable
         days_left = hero.business_days_left if context["claimable"] else None
         if days_left and days_left <= CLAIM_WINDOW_DAYS:
-            elapsed = CLAIM_WINDOW_DAYS - days_left
-            context["window_segments"] = [index < elapsed for index in range(CLAIM_WINDOW_DAYS)]
+            context["window_segments"] = _window_segments(days_left)
         context["window_days"] = CLAIM_WINDOW_DAYS
         if context["claimable"]:
             context["deposit_preview"] = preview.build_preview(summary.deposits, masked=masked)
@@ -241,6 +241,12 @@ def detail(request):
 
 # A publication's claim window: 20 business days (Law 1743 of 2014, §2).
 CLAIM_WINDOW_DAYS = 20
+
+
+def _window_segments(days_left: int) -> list[bool]:
+    """The window's 20 business-day segments, True for each one elapsed."""
+    elapsed = CLAIM_WINDOW_DAYS - days_left
+    return [index < elapsed for index in range(CLAIM_WINDOW_DAYS)]
 
 
 def _pct(part: int, whole: int) -> str:

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
@@ -185,6 +186,15 @@ def _faded(deposit: Deposit) -> PreviewRow:
     )
 
 
+def largest_first(deposits: Iterable[Deposit]) -> list[Deposit]:
+    """Largest deposit first; ties: oldest, then by id, so the same party
+    always shows the same rows (the preview and the history's samples)."""
+    return sorted(
+        deposits,
+        key=lambda d: (-d.amount_cop, d.constituted_on or date.max, d.claim_id),
+    )
+
+
 def build_preview(deposits: list[Deposit], masked: bool = False) -> DepositPreview | None:
     """Largest deposit first (ties: oldest, then by id, so the same party
     always shows the same row), then up to FADED_ROWS placeholders.
@@ -193,10 +203,7 @@ def build_preview(deposits: list[Deposit], masked: bool = False) -> DepositPrevi
     deposit gets court and city masked whatever the party's type."""
     if not deposits:
         return None
-    ordered = sorted(
-        deposits,
-        key=lambda d: (-d.amount_cop, d.constituted_on or date.max, d.claim_id),
-    )
+    ordered = largest_first(deposits)
     first, rest = ordered[0], ordered[1:]
     if not rest:
         # A single deposit is the whole finding: court and city masked; the

@@ -331,17 +331,6 @@ def published_periods() -> list[str]:
     return [row[0] for row in rows]
 
 
-def total_observation_count() -> int:
-    """Corpus-wide row count of `core/observation` — one row per claim seen
-    in one capture (see project-context.md §4 glossary). Backs the "N
-    observaciones registradas" proof stat."""
-    con = _connect()
-    row = con.execute(
-        f"SELECT COUNT(*) FROM read_parquet('{core_cache.table_path('observation')}')"
-    ).fetchone()
-    return row[0] if row else 0
-
-
 def total_claim_amount_cop() -> int:
     """Corpus-wide sum of `core/claim.amount_cop` — every deposit's face
     value across the whole 2017-2026 history, claimed or not. Backs the

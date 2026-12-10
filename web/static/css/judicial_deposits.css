@@ -1,79 +1,5 @@
-/* PARTY RESULT */
-.jd-party { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--hair); }
-.jd-party-name { margin: 0 0 8px 0; font-size: clamp(1.5rem, 1.8vw + 1rem, 2rem); font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
-.jd-party-meta { margin: 0 0 28px 0; font-size: 0.92rem; color: var(--ink-softer); }
-
-.jd-summary-panel { margin-bottom: 20px; padding: 22px 24px; background: var(--ground); border: 1px solid var(--hair); border-radius: var(--r-md); }
-.jd-panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 18px; }
-
-.jd-window-range { display: flex; align-items: baseline; gap: 8px; margin: -10px 0 18px 0; font-size: 0.82rem; }
-.jd-window-label { color: var(--ink-softer); }
-.jd-window-dates { color: var(--ink-soft); letter-spacing: 0.01em; }
-
-.jd-party-summary { display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 20px; }
-.jd-summary-item { border-left: 2px solid var(--accent); padding-left: 16px; }
-.jd-summary-num { font-size: 1.6rem; font-weight: 600; color: var(--ink); }
-.jd-summary-label { font-size: 0.82rem; color: var(--ink-softer); margin-top: 2px; }
-
-.jd-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-.jd-role-card { padding: 14px 16px; background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; }
-.jd-role-label { font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
-.jd-role-hint { display: block; font-weight: 400; font-size: 0.72rem; margin-top: 2px; }
-.jd-role-nums { font-size: 0.92rem; color: var(--ink); }
-
-.jd-panel-footnote { display: flex; gap: 24px; flex-wrap: wrap; font-size: 0.84rem; color: var(--ink-softer); }
-
-
-/* DETAIL PAGE — latest publication first (the lead block), then history. */
-.jd-detail { padding-top: clamp(24px, 4vw, 40px); }
-.jd-back { margin: 0 0 16px 0; font-size: 0.88rem; font-weight: 600; }
-.jd-back a { color: var(--ink-soft); }
-.jd-back a:hover { color: var(--accent-text); }
-
-.jd-block { margin-bottom: 24px; padding: 22px 24px; background: var(--ground); border: 1px solid var(--hair); border-radius: var(--r-md); }
-.jd-panel-title { flex-wrap: wrap; }
-.jd-history-first { margin: 0; font-size: 0.95rem; color: var(--ink); }
-.jd-block-title { margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
-.jd-block--current { background: rgba(32, 182, 165, 0.08); border-color: rgba(32, 182, 165, 0.45); border-left: 4px solid var(--teal); }
-.jd-block--current .jd-panel-title { color: var(--accent-text); }
-/* Not in the latest publication: the brand gold instead of teal (a notice,
-   not an opportunity). Title in a darker gold for AA contrast. */
-.jd-block--current.is-absent { background: rgba(197, 164, 109, 0.14); border-color: rgba(197, 164, 109, 0.55); border-left-color: var(--gold); }
-.jd-block--current.is-absent .jd-panel-title { color: #6e5320; }
-.jd-block--current .jd-summary-num { font-size: 1.9rem; }
-/* A neutral pill under the status tag: green stays on "Plazo abierto", the
-   deadline reads as the plain fact, with the date in bold. */
-.jd-deadline { width: fit-content; margin: -6px 0 20px 0; padding: 5px 12px; border: 1px solid var(--hair-strong); border-radius: 8px; background: var(--white); color: var(--ink-soft); font-size: 0.8rem; font-weight: 500; line-height: 1.4; }
-.jd-deadline strong { color: var(--ink); font-weight: 700; }
-.jd-deadline--closed { background: var(--mist); border-color: transparent; }
-.jd-absent { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink-soft); }
-
-.jd-block-note { margin: 16px 0 0 0; padding-top: 14px; border-top: 1px dashed var(--hair-strong); font-size: 0.8rem; line-height: 1.55; color: var(--ink-softer); }
-/* Closing banner of the detail page: a full-width light band, set apart from
-   the navy footer right below it. */
-.jd-again { background: #e3f5f2; border-top: 1px solid #a9ddd5; color: var(--ink); padding: 56px 0; }
-.jd-again-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
-.jd-again-title { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--navy); }
-.jd-again-text p { margin: 0; color: var(--ink-soft); }
-.jd-again-btn { padding: 14px 28px; }
-@media (max-width: 640px) {
-  .jd-again { padding: 40px 0; }
-  .jd-again-btn { width: 100%; justify-content: center; }
-}
-.jd-source { margin: 0; padding-top: 16px; border-top: 1px solid var(--hair); font-size: 0.8rem; line-height: 1.55; color: var(--ink-softer); }
-.jd-source a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--hair-strong); text-underline-offset: 3px; }
-
 /* CHARTS — one series each, brand teal. */
-/* Accordion, same interaction as the landing's FAQ (.jd-faq): one row per
-   chart, closed by default, "+" turning into "×" when open. */
-.jd-charts { margin-bottom: 20px; border-top: 1px solid var(--hair-strong); }
 .jd-chart { min-width: 0; border-bottom: 1px solid var(--hair-strong); }
-.jd-chart-toggle { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; cursor: pointer; list-style: none; }
-.jd-chart-toggle::-webkit-details-marker { display: none; }
-.jd-chart-toggle::after { content: "+"; flex: none; font-size: 1.3rem; font-weight: 400; line-height: 1; color: var(--teal-ink); transition: transform 0.15s ease; }
-.jd-chart[open] > .jd-chart-toggle::after { transform: rotate(45deg); }
-.jd-chart-toggle:hover .jd-chart-title { color: var(--accent-text); }
-.jd-chart-title { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
 .jd-chart-figure { margin: 0; padding: 0 0 18px 0; }
 .jd-chart-summary { margin: 0 0 14px 0; font-size: 0.8rem; line-height: 1.5; color: var(--ink-softer); }
 .jd-chart-summary-note { display: block; margin-top: 2px; }
@@ -122,19 +48,6 @@
    carries its value, and "Ver datos" has the rest. */
 @media (max-width: 560px) { .jd-haxis { display: none; } }
 
-/* Compact pair inside the "Última publicación" block: thinner bars, tighter
-   rows; muted (gray, no brand teal) once the claim window has closed. */
-.jd-charts--compact { margin: 20px 0 0 0; }
-.jd-block--current .jd-role-grid, .jd-block--past .jd-role-grid { margin-top: 20px; }
-.jd-block--current .jd-role-grid:last-child, .jd-block--past .jd-role-grid:last-child { margin-bottom: 0; }
-.jd-charts--compact .jd-chart-toggle { padding: 11px 0; }
-.jd-charts--compact .jd-hplot { row-gap: 3px; }
-.jd-charts--compact .jd-htrack { height: 12px; }
-.jd-charts--compact .jd-hlabel, .jd-charts--compact .jd-hvalue { font-size: 0.72rem; }
-.jd-charts--compact .jd-haxis .jd-htrack { height: 14px; }
-.jd-charts.is-muted .jd-hbar { background: var(--ink-softer); opacity: 0.45; }
-.jd-charts.is-muted .jd-chart-title { color: var(--ink-soft); }
-
 .jd-chart-data { margin-top: 10px; font-size: 0.8rem; }
 .jd-chart-data summary { cursor: pointer; color: var(--ink-soft); font-weight: 600; }
 .jd-chart-data table { width: 100%; margin-top: 8px; border-collapse: collapse; }
@@ -143,18 +56,6 @@
 .jd-chart-data thead th { font-weight: 600; color: var(--ink-soft); }
 .jd-chart-data thead th:not(:first-child) { text-align: right; }
 .jd-chart-data tfoot th, .jd-chart-data tfoot td { font-weight: 600; border-bottom: none; }
-
-@media (max-width: 700px) {
-  .jd-role-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 640px) {
-  /* Two lines on purpose instead of a wrap that strands "·" and starts the
-     second line with a lowercase "quedan". */
-  .jd-deadline-sep { display: none; }
-  .jd-deadline-left { display: block; }
-  .jd-deadline-left::first-letter { text-transform: uppercase; }
-}
 
 /* HOME CARD in «Nuestras soluciones» (judicial_deposits/_card.html, D33):
    what the money is and the latest window on the left, the legal terms on

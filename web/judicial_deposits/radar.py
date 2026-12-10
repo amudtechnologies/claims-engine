@@ -16,11 +16,10 @@ def search(raw_document_number: str) -> RadarMatch | None:
     # Same figures as the detail page's "Última publicación" panel (both come
     # from `party_search.current_publication`): claimable only when the party
     # is in the corpus-wide latest publication and its window is still open.
-    current = party_search.current_publication(result, party_search.latest_published_period())
+    latest_period = party_search.latest_published_period()
+    current = party_search.current_publication(result, latest_period)
     claim_status = current.status if current else None
-    first_appearance = party_search.is_first_appearance(
-        result, party_search.latest_published_period()
-    )
+    first_appearance = party_search.is_first_appearance(result, latest_period)
     claimable = None
     if current and current.claimable:
         claimable = {

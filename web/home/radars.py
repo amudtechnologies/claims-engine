@@ -53,7 +53,6 @@ class RadarSpec:
     # X-Robots-Tag: noindex (home/middleware.py) and carry no canonical.
     private_url_names: tuple[str, ...] = ()
     status: str = "active"  # "active" | "in_development"
-    cta_label: str = "Conocer el radar"
 
     @property
     def is_active(self) -> bool:

@@ -88,11 +88,12 @@ def article_detail(request, slug):
         r for r in radars.all_radars() if r.is_active and r.slug in category_slugs
     ]
     canonical_url = request.build_absolute_uri(article.get_absolute_url())
+    description = article.meta_description or article.body_text[:160].rstrip()
     article_ld = {
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": article.seo_title,
-        "description": article.meta_description or article.body_text[:160].rstrip(),
+        "description": description,
         "mainEntityOfPage": canonical_url,
         "author": {"@type": "Organization" if not article.author else "Person",
                    "name": article.author_display},
@@ -128,7 +129,7 @@ def article_detail(request, slug):
             ],
             "active_nav": "articles",
             "page_title": f"{article.seo_title} — Amud Technologies",
-            "page_description": article.meta_description or article.body_text[:160].rstrip(),
+            "page_description": description,
             "is_preview": not article.is_live,
         },
     )

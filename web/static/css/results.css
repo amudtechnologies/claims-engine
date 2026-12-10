@@ -92,4 +92,3 @@
 .results-empty .wrap { max-width: 720px; margin-top: 40px; margin-bottom: 64px; padding: 28px 32px; background: var(--panel); border: 1px solid var(--hair); border-left: 3px solid var(--gold); border-radius: var(--r-md); }
 .results-empty p { max-width: 60ch; margin: 0 0 10px; line-height: 1.6; color: var(--ink-soft); }
 .results-empty p:last-child { margin-bottom: 0; }
-.results-empty-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }

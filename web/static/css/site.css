@@ -198,11 +198,8 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .btn-primary { background: var(--accent-deep); color: var(--white); }
 .btn-primary:hover { color: var(--white); transform: translateY(-1px); box-shadow: var(--shadow-teal); }
-.btn-ghost { color: var(--on-navy); border-color: var(--hair-on-navy); background: rgba(255, 255, 255, 0.04); }
-.btn-ghost:hover { color: var(--on-navy); border-color: var(--teal); transform: translateY(-1px); }
 .btn-secondary { color: var(--ink); background: var(--surface); border-color: var(--hair-strong); }
 .btn-secondary:hover { color: var(--ink); border-color: var(--accent-text); }
-.btn-lg { height: 52px; padding: 0 26px; font-size: 1rem; }
 .btn-link {
   display: inline-flex;
   align-items: center;
@@ -275,10 +272,6 @@ h1, h2, h3 { text-wrap: balance; }
 .search-form--compact .search-form-input,
 .search-form--compact .search-form-btn { height: 44px; font-size: 0.92rem; }
 
-.hero-stats { display: flex; gap: 40px; flex-wrap: wrap; }
-.stat-num { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
-.stat-label { font-size: 0.8rem; color: var(--ink-softer); margin-top: 4px; }
-
 .hero-graphic { position: relative; display: flex; justify-content: center; }
 .hero-graphic svg { width: 100%; max-width: 400px; height: auto; }
 .pulse-ring { transform-origin: center; animation: pulse 2.6s ease-out infinite; }
@@ -296,8 +289,6 @@ h1, h2, h3 { text-wrap: balance; }
 .results-status .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .results-status--active .dot { background: var(--accent-deep); }
 .results-status--active { color: var(--ink); }
-.results-status--pending .dot { background: var(--ink-softer); }
-.results-status--pending { color: var(--ink-softer); }
 
 /* RADAR LIST (shared: home #radares section — the platform's
    family of radars, presented as a list of siblings rather than one radar
@@ -335,7 +326,6 @@ a.radar-list-item:hover::after {
   border-color: var(--accent-text);
   transform: translateY(-50%) rotate(45deg) translate(2px, -2px);
 }
-.radar-list-item--soon { background: var(--panel); }
 .radar-list-item-main { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 6px; }
 .radar-list-item-name { font-family: var(--font-display); font-size: 1.04rem; font-weight: 600; color: var(--ink); }
 .radar-list-item-desc { margin: 0; font-size: 0.88rem; line-height: 1.56; color: var(--ink-soft); max-width: 60ch; }
@@ -349,25 +339,13 @@ a.radar-list-item:hover::after {
 .radar-breadcrumb a { color: var(--ink-softer); }
 .radar-breadcrumb a:hover { color: var(--accent-text); }
 
-/* FOOTER NAV */
-
 /* TAG (shared: claim-window status — radar page panels + results table) */
 .jd-tag { display: inline-flex; align-items: center; flex: none; padding: 3px 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; text-transform: none; border-radius: 999px; }
-.jd-tag--open { color: var(--white); background: var(--teal); }
-.jd-tag--closed { color: var(--ink-softer); background: var(--mist); }
 .jd-tag--first { color: #7a5a24; background: #f5ecdc; }
-.jd-tag--pending { color: var(--ink-soft); background: transparent; border: 1px solid var(--gold); }
 
 /* RADARS INDEX (home #radares section) */
 .radars-index { padding-top: clamp(56px, 8vw, 100px); padding-bottom: clamp(56px, 8vw, 100px); }
 .radars-index .lede { margin-bottom: 8px; max-width: 62ch; }
-
-/* PROOF */
-.proof { background: var(--panel); color: var(--ink); padding-top: clamp(64px, 8vw, 100px); padding-bottom: clamp(64px, 8vw, 100px); }
-.proof-inner { text-align: center; max-width: 720px; margin: 0 auto; }
-.proof-num { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 600; letter-spacing: -0.02em; color: var(--teal-ink); line-height: 1; margin-bottom: 18px; }
-.proof-text { margin: 0; font-size: 1.05rem; line-height: 1.55; color: var(--ink-soft); }
-
 
 /* FOOTER */
 .footer { background: var(--navy); color: var(--on-navy-soft); padding-top: 48px; padding-bottom: 40px; --wm-halo: var(--navy); }
@@ -465,7 +443,6 @@ button.nav-dd-trigger.is-active { color: var(--ink); border-bottom: 1.5px solid 
 .radar-facts { margin: 12px 0 0; display: grid; gap: 8px 28px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .radar-facts dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-softer); }
 .radar-facts dd { margin: 2px 0 0; font-size: 0.86rem; line-height: 1.5; color: var(--ink-soft); }
-.radar-cta { display: inline-block; margin-top: 14px; font-size: 0.88rem; font-weight: 700; color: var(--accent-text); }
 
 /* LOGO MARK — ring follows the text colour; dot is Premium Teal */
 .wm-halo { fill: var(--wm-halo, #ffffff); }

@@ -83,10 +83,7 @@ def publication_sample(
     """A publication's SAMPLE_SIZE largest deposits, masked. `masked` (a
     natural person's page) cuts court, city and amount to two characters
     and masks the role."""
-    members = sorted(
-        (d for d in deposits if d.period == period),
-        key=lambda d: (-d.amount_cop, d.constituted_on or date.max, d.claim_id),
-    )
+    members = preview.largest_first(d for d in deposits if d.period == period)
     return [
         HistoryRow(
             court=(
