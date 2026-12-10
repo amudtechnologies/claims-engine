@@ -30,8 +30,8 @@ class HomeTests(TestCase):
         self.assertContains(response, 'action="/resultados/"')
         self.assertContains(
             response,
-            '<h1><span class="accent-word">Inteligencia patrimonial</span> para identificar y '
-            'recuperar <span class="accent-word">dinero, activos y derechos económicos</span></h1>',
+            '<h1><span class="accent-word">Inteligencia patrimonial</span> para detectar '
+            '<span class="accent-word">dinero, activos y derechos económicos</span></h1>',
         )
         self.assertNotContains(response, "Radar de acreencias")
 

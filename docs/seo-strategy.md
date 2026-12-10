@@ -223,8 +223,8 @@ Decisiones:
 
 - Title (55): «Amud Technologies: inteligencia patrimonial en Colombia».
 - Description: empresa + qué identifica + consulta gratuita. Correcta.
-- H1: «Inteligencia patrimonial para identificar y recuperar dinero, activos y
-  derechos económicos». Correcto: define la categoría.
+- H1: «Inteligencia patrimonial para detectar dinero, activos y derechos
+  económicos». Correcto: define la categoría.
 - Schema: `Organization` + `WebSite`. Sin `SearchAction` (Google retiró el
   cuadro de búsqueda de sitelinks y los resultados son `noindex`).
 - La home no debe llevar estadísticas ni copy de depósitos (D33): su única
