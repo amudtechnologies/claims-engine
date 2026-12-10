@@ -385,6 +385,15 @@ class SummaryTests(TestCase):
         self.assertEqual(_summary(body), "El sitio web es de Amud.")
         self.assertEqual(_summary("Texto sin párrafos"), "Texto sin párrafos")
 
+    def test_summary_skips_tables(self):
+        from cms.views import _summary
+
+        body = (
+            "<h1>Política</h1><table><tr><td><p>Razón social</p></td><td><p>[NIT]</p></td></tr>"
+            "</table><p>Esta política regula el tratamiento de datos.</p>"
+        )
+        self.assertEqual(_summary(body), "Esta política regula el tratamiento de datos.")
+
 
 class SeoLinkingTests(TestCase):
     def setUp(self):

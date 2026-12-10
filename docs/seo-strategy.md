@@ -1,469 +1,519 @@
 # Estrategia SEO — Amud Technologies
 
-Auditoría, arquitectura, mapa de palabras clave, plan editorial y hoja de ruta
-del sitio público (`web/`, https://www.amudtech.com). Fecha: 2026-11-07.
+Diagnóstico, palabras clave, arquitectura, optimización por página, plan
+editorial, política de indexación, medición y hoja de ruta del sitio público
+(`web/`, https://www.amudtech.com). Versión 2, 2026-12-10; sustituye a la del
+2026-11-07, cuyos pendientes vigentes se recogen aquí.
 
-Principio rector: **la página principal posiciona la empresa (dinero,
-acreencias y activos identificados a partir de información pública); cada
-radar posiciona su producto; Aprenda capta la intención informativa y la
-conduce al radar que corresponde.** Ninguna página compite con otra por la
-misma intención.
+**Principio rector.** Amud es una empresa de inteligencia patrimonial que hoy
+tiene un radar, el de depósitos judiciales. La home posiciona la empresa y la
+categoría; cada radar posiciona su producto; los artículos captan la intención
+informativa y la llevan al radar que corresponde. Ninguna página compite con
+otra por la misma intención.
 
-> Sin acceso a Google Search Console, Google Analytics ni a herramientas de
-> volumen de búsqueda (Semrush, Ahrefs, Keyword Planner), este documento **no
-> contiene cifras de demanda, tráfico ni posiciones**. Donde se habla de
-> demanda es una hipótesis cualitativa que hay que validar (§10).
-
----
-
-## 1. Auditoría del estado actual
-
-Estado medido en producción el 2026-11-07 (HTTP, HTML servido, sitemap y
-robots reales).
-
-### 1.1 Hallazgos críticos (contenido)
-
-| # | Hallazgo | Impacto | Esfuerzo | Prioridad |
-|---|---|---|---|---|
-| C1 | `/nosotros/` está publicada con *Lorem ipsum*. Es la página que buscadores y motores de IA usan para entender quién es la empresa | Alto | Bajo (redactar) | **P0** |
-| C2 | `/guias/que-es-un-deposito-judicial/` está publicada con «bla bla bla» como cuerpo y meta description. Es la única guía «real» y apunta a la consulta informativa principal del radar | Alto | Medio | **P0** |
-| C3 | Tres artículos «[Placeholder]…» (sembrados por la migración `cms/0003`) están publicados, en el sitemap y enlazados desde `/guias/`. Arrastran además la categoría «Liquidaciones societarias», que solo contiene un placeholder | Alto | Resuelto en código (ver §4) | **P0** |
-| C4 | `/politica-de-tratamiento-de-datos-personales/` y `/terminos-y-condiciones/` están publicadas con texto «BORRADOR — contenido pendiente». Para un sitio que cruza números de identificación con dinero, una política de datos vacía es una señal de confianza negativa y un riesgo legal (Ley 1581 de 2012) | Alto | Medio (asesoría jurídica) | **P0** |
-
-Todo lo anterior es contenido gestionado desde el administrador
-(`/management/admin/`), no código: salvo C3, no se puede corregir con un
-despliegue.
-
-### 1.2 Hallazgos técnicos
-
-| # | Hallazgo | Estado |
-|---|---|---|
-| T1 | El 404 era la página por defecto de Django, en inglés, sin navegación | **Corregido**: `templates/404.html`, con marca, `noindex`, buscador y enlaces |
-| T2 | `/depositos-judiciales/resultado/?nit=…` (página por consulta, con un número de identificación en la URL) no estaba excluida en robots.txt, a diferencia de `/resultados/` | **Corregido**: cada radar declara sus páginas por consulta (`RadarSpec.private_url_names`) y robots.txt las excluye |
-| T3 | Las páginas del CMS sin meta description heredaban la descripción global → descripciones duplicadas en todo el sitio | **Corregido**: se usa el inicio del cuerpo de la página |
-| T4 | `lang="es"` genérico | **Corregido**: `es-CO` |
-| T5 | Schema `Organization` sin `@id`, sin relación con el resto del marcado | **Corregido** (ver §4) |
-| T6 | `http://www.amudtech.com/` redirige a `https://www.amudtech.com:443/` (puerto explícito en la URL de destino) y `http://amudtech.com` necesita dos saltos | Pendiente: configuración de nginx/Elastic Beanstalk, fuera del repo |
-| T7 | Sin cabecera HSTS | Pendiente (recomendación, no implementado: un HSTS mal configurado es difícil de revertir porque los navegadores lo guardan en caché) |
-| T8 | Imagen Open Graph = icono de 180 px con `twitter:card=summary`. Al compartir en WhatsApp o LinkedIn se ve un icono pequeño | Pendiente: diseñar una imagen de 1200×630 |
-| T9 | robots.txt bloquea `/resultados/` *y* la página lleva `noindex`. Con el bloqueo, Google no llega a leer el `noindex`; la URL podría indexarse sin contenido si alguien la enlaza | Aceptado a propósito: la prioridad es de privacidad (que no se rastreen números de identificación) |
-
-Sin problemas: HTTPS en producción, redirección apex → www, canonical
-autorreferencial, sitemap generado automáticamente que solo incluye contenido
-publicado, `noindex` en resultados y borradores, redirecciones 301 automáticas
-cuando cambia el slug de una página o artículo, `/radares/` con 301 a
-`/#radares`, fuentes autoalojadas con `font-display: swap`, HTML renderizado
-en servidor (el JavaScript solo añade animaciones, no contenido), imágenes de
-tarjetas con `width`/`height` y `loading="lazy"`.
-
-**Rendimiento / Core Web Vitals:** el HTML de la página principal pesa unos 11
-KB y el de la landing de depósitos 27 KB, sin frameworks de JavaScript. No hay
-medición de campo (CrUX) disponible sin Search Console/PageSpeed; ver §10.
-
-### 1.3 Hallazgos de arquitectura y on-page
-
-| # | Hallazgo | Estado |
-|---|---|---|
-| A1 | **Canibalización home ↔ radar.** La meta description de la home hablaba solo de «depósitos judiciales sin reclamar», igual que la landing del radar. La home no comunicaba el concepto de la empresa | **Corregido**: nuevo title/description de empresa; los términos del producto quedan para la landing |
-| A2 | **Home con poco contenido**: hero + tarjeta del radar. Un solo H1 y un H2 (el nombre del radar). Nada explicaba qué es Amud, qué busca, cómo trabaja ni en qué se diferencia de una firma jurídica | **Corregido**: dos secciones nuevas (§4) |
-| A3 | Sin enlaces del contenido educativo al producto ni del producto al contenido educativo | **Corregido**: bloque «Radar relacionado» en artículos y «Guías relacionadas» en la landing, ambos automáticos por slug de categoría |
-| A4 | El footer no enlazaba ninguna landing de radar | **Corregido**: columna «Radares», generada desde el registro de radares |
-| A5 | Breadcrumb de la landing («Radar de Acreencias / …») distinto del de la página de detalle («Radares / …») y sin marcado | **Corregido**: «Inicio / Radares / Depósitos judiciales» con `BreadcrumbList` |
-| A6 | Title de la landing de depósitos con la palabra clave al final («¿Tiene un depósito judicial sin reclamar? Consulte gratis…») | **Corregido**: «Depósitos judiciales sin reclamar: consulte por NIT o cédula» |
-| A7 | La landing de depósitos no tiene buscador: los «Consultar ahora» llevan a `/#buscar`. Quien llega desde Google buscando «consultar depósitos judiciales por cédula» tiene que hacer un clic más para consultar | **No modificado**: el buscador se quitó de la landing a propósito (commit 1291ed3). Ver la recomendación R1 |
-| A8 | «Sigue leyendo» (tuteo) en el artículo, contra la regla de usted del sitio | **Corregido**: «Siga leyendo» |
-| A9 | Marca usada como «Amud Technologies» y «AmudTech» sin vincular | **Corregido** en el schema (`alternateName`); en el texto visible conviene elegir una forma principal |
-| A10 | Los H2 del footer («Amud Technologies», «Información», «Contacto») aparecen en el esquema de encabezados de cada página | Bajo impacto; no se modificó para no tocar el diseño |
+**Límites de este documento.** Sin acceso a Google Search Console, GA4,
+Keyword Planner ni herramientas de volumen (Semrush, Ahrefs), **no contiene
+cifras de volumen, tráfico ni posiciones**. La investigación de palabras clave
+se hizo observando resultados de búsqueda (qué tipo de página posiciona y
+quién la publica), con un buscador cuyo índice no es el de Google Colombia: la
+competencia indicada es cualitativa y hay que validarla con Search Console (§9).
 
 ---
 
-## 2. Arquitectura SEO propuesta
+## 1. Diagnóstico (estado medido en producción el 2026-12-10)
+
+### 1.1 Lo que está bien
+
+- HTTPS, apex → www con 301, `/radares/` → `/#radares` con 301, URL sin barra
+  final → con barra (301).
+- HTML renderizado en servidor; el JavaScript solo convierte paneles en
+  pestañas y muestra el progreso de la búsqueda: el contenido es rastreable.
+- HTML comprimido (gzip); CSS y fuentes con nombre versionado y caché de un
+  año (`immutable`); sin frameworks de JavaScript. Home ≈ 20 KB de HTML,
+  landing ≈ 51 KB.
+- Canonical autorreferencial en las páginas públicas; los parámetros
+  ajenos (`?utm_source=…`) no generan duplicados porque el canonical apunta a
+  la URL limpia.
+- Sitemap generado que solo incluye contenido publicado: home, landing del
+  radar y páginas del CMS. `/guias/` entra solo cuando hay artículos.
+- Páginas por consulta con la política correcta (§8).
+- Datos estructurados válidos y fieles al contenido: `Organization` (con
+  `@id`) en todo el sitio, `WebSite` en la home, `Service` y `BreadcrumbList`
+  en la landing, `Article` y `BreadcrumbList` en artículos y páginas.
+- Un H1 por página, jerarquía H2/H3 ordenada, imágenes con `alt`.
+
+### 1.2 Problemas encontrados
+
+| # | Problema | Prioridad | Estado |
+|---|---|---|---|
+| P1 | **Política de tratamiento de datos y Términos publicados con marcadores sin completar** (`[RAZÓN SOCIAL]`, `[NIT]`, `[DOMICILIO]`), visibles también en sus meta descriptions. Para un sitio que cruza números de identificación con dinero es la señal de confianza más dañina del sitio, y un riesgo frente a la Ley 1581 de 2012 | **Crítica** | Pendiente: contenido del CMS (§6.2) |
+| P2 | **El centro de recursos está vacío**: ningún artículo publicado; `/guias/` se sirve `noindex` y no está en el sitemap (correcto mientras esté vacía). Toda la intención informativa de depósitos («qué es», «cómo reclamar», «cuándo prescribe») queda sin página que la capte | **Alta** | Plan editorial (§5) |
+| P3 | H1 de la landing leído como «Depósitos judiciales**S**usceptibles de prescripción» (el subtítulo es un `<span>` de bloque sin espacio delante); igual en el H3 de la tarjeta del radar en la home y en `/resultados/` | Alta | **Corregido** |
+| P4 | Title de la landing de 80 caracteres: Google lo corta hacia los 60 | Alta | **Corregido** (60) |
+| P5 | `Service` de la landing describía el dinero («Dinero constituido en procesos judiciales…»), no el servicio | Media | **Corregido** |
+| P6 | Meta description de respaldo de las páginas del CMS tomada de la tabla de identificación («Dato Información Razón social…») | Media | **Corregido** (se omiten las tablas) |
+| P7 | `/guias/` con H1 «Aprenda…» aunque la sección se llama «Artículos» desde D36; title de 86 caracteres | Media | **Corregido** |
+| P8 | `/nosotros/`: H1 genérico «Nosotros», title de marca sin contenido («Nosotros — Amud Technologies»), meta description automática y cortada que empieza por «Convertimos información dispersa…» (expresión que las reglas de copy del sitio excluyen) | Alta | Pendiente: CMS (§4.3) |
+| P9 | `http://www.amudtech.com/` redirige a `https://www.amudtech.com:443/` (puerto explícito en el destino) | Media | Pendiente: regla del listener HTTP del balanceador (AWS), fuera del repositorio |
+| P10 | Sin cabecera HSTS | Media | Pendiente: activar con `SECURE_HSTS_SECONDS` empezando bajo (difícil de revertir) |
+| P11 | Imagen Open Graph = icono de 180 px con `twitter:card=summary`: al compartir en WhatsApp o LinkedIn se ve un icono pequeño | Media | Pendiente: diseñar una imagen 1200×630 |
+| P12 | Sin Search Console ni analítica: no hay línea base de impresiones, clics ni consultas | **Crítica** para medir | Pendiente (§9) |
+| P13 | Los encabezados del footer («Soluciones», «Compañía», «Recursos», «Contacto») son H2 y aparecen en el esquema de cada página | Baja | Sin cambio (requiere ajustar estilos) |
+
+No se verificaron Core Web Vitals de campo: requieren Search Console o
+PageSpeed Insights con datos CrUX, que un sitio nuevo con poco tráfico puede
+no tener todavía. Por construcción (HTML ligero, sin JavaScript de render,
+fuentes autoalojadas con `font-display: swap`) no se espera un problema de LCP
+ni de CLS; confirmarlo en PageSpeed Insights (móvil) tras configurar Search
+Console.
+
+### 1.3 Arquitectura y canibalización
+
+- **Home ↔ landing: sin canibalización.** La home habla de inteligencia
+  patrimonial (dinero, activos y derechos económicos); los términos de
+  producto («depósitos judiciales», «consulta por NIT o cédula») solo los
+  lleva la landing. La home menciona depósitos únicamente en la tarjeta del
+  radar (D33). Mantenerlo así.
+- **`/resultados/` ↔ `/depositos-judiciales/resultado/`**: no compiten porque
+  ninguna se indexa (§8).
+- **Debilidad principal**: la autoridad interna se concentra en la home y la
+  landing, porque no hay contenido que la reciba ni la reparta. Las rutas de
+  enlace ya existen en el código (artículo → radar por categoría con el slug
+  del radar; landing → artículos relacionados; footer → radares y artículos):
+  solo falta el contenido.
+
+---
+
+## 2. Investigación de palabras clave
+
+### 2.1 Lo que muestran los resultados
+
+1. **Depósitos judiciales: la oportunidad más clara.** Las búsquedas
+   («consulta depósitos judiciales por cédula», «cómo reclamar un depósito
+   judicial», «títulos judiciales Banco Agrario por NIT», «depósitos
+   judiciales prescripción») devuelven casi solo PDF de la Rama Judicial
+   (autos de juzgados, circulares, manuales del portal) y el portal del Banco
+   Agrario. No aparece ningún contenido editorial claro ni ningún servicio
+   privado. La competencia por la intención informativa es débil en calidad,
+   aunque los dominios oficiales tienen mucha autoridad.
+2. **«Títulos judiciales» es el término de uso común** en juzgados y en el
+   Banco Agrario; «depósitos judiciales» es el término de la ley. Hay que
+   cubrir los dos.
+3. **La consulta oficial tiene fricción**: según documentos de juzgados, el
+   portal del Banco Agrario exige registrarse, y al menos un aviso judicial
+   menciona una tarifa por consulta (dato no verificado; confirmarlo en
+   bancoagrario.gov.co antes de citarlo). La consulta de Amud es gratuita y
+   sin registro: es una diferencia real que el contenido puede explicar.
+4. **Novedad jurisprudencial aprovechable**: la sentencia STC15773-2026 de la
+   Sala de Casación Civil, Agraria y Rural de la Corte Suprema (comunicado
+   del 4 de septiembre de 2026) sostiene que la prescripción de los depósitos
+   judiciales **no es automática**: exige el vencimiento del término (2 años,
+   3 en laborales), la publicación del inventario y que el beneficiario no
+   reclame en los 20 días hábiles siguientes. Es el tipo de contenido
+   reciente y citable que posiciona y que citan los motores de IA. Leer el
+   texto íntegro con un abogado antes de publicar.
+5. **«Inteligencia patrimonial» no tiene un uso establecido en Colombia**: los
+   resultados la asocian a gestión patrimonial familiar (bancos, consultoras)
+   e inteligencia estatal. Sirve como **término de marca y de categoría**
+   (home, Nosotros, schema, menciones externas) para que buscadores y motores
+   de IA lo asocien a Amud, pero no hay que esperar tráfico de esa búsqueda.
+6. **«Investigación de bienes», «rastreo patrimonial», «identificación de
+   activos»** responden a una intención distinta: averiguar los bienes de
+   *otra* persona para embargar o cobrar (firmas jurídicas y de rastreo
+   patrimonial). Es investigación de terceros, incompatible con el modelo de
+   autoconsulta (D24). **No perseguirlas.**
+7. **«Dinero sin reclamar Colombia»**: los resultados son de prensa
+   (Portafolio, Semana, La República) sobre cuentas de fallecidos, pensiones y
+   subsidios. Amud no cubre esas fuentes: un artículo general solo es honesto
+   si dice qué cubre Amud y qué no, con enlace a la entidad de cada caso.
+8. **«Acreencia»** es un término jurídico y concursal (insolvencia, Ley 1116
+   de 2006). Es útil para el contenido dirigido a empresas, con baja
+   intención de consumo.
+
+### 2.2 Matriz de oportunidades
+
+Volumen: **sin dato** en todas las filas (requiere Keyword Planner o Search
+Console). Competencia: observación cualitativa de los resultados.
+
+| # | Palabra clave | Grupo | Intención | Competencia observada | URL que debe posicionarla | Prioridad | Acción |
+|---|---|---|---|---|---|---|---|
+| 1 | consulta depósitos judiciales por cédula | 7 | Transaccional | PDF oficiales, portal Banco Agrario | `/depositos-judiciales/` | Alta | Ya en title/description; artículo de apoyo A2 |
+| 2 | depósitos judiciales por NIT | 7 | Transaccional | Ídem | `/depositos-judiciales/` | Alta | Ídem; artículo A3 (empresas) |
+| 3 | depósitos judiciales sin reclamar | 5 | Transaccional-informativa | PDF oficiales, prensa ocasional | `/depositos-judiciales/` | Alta | Ya en title |
+| 4 | depósitos judiciales susceptibles de prescripción | 5 | Informativa-transaccional | Oficial (Unidad de Presupuesto) | `/depositos-judiciales/` | Alta | Ya en H1 |
+| 5 | qué es un depósito judicial / título judicial | 5 | Informativa | Débil (glosarios, autos) | Artículo A1 | Alta | Escribir |
+| 6 | cómo reclamar un depósito judicial | 6 | Informativa-práctica | Débil (autos, fichas de trámite) | Artículo A4 | Alta | Escribir con revisión de abogado |
+| 7 | prescripción depósitos judiciales / plazo para reclamar | 6 | Informativa | Corte Suprema, circulares | Artículo A5 | Alta | Escribir (incluye STC15773-2026) |
+| 8 | títulos judiciales Banco Agrario consulta | 7 | Informativa | Portal Banco Agrario | Artículo A2 | Alta | Explicar ambas vías de consulta |
+| 9 | Ley 1743 de 2014 depósitos judiciales | 6 | Informativa | Gestores normativos | Artículo A5 | Media | Sección del artículo |
+| 10 | depósito judicial a favor del demandado | 5 | Informativa | Sin contenido claro | Artículo A6 | Media | Escribir con revisión de abogado |
+| 11 | listado depósitos judiciales prescripción | 5 | Informativa | Oficial | Artículo A7 | Media | Cómo leer el inventario |
+| 12 | reactivación depósitos judiciales prescritos | 6 | Informativa | Ficha oficial de trámite | Artículo A8 | Media | Verificar el trámite antes de escribir |
+| 13 | depósitos judiciales empresas / procesos terminados | 5 | Informativa B2B | Sin contenido | Artículo A3, A9 | Media | Escribir |
+| 14 | inteligencia patrimonial | 1 | Marca / categoría | Gestión patrimonial (intención distinta) | `/` y `/nosotros/` | Alta (marca) | Definición estable (§7); no se espera tráfico |
+| 15 | Amud Technologies / AmudTech | 1 | Navegacional | Ninguna | `/` | Alta | Ya cubierto; `alternateName` en schema |
+| 16 | dinero sin reclamar Colombia | 2 | Informativa | Prensa nacional | Artículo B2 | Media | Guía honesta: qué cubre Amud y qué no |
+| 17 | cómo saber si tengo dinero a mi nombre | 2 | Informativa | Prensa | Artículo B2 | Media | Ídem |
+| 18 | qué es una acreencia | 3 | Informativa | Glosarios contables | Artículo B3 | Baja | Para empresas |
+| 19 | radares de inteligencia patrimonial | 4 | Marca | Ninguna | `/` (#radares) | Media (marca) | Término propio: usarlo igual en todas partes |
+| 20 | investigación de bienes / rastreo patrimonial | 2 | Investigar a terceros | Firmas jurídicas | — | **Descartar** | Incompatible con la autoconsulta (D24) |
+| 21 | identificación de activos (genérico) | 2 | Contable / forense | Consultoras (PwC) | — | Descartar | Intención distinta |
+
+Grupos: 1 inteligencia patrimonial · 2 detección de dinero y activos ·
+3 derechos económicos y acreencias · 4 monitoreo y radares · 5 depósitos
+judiciales · 6 reclamación y prescripción · 7 consultas por NIT y cédula.
+
+---
+
+## 3. Arquitectura recomendada
 
 ```
-/                                   Empresa: dinero, acreencias y activos identificados
-│                                   a partir de información pública (concepto global)
-├── /depositos-judiciales/          Radar 1 (producto): consulta, plazos, reclamación
-│   └── /resultado/?nit=            Por consulta — noindex, excluida en robots
+/                                   Nivel 1 — Empresa y categoría (inteligencia patrimonial)
+│                                   + búsqueda general por NIT o cédula
+├── /depositos-judiciales/          Nivel 2 — Radar 1: producto, plazos, reclamación
+│   └── /resultado/?nit=            Por consulta — noindex (§8)
 ├── /<radar-futuro>/                Un slug en español por radar, al mismo nivel
-├── /resultados/?nit=               Consolidado por consulta — noindex, excluida en robots
-├── /guias/                         Aprenda: hub informativo
-│   ├── /guias/categoria/<slug>/    Una categoría por radar (mismo slug) + categorías transversales
+├── /resultados/?nit=               Consolidado por consulta — noindex (§8)
+├── /guias/                         Centro de recursos («Artículos»)
+│   ├── /guias/categoria/<slug>/    Una categoría por radar (mismo slug) + transversales
 │   └── /guias/<slug>/              Artículos
-├── /nosotros/                      Entidad: quién es, qué hace, qué no es, contacto
-├── /metodologia/                   NUEVA (CMS): fuentes, procesamiento, límites de los datos
+├── /nosotros/                      Entidad: quién es, qué hace, qué no es
 ├── /politica-de-tratamiento-de-datos-personales/
 └── /terminos-y-condiciones/
 ```
 
 Decisiones:
 
-1. **Sin una sección «Servicios» separada por ahora.** Hoy los cuatro niveles
-   de servicio (información agregada → registros enriquecidos → investigación
-   → gestión) solo existen para un radar y ya están explicados en su landing y
-   en la home (§4). Una página `/servicios/` hoy duplicaría la landing del
-   radar. Conviene crearla cuando haya dos o más radares activos con servicios
-   que se repitan entre ellos.
-2. **Sin páginas de «Inteligencia patrimonial» ni de «Identificación de
-   activos» como hubs.** Sin un segundo radar no tendrían contenido propio: la
-   home ya cumple ese papel. Cuando existan 2–3 radares, la home sigue siendo
-   el hub y cada radar es su propia página.
-3. **Cada radar nuevo se integra sin rediseño**: al registrar su `RadarSpec`
-   aparece en la home (#radares), en el footer, en el sitemap y en robots
-   (`private_url_names`); al crear en el CMS una categoría con su mismo slug,
-   sus guías aparecen en la landing y cada guía enlaza a la landing. Solo hay
-   que escribir la landing.
-4. **Categorías de Aprenda**: una por radar (`depositos-judiciales`, y a futuro
-   p. ej. `liquidaciones-societarias`) más, como mucho, dos transversales
-   cuando tengan ≥3 artículos: «Dinero sin reclamar» (educativo, personas) y
-   «Para empresas» (áreas financieras y jurídicas). No crear una categoría hasta
-   que tenga tres artículos reales: una categoría vacía o con un solo artículo
-   es una página débil en el sitemap.
-5. **URLs existentes**: no se cambió ninguna.
+1. **La home sigue siendo el hub de la categoría.** No se crean páginas
+   «Inteligencia patrimonial» ni «Identificación de activos» separadas: sin un
+   segundo radar no tendrían contenido propio y competirían con la home.
+2. **Cada radar es su propia landing, al mismo nivel.** Registrar un
+   `RadarSpec` lo añade a la home, al menú «Soluciones», al footer, al sitemap
+   y a la política de indexación (`private_url_names`). Las URL existentes no
+   cambian.
+3. **Categorías de artículos**: `depositos-judiciales` (mismo slug que el
+   radar: activa los enlaces cruzados automáticos) y, cuando tengan tres
+   artículos reales, dos transversales: `inteligencia-patrimonial` (categoría
+   y conceptos) y `empresas` (áreas financieras y jurídicas). No crear una
+   categoría con menos de tres artículos.
+4. **Sin página «Metodología» que nombre las fuentes.** La versión anterior
+   de este documento la proponía; desde el commit `92791a8` el sitio no revela
+   sus fuentes de datos. Los artículos sí pueden explicar el procedimiento
+   legal (que es público y está en la ley) sin decir de dónde obtiene Amud
+   sus datos.
+5. **Sin página para productos que no existen** (D34, regla del propio
+   brief).
 
----
+**Enlaces internos**
 
-## 3. Mapa de palabras clave por página
-
-Validación cualitativa (búsquedas del 2026-11-07, sin datos de volumen):
-
-- **«Inteligencia patrimonial» no tiene un uso establecido en Colombia.** Los
-  resultados muestran gestión patrimonial familiar y planeación tributaria
-  (bancos, firmas de impuestos). Es útil como **categoría de marca** (en la
-  home, en Nosotros y para que los motores de IA asocien la expresión a Amud),
-  pero no hay que esperar tráfico de esa búsqueda ni convertirla en la
-  palabra clave principal de ninguna página: atrae una intención distinta
-  (wealth management).
-- **«Títulos judiciales»** es el término de uso común en juzgados y trámites
-  (el portal del Banco Agrario y los autos de los juzgados hablan de «títulos»).
-  Es un sinónimo real que el sitio no usaba; se añadió una pregunta frecuente
-  que lo explica en la landing.
-- «Identificación / rastreo / búsqueda de activos» en Colombia tiende a
-  resultados de investigación patrimonial para cobro de cartera y procesos
-  contra deudores, una intención distinta («¿qué bienes tiene mi deudor?»),
-  cercana a la investigación de terceros, que el modelo de autoconsulta (D24)
-  descarta. **No conviene posicionarse en esos términos** salvo con contenido
-  dirigido a empresas que revisan sus *propias* acreencias.
-
-| Página | Intención | Palabra clave principal | Secundarias |
+| Desde | Hacia | Cómo | Estado |
 |---|---|---|---|
-| `/` | Navegacional + descubrimiento | dinero y acreencias sin reclamar a su nombre | dinero sin reclamar Colombia, acreencias sin cobrar, inteligencia patrimonial (marca), Amud Technologies / AmudTech |
-| `/depositos-judiciales/` | Transaccional (consultar) | depósitos judiciales sin reclamar | consultar depósitos judiciales por cédula / por NIT, títulos judiciales, depósitos judiciales susceptibles de prescripción, prescripción de depósitos judiciales |
-| `/guias/` | Informativa (hub) | guías sobre acreencias y dinero sin reclamar | qué son las acreencias, derechos económicos |
-| `/guias/que-es-un-deposito-judicial/` | Informativa | qué es un depósito judicial | título judicial, Banco Agrario depósitos judiciales |
-| `/nosotros/` | Navegacional / confianza | Amud Technologies | qué es AmudTech, quién está detrás |
-| `/metodologia/` (nueva) | Confianza / GEO | metodología y fuentes de Amud Technologies | listados de la Rama Judicial, Ley 1743 de 2014, RUES |
-
-Regla anticanibalización: el término «depósitos judiciales» como intención
-transaccional solo lo lleva la landing; las guías lo usan con intención
-informativa («qué es», «cómo», «cuánto tiempo») y enlazan a la landing.
+| Home (tarjeta del radar, menú Soluciones, footer) | Landing | Automático por registro | Hecho |
+| Artículo de la categoría del radar | Landing («Radar relacionado») | Automático por slug de categoría | Hecho |
+| Landing («Artículos relacionados») | Artículos de su categoría | Automático | Hecho (se activa al publicar) |
+| Artículo | Artículos de su categoría | «Siga leyendo» automático | Hecho |
+| Artículo | Otro artículo del mismo grupo | Enlace en el cuerpo, con anchor descriptivo («cómo se calcula el plazo de prescripción»), nunca «haga clic aquí» | Editorial |
+| Artículo de categoría | Home | Solo los artículos B (categoría general) | Editorial |
 
 ---
 
-## 4. Mejoras implementadas (código)
+## 4. Optimización por página
+
+### 4.1 Home (`/`) — sin cambios de contenido
+
+- Title (55): «Amud Technologies: inteligencia patrimonial en Colombia».
+- Description: empresa + qué identifica + consulta gratuita. Correcta.
+- H1: «Inteligencia patrimonial para identificar y recuperar dinero, activos y
+  derechos económicos». Correcto: define la categoría.
+- Schema: `Organization` + `WebSite`. Sin `SearchAction` (Google retiró el
+  cuadro de búsqueda de sitelinks y los resultados son `noindex`).
+- La home no debe llevar estadísticas ni copy de depósitos (D33): su única
+  presencia de depósitos es la tarjeta del radar.
+
+### 4.2 Landing de depósitos (`/depositos-judiciales/`)
+
+- Title (60): «Depósitos judiciales sin reclamar: consulta por NIT o cédula»
+  (antes 80 caracteres, cortado en resultados). Sin el sufijo de marca: el
+  buscador ya muestra el nombre del sitio sobre el resultado.
+- H1: «Depósitos judiciales — Susceptibles de prescripción» (ahora se lee con
+  espacio).
+- Description: correcta (consulta gratuita, NIT o cédula, Ley 1743 de 2014).
+- Schema `Service`: la descripción ahora describe el servicio («Consulta
+  gratuita por NIT o cédula de los depósitos judiciales susceptibles de
+  prescripción: valor, despacho, periodo, rol procesal y plazo para
+  reclamar»).
+- Pendiente editorial: una pregunta frecuente sobre «títulos judiciales» como
+  sinónimo; la versión anterior la tenía y la landing actual no.
+- No ampliar la landing con texto para SEO: la intención informativa larga va
+  en los artículos, que enlazan a la landing.
+
+### 4.3 Nosotros (`/nosotros/`) — cambios en el administrador
+
+Campos del CMS (Páginas → Nosotros):
+
+- **Título SEO**: «Amud Technologies: quiénes somos y qué hacemos» (45).
+- **Meta description**: «Amud Technologies es una empresa privada e
+  independiente de tecnología que identifica dinero, activos y derechos
+  económicos para facilitar su recuperación.» (la misma definición del schema
+  `Organization`; §7).
+- **H1** (título de la página): «Sobre Amud Technologies» en lugar de
+  «Nosotros».
+- En el cuerpo, sustituir «información dispersa» (regla de copy del sitio) y
+  añadir un párrafo «Qué no somos»: no somos una entidad pública ni
+  representamos a ninguna; un resultado no confirma que el dinero le
+  pertenezca a quien consulta; cualquiera puede reclamar directamente.
+
+### 4.4 Política de datos y Términos — cambios en el administrador
+
+Completar razón social, NIT, domicilio y dirección (o pasarlas a borrador
+hasta tenerlos). Con los datos completos, la meta description automática deja
+de mostrar marcadores. Revisión jurídica antes de publicar (Ley 1581).
+
+### 4.5 `/guias/` (Artículos)
+
+- Title: «Artículos sobre dinero, activos y depósitos judiciales — Amud
+  Technologies»; H1: «Artículos sobre dinero, activos y derechos
+  económicos». Se indexa automáticamente al publicar el primer artículo.
+
+---
+
+## 5. Plan editorial
+
+Criterios: cada artículo responde una pregunta real, enlaza a una sola página
+de destino, cita la norma o la fuente pública que lo respalda, y nunca
+presenta un hallazgo como derecho confirmado. Los marcados ⚖ necesitan
+revisión de un abogado antes de publicar (el procedimiento de reclamación
+sigue pendiente de validación, `project-context.md` §2). Uno por semana basta.
+
+Orden de publicación por prioridad: A1, A5, A2, A4, A3, A6, B1, A7, B2, A9,
+A8, B3, B4, A10, B5.
+
+### Grupo A — Depósitos judiciales (categoría `depositos-judiciales`, enlazan a `/depositos-judiciales/`)
+
+**A1. Qué es un depósito judicial (título judicial) y por qué puede quedar sin reclamar**
+- KW principal: qué es un depósito judicial · Secundarias: título judicial, depósito judicial Banco Agrario, depósitos judiciales no reclamados
+- Intención: informativa · Objetivo: artículo pilar del grupo; capta la definición y lleva a la consulta
+- H2: Qué es un depósito judicial · Depósito judicial y título judicial: el mismo dinero · Por qué se constituyen (embargos, pagos, cauciones, remanentes) · Por qué quedan sin reclamar · Qué pasa si nadie los reclama · Cómo saber si hay depósitos asociados a su número
+
+**A2. Cómo consultar depósitos judiciales por cédula o NIT**
+- KW: consulta depósitos judiciales por cédula · Secundarias: por NIT, consultar títulos judiciales, Banco Agrario
+- Intención: transaccional-informativa · Objetivo: explicar las vías de consulta y la diferencia entre la consulta de títulos de un proceso y el inventario de depósitos susceptibles de prescripción
+- H2: Las dos preguntas distintas que responde una consulta · Consultar ante el juzgado o el Banco Agrario · Consultar si aparece en el inventario de prescripción · Qué datos se necesitan · Qué muestra y qué no muestra un resultado
+- Verificar los pasos y cualquier costo del portal del Banco Agrario antes de citarlos.
+
+**A3. Depósitos judiciales a favor de empresas: cómo revisar por NIT**
+- KW: depósitos judiciales por NIT · Secundarias: depósitos judiciales empresas, dinero en procesos judiciales terminados
+- Intención: informativa B2B · Objetivo: público de tesorería, cartera y áreas jurídicas
+- H2: Por qué una empresa puede tener depósitos sin reclamar · NIT con y sin dígito de verificación · Demandante o demandado: qué indica cada rol · Qué revisar antes de reclamar
+
+**A4. Cómo reclamar un depósito judicial: pasos ante el despacho** ⚖
+- KW: cómo reclamar un depósito judicial · Secundarias: solicitud de entrega de títulos, pago con abono a cuenta, plazo de 20 días hábiles
+- Intención: práctica · Objetivo: el contenido con más intención de acción; enlaza a la landing (y a los servicios que muestra)
+- H2: Antes de reclamar: confirmar el proceso y el rol · Ante quién se presenta · Qué documentos suelen pedirse · Plazos · Si el depósito ya figura como prescrito
+
+**A5. ¿Cuándo prescriben los depósitos judiciales? Plazos de 2, 3 y 10 años** ⚖
+- KW: prescripción depósitos judiciales · Secundarias: plazo para reclamar depósitos judiciales, Ley 1743 de 2014, Acuerdo PCSJA21-11731, prescripción no automática
+- Intención: informativa · Objetivo: autoridad normativa y frescura (STC15773-2026)
+- H2: El marco legal (Ley 1743 de 2014, Ley 270 de 1996 arts. 192A y 192B) · Depósitos no reclamados: 2 y 3 años · Depósitos en condición especial: 10 años · La publicación del inventario y los 20 días hábiles · La prescripción no es automática: STC15773-2026 · Qué hacer si el plazo ya venció
+
+**A6. Aparezco como demandado en un depósito judicial: ¿el dinero puede ser mío?** ⚖
+- KW: depósito judicial a favor del demandado · Secundarias: remanentes, levantamiento de embargo, rol procesal
+- Intención: informativa · Objetivo: resolver la duda más frecuente que deja un resultado (rol procesal ≠ titularidad, §3 de `project-context.md`)
+- H2: Rol procesal no es titularidad · Casos en que el dinero es del demandado · Casos en que es del demandante o de un tercero · Cómo verificarlo
+
+**A7. Cómo leer el inventario de depósitos susceptibles de prescripción**
+- KW: listado depósitos judiciales prescripción · Secundarias: cuenta judicial, despacho, seccional
+- Intención: práctica · Objetivo: abogados y contadores
+- H2: Qué contiene cada fila · Qué no contiene (radicado, nombres) · Por qué un mismo número puede aparecer varias veces · Por qué casi ningún depósito reaparece en la publicación siguiente
+
+**A8. Depósitos judiciales prescritos: ¿se pueden reactivar?** ⚖
+- KW: reactivación depósitos judiciales prescritos · Intención: informativa · Verificar el trámite y su norma antes de escribir; si no se puede verificar, no publicar.
+
+**A9. Procesos terminados con dinero sin retirar: lista de revisión para áreas jurídicas**
+- KW: depósitos judiciales procesos terminados · Intención: B2B · H2: Por qué ocurre · Qué revisar en cada proceso · Quién debe solicitar la entrega · Cada cuánto revisar
+
+**A10. Lo que cambia en cada nueva publicación semestral** (recurrente)
+- KW: depósitos judiciales [semestre] · Intención: noticiosa · Solo cifras agregadas del propio corpus, con fecha de corte; nunca registros individuales ni nombres. Sin nombrar la fuente de los datos (§3, decisión 4).
+
+### Grupo B — Inteligencia patrimonial y categoría (categoría `inteligencia-patrimonial`, enlazan a `/`)
+
+**B1. Qué es la inteligencia patrimonial (y qué no es)**
+- KW: inteligencia patrimonial · Secundarias: radares de inteligencia patrimonial, identificación de dinero y derechos económicos
+- Intención: definición de marca · Objetivo: fijar el significado del término ligado a Amud frente al uso como «gestión patrimonial»
+- H2: Una definición · En qué se diferencia de la gestión patrimonial y de la investigación de bienes · Qué es un radar · Qué hace y qué no hace un resultado
+
+**B2. Dinero sin reclamar en Colombia: tipos, quién lo administra y cómo consultarlo**
+- KW: dinero sin reclamar Colombia · Secundarias: cómo saber si tengo dinero a mi nombre
+- Intención: informativa · Objetivo: guía honesta; incluye fuentes que Amud **no** cubre, con enlace a la entidad, e indica qué cubre cada radar. Verificar cada fuente y norma antes de publicar.
+
+**B3. Qué es una acreencia y cómo identificar las que están a su favor**
+- KW: qué es una acreencia · Secundarias: acreencias a favor, derechos económicos, acreedor y deudor
+- Intención: informativa · Público: empresas
+
+**B4. Por qué el dinero se pierde por falta de información y no de derecho**
+- KW: derechos económicos no reclamados · Intención: liderazgo de opinión · Objetivo: explicar la tesis de Amud con el ejemplo de los depósitos (cifras agregadas propias)
+
+**B5. Cómo procesar información pública dispersa en formatos que cambian**
+- KW: análisis de datos públicos · Intención: técnica / marca empleadora · Objetivo: credibilidad técnica sin revelar fuentes ni métodos propietarios
+
+---
+
+## 6. Implementación (2026-12-10)
+
+### 6.1 Cambios en el código
 
 | Cambio | Archivos |
 |---|---|
-| Home: title y description de empresa (antes, del radar) | `web/home/views.py` |
-| Home: dos secciones nuevas — «Qué hacemos» (concepto + tipos de oportunidad) y «Cómo trabajamos» (los cuatro niveles de servicio). Textos tomados de la descripción de la empresa y del copy ya existente, en usted. Hero, buscador y tarjetas sin cambios | `web/home/templates/home/index.html`, `web/static/css/home.css` |
-| Schema `Organization` con `@id`, `alternateName: AmudTech`, `email` (si está en el perfil), `areaServed` | `web/templates/base.html` |
-| Schema `WebSite` en la home (sin `SearchAction`: Google retiró el cuadro de búsqueda de sitelinks y los resultados son `noindex`) | `web/home/templates/home/index.html` |
-| Schema `Service` en la landing de depósitos (proveedor por `@id`, Colombia, oferta de consulta gratuita a 0 COP), solo con lo que la página muestra | `web/judicial_deposits/views.py` |
-| `BreadcrumbList` + breadcrumb visible unificado en la landing | `web/judicial_deposits/templates/judicial_deposits/index.html` |
-| Landing: title con la palabra clave al inicio; FAQ «¿Depósito judicial y título judicial son lo mismo?» | ídem |
-| Landing → guías: sección «Guías relacionadas» (artículos publicados de la categoría con el slug del radar; no aparece si no hay ninguno) | `web/cms/templatetags/cms_extras.py`, `web/cms/templates/cms/_related_guides.html` |
-| Artículo → radar: bloque «Radar relacionado» cuando el artículo está en la categoría con el slug de un radar activo | `web/cms/views.py`, `web/cms/templates/cms/article_detail.html` |
-| Artículo: «Actualizado el …» visible cuando cambió después del día de publicación; `publisher` enlazado por `@id`; «Siga leyendo» | ídem |
-| Páginas CMS: meta description de respaldo desde el cuerpo | `web/cms/views.py` |
-| `/guias/`: title y description ampliados a acreencias y dinero sin reclamar | `web/cms/views.py` |
-| Footer: columna «Radares» desde el registro | `web/templates/base.html`, `web/home/context_processors.py` |
-| robots.txt: excluye las páginas por consulta que declare cada radar | `web/home/views.py`, `web/home/radars.py`, `web/judicial_deposits/radar.py` |
-| 404 con marca y `noindex` | `web/templates/404.html` |
-| Migración `cms/0004`: pasa a borrador (no borra) los artículos `placeholder-*` cuyo cuerpo sigue siendo el de ejemplo | `web/cms/migrations/0004_unpublish_placeholder_articles.py` |
-| `lang="es-CO"` | `web/templates/base.html` |
+| Espacio antes del subtítulo de bloque en el H1 de la landing y en el H3 de la tarjeta del radar (home y `/resultados/`): el texto extraído ya no une «judicialesSusceptibles». Sin cambio visual (el subtítulo es `display: block`) | `judicial_deposits/templates/judicial_deposits/index.html`, `_card.html`, `_results_row.html` |
+| Title de la landing de 80 a 60 caracteres | `judicial_deposits/views.py` |
+| `Service.description` describe el servicio, no el dinero | `judicial_deposits/views.py` |
+| Meta description de respaldo del CMS sin el contenido de las tablas (+ test) | `cms/views.py`, `cms/tests.py` |
+| `/guias/`: title y H1 «Artículos…» (D36) | `cms/views.py`, `cms/templates/cms/article_list.html` |
 
-Schema que **no** se añadió, a propósito:
-- `FAQPage`: desde 2023 Google solo muestra ese resultado enriquecido para
-  sitios gubernamentales y de salud. Las preguntas frecuentes ya están en HTML
-  plano y legible, que es lo que leen los motores de IA.
-- `LocalBusiness` / dirección / teléfono: el perfil de la empresa tiene «-» en
-  NIT, teléfono y dirección. Completarlos en el admin primero (§6).
-- `sameAs`: no hay perfiles oficiales en redes. Añadirlo cuando existan.
-- `llms.txt`: ningún motor importante ha confirmado que lo use (Google dijo
-  públicamente que no). Lo que sí sirve para GEO está en §7.
+Validado: 152 tests de Django y 127 del pipeline en verde, `ruff check`
+limpio, JSON-LD de la landing y la home parseado. No se cambió ninguna URL,
+flujo de consulta, lógica de negocio ni estilo.
 
-Verificado: 58 tests en verde (los nuevos cubren robots, schema, enlaces
-cruzados, el respaldo de la description y el 404), `ruff check` limpio y el
-JSON-LD de cada página se parsea correctamente.
+### 6.2 Pendientes que no son código
 
----
-
-## 5. Contenido para redactar ya (borradores para el CMS)
-
-No se publicaron porque son contenido del CMS y necesitan revisión humana
-(datos de la empresa, responsables, asesoría jurídica). Los corchetes son
-datos que hay que completar; **no inventar los que falten** (quitar la frase
-antes que rellenarla).
-
-### 5.1 `/nosotros/` (reemplaza el Lorem ipsum)
-
-- **meta_title**: Nosotros: quiénes somos y qué hacemos
-- **meta_description**: Amud Technologies es una empresa colombiana de tecnología que transforma información pública de fuentes oficiales en oportunidades: dinero, acreencias y activos.
-
-> **Quiénes somos**
-> Amud Technologies es una empresa privada e independiente de tecnología,
-> [constituida en Colombia en AAAA, NIT …]. Transformamos información pública
-> en oportunidades reales: procesamos, relacionamos y enriquecemos datos de
-> fuentes oficiales para identificar dinero, acreencias y activos que podrían
-> pertenecer a personas y empresas, y que muchas veces nadie sabe que existen.
->
-> **Qué problema resolvemos**
-> En muchos casos el obstáculo para recuperar dinero no es jurídico sino de
-> información: el dinero existe, el fundamento legal es claro y su posible
-> beneficiario no sabe que está ahí. La información está publicada, pero
-> dispersa en documentos de distintos periodos y formatos.
->
-> **Qué hacemos**
-> Cada fuente que monitoreamos es un *radar*. Hoy está activo el radar de
-> depósitos judiciales, construido sobre los listados semestrales de depósitos
-> susceptibles de prescripción que publica la Rama Judicial desde 2017.
-> Según el radar, ofrecemos información agregada, registros individuales
-> enriquecidos, investigación y verificación, y acompañamiento en la gestión.
->
-> **Qué no somos**
-> No somos una entidad del Estado ni representamos a la Rama Judicial, al
-> Banco Agrario ni a ninguna entidad pública. No somos una firma jurídica
-> tradicional: nuestro diferencial es la tecnología. Un resultado de búsqueda
-> no confirma que el dinero le pertenezca a quien consulta; es un punto de
-> partida que debe verificarse. Cualquier persona puede reclamar directamente,
-> sin intermediarios.
->
-> **Quién está detrás**
-> [Nombre, cargo y una línea de experiencia verificable de cada responsable.
-> Si se prefiere no publicar nombres, al menos el responsable del tratamiento
-> de datos personales.]
->
-> **Contacto**
-> [Correo · ciudad · NIT]. Enlaces a Metodología y a la Política de datos.
-
-### 5.2 `/metodologia/` (página nueva, `show_in_footer`)
-
-La señal de confianza más fuerte que tiene Amud, y la que mejor citan los
-motores de IA, porque es verificable y original. Todo lo que sigue sale de
-`docs/project-context.md`; revisar antes de publicar.
-
-- **meta_title**: Metodología: fuentes, procesamiento y límites de los datos
-- **meta_description**: De dónde vienen los datos de Amud Technologies, cómo los procesamos y qué pueden y no pueden decir sobre quién es el dueño del dinero.
-
-> **Fuentes**
-> Radar de depósitos judiciales: los listados de depósitos judiciales
-> susceptibles de prescripción que la Rama Judicial publica semestralmente
-> (Ley 1743 de 2014; Acuerdo PCSJA21-11731 de 2021), desde la publicación
-> 2017-1 hasta la más reciente. Conservamos cada archivo publicado sin
-> modificarlo. Para identificar a las partes consultamos el RUES (Registro
-> Único Empresarial y Social).
->
-> **Cómo procesamos la información**
-> Los archivos cambian de formato, columnas y hojas entre periodos. Los
-> unificamos en un mismo modelo, normalizamos valores e identificaciones y
-> nunca descartamos un registro en silencio: lo que no puede procesarse queda
-> registrado con su motivo. Todo el procesamiento se puede repetir desde los
-> archivos originales.
->
-> **Lo que los datos no dicen**
-> - El listado identifica a las *partes* del proceso (demandante, demandado),
->   no a quién pertenece el dinero. Un depósito puede ser del demandante, del
->   demandado o de un tercero.
-> - Desde 2018 los listados no incluyen el número de radicado del proceso ni
->   los nombres de las partes.
-> - No podemos confirmar si un depósito se reclamó dentro de los 20 días
->   hábiles siguientes a su publicación.
-> - El valor publicado no equivale a dinero disponible para reclamar.
->
-> **Actualización**
-> [Cada cuánto se incorpora una nueva publicación y fecha de la última.]
-
-### 5.3 Reescribir `/guias/que-es-un-deposito-judicial/`
-
-Es el artículo pilar del radar (ver E1 en §6). Mientras no esté escrito,
-pasarlo a borrador: hoy está publicado con «bla bla bla».
-
----
-
-## 6. Plan editorial (3–6 meses)
-
-Criterio: cada pieza responde una pregunta real, enlaza a una sola página de
-destino y, cuando puede, usa datos propios de la infraestructura de Amud
-(ventaja que ningún competidor informativo tiene). Una pieza por semana es
-suficiente; la calidad pesa más que la frecuencia.
-
-Prioridad: **P1** = meses 1–2, **P2** = meses 2–4, **P3** = meses 4–6.
-
-### A. Guías educativas
-
-| # | Título | KW principal | KW secundarias | Intención | Público | Enlaza a | Prio |
-|---|---|---|---|---|---|---|---|
-| E1 | Qué es un depósito judicial y por qué podría estar a su nombre | qué es un depósito judicial | título judicial, Banco Agrario, depósito judicial ejemplos | Informativa | Personas y empresas | Landing depósitos | P1 |
-| E2 | Prescripción de depósitos judiciales: plazos de 2, 3 y 10 años explicados | prescripción depósitos judiciales | Ley 1743 de 2014, depósitos en condición especial, procesos laborales | Informativa | Personas, abogados | Landing depósitos | P1 |
-| E3 | Qué es una acreencia y cómo saber si tiene una a su favor | qué es una acreencia | acreencias sin cobrar, acreencia vs. deuda | Informativa | General | Home | P2 |
-| E4 | Dinero sin reclamar en Colombia: qué tipos existen y quién los publica | dinero sin reclamar Colombia | dinero olvidado, cómo saber si tengo dinero a mi nombre | Informativa | Personas | Home (y radares futuros) | P2 |
-
-E4 debe ser una guía honesta y general: incluir también fuentes que Amud
-**no** cubre (con enlace a la entidad oficial), e indicar cuál radar cubre cuál.
-Verificar cada fuente y su norma antes de publicar; no afirmar lo que no esté
-comprobado.
-
-### B. Guías prácticas
-
-| # | Título | KW principal | KW secundarias | Intención | Público | Enlaza a | Prio |
-|---|---|---|---|---|---|---|---|
-| P1 | Cómo consultar si tiene depósitos judiciales por cédula o NIT | consultar depósitos judiciales por cédula | consulta títulos judiciales, por NIT, listado Rama Judicial | Transaccional-informativa | Personas y empresas | Landing depósitos | P1 |
-| P2 | Cómo reclamar un depósito judicial: requisitos y pasos ante el juzgado | cómo reclamar un depósito judicial | solicitud de entrega de títulos, poder, plazo de 20 días hábiles | Informativa-práctica | Personas, abogados | Landing depósitos (servicio de gestión) | P1 |
-| P3 | Cómo leer el listado de depósitos susceptibles de prescripción | listado depósitos judiciales prescripción | Rama Judicial, cuenta judicial, despacho | Práctica | Abogados, contadores | Landing depósitos | P2 |
-| P4 | Aparezco como demandado en un depósito judicial: ¿el dinero puede ser mío? | depósito judicial a favor del demandado | remanentes, levantamiento de embargo | Informativa | Personas y empresas | Landing depósitos | P2 |
-
-P2 y P4 requieren revisión de abogado (el procedimiento exacto sigue
-pendiente de validación según `project-context.md` §2).
-
-### C. Investigaciones con datos propios (la ventaja diferencial)
-
-Usar solo cifras que salgan del pipeline, con fecha de corte y metodología
-enlazada. Cifras ya medidas disponibles: 17 publicaciones (2017-1 a 2026-1),
-4.574 despachos, ~1,25 millones de números de identificación, 2,8 millones de
-depósitos; las personas jurídicas son el 6,6 % de las partes pero cerca del
-34 % del valor del lado demandante; menos del 1,5 % de los depósitos
-reaparece en la publicación siguiente.
-
-| # | Título | KW principal | Intención | Público | Enlaza a | Prio |
-|---|---|---|---|---|---|---|
-| D1 | Depósitos judiciales sin reclamar en Colombia: radiografía 2017–2026 | depósitos judiciales sin reclamar cifras | Informativa / prensa | Periodistas, empresas, sector legal | Landing + Metodología | P1 |
-| D2 | Por qué casi ningún depósito aparece dos veces: el listado es el último aviso | listado depósitos judiciales prescripción | Informativa | Abogados, empresas | Landing depósitos | P2 |
-| D3 | Depósitos judiciales por departamento y especialidad del juzgado | depósitos judiciales por ciudad | Informativa / prensa local | Medios regionales, abogados | Landing | P2 |
-| D4 | Empresas en los listados: cuánto valor aparece a nombre de personas jurídicas | depósitos judiciales empresas | Informativa | CFO, áreas jurídicas | Landing | P3 |
-| D5 | Informe semestral: lo que trae la nueva publicación (recurrente, cada semestre) | nueva publicación depósitos judiciales [semestre] | Noticiosa | Todos | Landing | P1 (recurrente) |
-
-Las piezas D son también la principal fuente de enlaces entrantes (prensa,
-blogs jurídicos) y de citas en motores de IA. Publicar con gráficos y una
-tabla descargable. **Nunca** publicar registros individuales ni nombres.
-
-### D. Contenido para empresas
-
-| # | Título | KW principal | KW secundarias | Público | Enlaza a | Prio |
-|---|---|---|---|---|---|---|
-| B1 | Cómo una empresa puede identificar dinero a su favor en procesos judiciales | depósitos judiciales empresa NIT | acreencias de una empresa, dinero pendiente de cobro | CFO, tesorería, jurídica | Landing depósitos | P2 |
-| B2 | Checklist para áreas jurídicas: depósitos de procesos terminados que nadie retiró | depósitos judiciales procesos terminados | cierre de procesos, cartera judicial | Departamentos jurídicos, firmas de cobranza | Landing depósitos | P3 |
-| B3 | Liquidaciones societarias: qué pasa con las acreencias de los acreedores | acreencias en liquidación | Supersociedades, insolvencia | Empresas acreedoras | Radar futuro (publicar cuando el radar exista) | P3 |
-
----
-
-## 7. GEO (motores de respuesta con IA)
-
-Lo que sí mejora la comprensión de Amud por ChatGPT, Gemini o Perplexity, por
-orden de efecto esperado:
-
-1. **Una definición estable y repetida de la entidad**: el mismo enunciado
-   («empresa privada e independiente de tecnología que transforma información
-   pública de fuentes oficiales en oportunidades: dinero, acreencias y
-   activos») en la home, Nosotros, el schema `Organization` y el perfil de la
-   empresa del footer. Implementado en la home y el schema; falta Nosotros.
-2. **Qué no es Amud**, dicho explícitamente (no es el Estado, no es una firma
-   jurídica tradicional, no se necesita para reclamar). Presente en la landing
-   de depósitos; falta en Nosotros (§5.1).
-3. **Metodología y límites de los datos** (§5.2): contenido verificable que
-   los motores citan.
-4. **Datos originales con fecha** (§6 C): la razón principal por la que un
-   motor citaría a Amud y no a una página genérica.
-5. **Menciones externas consistentes** (prensa, directorios, LinkedIn de la
-   empresa) con el mismo nombre y descripción. Añadirlas a `sameAs` cuando
-   existan.
-
-robots.txt no bloquea a los rastreadores de IA (GPTBot, Google-Extended,
-PerplexityBot…). Si se quisiera excluir a alguno, es una decisión de negocio,
-no técnica.
-
----
-
-## 8. Confianza y reputación (E-E-A-T)
-
-| Señal | Estado | Acción |
+| # | Tarea | Responsable |
 |---|---|---|
-| Quién es la empresa | Nosotros vacía | §5.1 (P0) |
-| Responsables / autores | Artículos firmados «Equipo Amud Technologies» | Asignar un autor real (usuario con nombre completo) a cada guía; P2/P4 revisadas por abogado, indicarlo en el texto |
-| Fuentes oficiales | Landing enlaza a la Rama Judicial | Citar la norma (Ley 1743 de 2014, Acuerdo PCSJA21-11731) con enlace a la fuente en cada guía |
-| Fechas de actualización | Implementado en artículos | Indicar la fecha de la última publicación procesada en la landing |
-| Metodología | No existe | §5.2 (P1) |
-| Hallazgo ≠ derecho comprobado | Presente en la landing | Mantenerlo en cada guía y en Nosotros |
-| Independencia del Estado | Presente (footer, landing) | — |
-| Política de datos / términos | Borradores publicados | Redactar con asesoría jurídica (P0) |
-| Datos de la empresa | NIT, teléfono, dirección = «-» | Completar en el admin (Perfil de la empresa) |
+| 1 | Completar Política de datos y Términos (o pasarlos a borrador) | Empresa + abogado |
+| 2 | Nosotros: título SEO, meta description, H1 y párrafo «Qué no somos» (§4.3) | Admin del CMS |
+| 3 | Search Console: verificar el dominio (DNS), enviar el sitemap | Acceso a Google y al DNS |
+| 4 | Regla del listener HTTP del balanceador: redirigir a `https://#{host}/#{path}?#{query}` sin el puerto | AWS |
+| 5 | Imagen Open Graph 1200×630 | Diseño |
+| 6 | Perfil de la empresa completo (NIT, dirección) y perfiles oficiales (LinkedIn) para `sameAs` | Empresa |
 
 ---
 
-## 9. Hoja de ruta 30 / 60 / 90 días
+## 7. Motores de búsqueda con IA
 
-**Días 0–30 — Corregir lo que daña**
-1. Desplegar este cambio (incluye la migración 0004, que pasa a borrador los placeholders).
-2. En el admin: revisar que los tres placeholders quedaron en borrador; pasar a
-   borrador «¿Qué es un depósito judicial?» hasta reescribirlo; desactivar la
-   categoría «Liquidaciones societarias» hasta que tenga artículos reales.
-3. Publicar Nosotros (§5.1) y completar el perfil de la empresa.
-4. Política de datos y términos con asesoría jurídica, o pasarlas a borrador
-   mientras tanto (salen del footer y del sitemap automáticamente).
-5. Search Console: verificar el dominio, enviar el sitemap, pedir la
-   eliminación de las URL de los placeholders si llegaron a indexarse.
-   Analytics/GA4 (o una alternativa sin cookies) con el evento «consulta
-   enviada».
-6. nginx: arreglar la redirección `http` → `https` (sin `:443`, un solo salto).
+Lo que sirve, por orden de efecto esperado:
 
-**Días 31–60 — Base de contenido**
-1. Publicar Metodología (§5.2).
-2. E1, P1, P2 y D1 (las cuatro piezas P1 del plan editorial).
-3. Imagen Open Graph de 1200×630 (`twitter:card=summary_large_image`).
-4. Decidir R1 (buscador en la landing).
+1. **Una definición estable de la entidad, idéntica en todas partes**:
+   «Amud Technologies es una empresa privada e independiente de tecnología
+   que identifica dinero, activos y derechos económicos para facilitar su
+   recuperación.» Hoy está en el schema `Organization` y en el footer; falta
+   en Nosotros (§4.3) y en los perfiles externos.
+2. **Qué no es Amud**, dicho explícitamente (no es una entidad pública; un
+   resultado no confirma la titularidad; se puede reclamar sin
+   intermediarios).
+3. **Contenido normativo verificable y fechado** (A5 con la STC15773-2026,
+   A4, A7): lo que un motor cita cuando responde «cuándo prescribe un depósito
+   judicial».
+4. **Cifras agregadas propias con fecha de corte** (A10, B4): la razón por la
+   que un motor citaría a Amud y no a una página genérica.
+5. **Menciones externas consistentes** (prensa, directorios, LinkedIn) con el
+   mismo nombre y descripción; añadirlas a `sameAs` cuando existan.
 
-**Días 61–90 — Autoridad**
-1. E2, P3, P4, D2, D3.
-2. Difundir D1 a prensa económica y jurídica y a facultades de derecho
-   (enlaces entrantes).
-3. Primera revisión con datos de Search Console: qué consultas traen
-   impresiones, CTR por página, ajustar titles y descriptions.
-4. Preparar D5 para la siguiente publicación semestral.
+No implementado, a propósito: `llms.txt` (ningún motor principal ha
+confirmado que lo use), `FAQPage` (Google solo muestra ese resultado
+enriquecido a sitios gubernamentales y de salud; las preguntas ya están en
+HTML legible). robots.txt no bloquea a los rastreadores de IA; excluir alguno
+sería una decisión de negocio.
 
 ---
 
-## 10. Indicadores
+## 8. Política de indexación de las páginas por consulta
 
-Fuente principal: Google Search Console (aún sin configurar) + analítica web
-(aún sin configurar). Sin ellas no hay línea base; la primera medición útil
-llega unas 4–6 semanas después de verificar el dominio.
+Aplica a `/resultados/?nit=…` y a la página por consulta de cada radar
+(`/depositos-judiciales/resultado/?nit=…`), declarada en
+`RadarSpec.private_url_names`. Implementada en `home/middleware.py`.
 
-| Indicador | Fuente | Segmentación |
+| Regla | Por qué |
+|---|---|
+| **No se bloquean en robots.txt** | Una URL bloqueada nunca se rastrea, así que su `noindex` nunca se lee, y una URL bloqueada que alguien enlace puede indexarse sin contenido, con el número de identificación en la URL |
+| **Cabecera `X-Robots-Tag: noindex, nofollow, noarchive` en toda respuesta de esas rutas** (resultados, redirecciones, errores) | Cubre también las respuestas que no son HTML; las rutas salen del registro de radares, así que un radar nuevo queda cubierto al registrarse |
+| **Meta `robots` `noindex,nofollow`** en las plantillas | Redundancia con la cabecera |
+| **Sin canonical** | Una página que no se indexa no debe proponer una URL canónica con un número de identificación |
+| **URL sin parámetro → redirección** (`/resultados/` → `/`, `/depositos-judiciales/resultado/` → la landing) | No existe una versión «vacía» que indexar |
+| **Fuera del sitemap** | Solo se listan páginas públicas |
+| **No se enlazan desde páginas públicas** | Los únicos enlaces a resultados los genera el formulario (GET) |
+
+Las páginas comerciales (home, landings, artículos, páginas del CMS) no
+llevan `noindex`. Excepciones: borradores vistos por el personal, el 404 y
+`/guias/` mientras no tenga artículos publicados.
+
+Verificado en producción el 2026-12-10: las dos rutas responden con la
+cabecera (con y sin parámetro), sin canonical, con meta `noindex`; la home y
+la landing sin `noindex` y con canonical.
+
+---
+
+## 9. Medición
+
+### 9.1 Search Console (primero, sin costo ni impacto en privacidad)
+
+Verificar la propiedad de dominio por DNS y enviar `/sitemap.xml`. Grupos de
+páginas para los informes: **marca/categoría** (`/`, `/nosotros/`),
+**producto** (`/depositos-judiciales/`), **contenido** (`/guias/…`).
+
+### 9.2 GA4 (requiere una decisión de privacidad antes de instalarlo)
+
+No se instaló: necesita un ID de medición y una decisión sobre cookies (art. 41
+de la política de datos). Requisitos si se instala:
+
+- **Nunca enviar el número consultado.** Las URL `/resultados/?nit=…` y
+  `/depositos-judiciales/resultado/?nit=…` llevan el número en la query:
+  enviar `page_location` sin el parámetro `nit` (en el código, no solo con un
+  filtro de GA4, que se aplica después de recibir el dato).
+- Evento `search` (consulta enviada) con `search_scope` (general / radar) y
+  la página de origen, sin el número.
+- Evento `generate_lead` en los clics a WhatsApp («Conversar con Amud», el del
+  footer), con la página de origen.
+
+### 9.3 Indicadores
+
+| Indicador | Fuente | Lectura |
 |---|---|---|
-| Impresiones, clics, CTR, posición media | Search Console | Por página y por grupo: marca / empresa (home) / depósitos (landing + guías) / datos (D) |
-| Palabras clave con impresiones (top 3, 4–10, 11–20) | Search Console | Mismo agrupamiento |
-| Tráfico orgánico por categoría | Analítica | Por categoría de Aprenda y por radar |
-| Consultas gratuitas desde orgánico | Analítica: evento de envío del formulario de búsqueda (`/resultados/`), con fuente/medio | Por página de entrada |
-| Clics de resultados al detalle del radar | Analítica | — |
-| Solicitudes de servicio (información, investigación, gestión) desde orgánico | CRM o formulario de contacto, cuando exista | Por página de entrada |
-| Enlaces entrantes y menciones | Search Console (Enlaces) | Por pieza D |
-| Core Web Vitals de campo | Search Console / PageSpeed Insights | Móvil vs. escritorio |
+| Impresiones y clics orgánicos | Search Console | Por grupo de páginas (§9.1) |
+| Posición media y CTR | Search Console | Por página; CTR bajo con buena posición = revisar title/description |
+| Palabras clave con impresiones (1–3, 4–10, 11–20) | Search Console | Por grupo de la matriz (§2.2) |
+| Tráfico orgánico por landing | GA4 | Sesiones con medio «organic» por página de entrada |
+| Consultas iniciadas desde orgánico | GA4 (`search`) | **Indicador principal de producto**: visitas que consultan |
+| Contactos desde orgánico | GA4 (`generate_lead`) | **Indicador comercial**: conversaciones iniciadas, no visitas |
+| Core Web Vitals de campo | Search Console / PageSpeed | Móvil primero |
 
-Privacidad: el evento de consulta **no** debe enviar el número consultado a
-la analítica. La URL `/resultados/?nit=…` lleva el número en la query, así
-que hay que configurar la herramienta para descartar el parámetro `nit`
-antes de registrar la página vista.
+Una visita no es un resultado: el informe mensual empieza por consultas y
+contactos desde orgánico, no por sesiones.
 
 ---
 
-## 11. Pendientes y recomendaciones que requieren decisión o acceso externo
+## 10. Hoja de ruta
 
-| # | Tema | Por qué no se hizo |
-|---|---|---|
-| R1 | **Buscador en la landing de depósitos.** Quien llega desde «consultar depósitos judiciales por cédula» necesita un clic más para consultar. Probablemente es la mejora de conversión orgánica más grande | Se quitó a propósito en el commit 1291ed3 (los tests lo documentan). Es una decisión de producto |
-| R2 | Contenido del CMS en producción (Nosotros, la guía con «bla bla», política, términos) | Es contenido, no código; requiere datos de la empresa y asesoría jurídica |
-| R3 | Redirección `http`→`https` con `:443` y doble salto | Configuración de nginx/EB, fuera del repo |
-| R4 | HSTS | Difícil de revertir; activarlo con `SECURE_HSTS_SECONDS` empezando con un valor bajo, una vez confirmado que todo subdominio sirve HTTPS |
-| R5 | Imagen Open Graph | Requiere diseño |
-| R6 | Volumen de búsqueda de cada palabra clave | Requiere Keyword Planner / Semrush / Ahrefs |
-| R7 | Search Console, analítica, CrUX | Requieren acceso a la cuenta de Google y al DNS |
-| R8 | Forma de la marca en el texto visible | Resuelto: «Amud Technologies» en el texto; «AmudTech» solo como `alternateName` en el schema |
-| R9 | H2 del footer en el esquema de encabezados | Bajo impacto; requiere ajustar estilos |
+**Críticas (impiden confiar en el sitio o medirlo)**
+1. Completar Política de datos y Términos, o pasarlos a borrador (§4.4).
+2. Search Console: verificación por DNS y sitemap (§9.1).
+
+**Alta prioridad (páginas principales)**
+3. Desplegar los cambios de §6.1.
+4. Nosotros en el CMS (§4.3).
+5. Publicar A1, A5, A2 y A4: abren el centro de recursos y activan los
+   enlaces landing ↔ artículos.
+6. Redirección HTTP sin `:443` (§6.2).
+
+**Media prioridad (autoridad temática)**
+7. A3, A6, B1, A7, B2, A9 (un artículo por semana).
+8. Imagen Open Graph; pregunta frecuente «títulos judiciales» en la landing.
+9. Decidir e instalar GA4 con los requisitos de §9.2.
+10. HSTS empezando con un valor bajo.
+
+**Largo plazo**
+11. A8, B3, B4, A10 (recurrente cada semestre), B5.
+12. Categorías transversales cuando tengan tres artículos.
+13. Menciones externas (prensa jurídica y económica con las cifras de A10) y
+    `sameAs`.
+14. Revisión trimestral con datos de Search Console: titles con CTR bajo,
+    consultas con impresiones sin página propia (nuevos artículos).
+15. Cada radar nuevo: landing propia, categoría de artículos con su slug y
+    sus términos de producto solo en su landing.
+
+---
+
+Fuentes consultadas para §2 (2026-12-10): Corte Suprema de Justicia,
+comunicado sobre la STC15773-2026
+(cortesuprema.gov.co/la-prescripcion-de-los-depositos-judiciales-no-es-automatica-y-exige-oportunidad-real-de-reclamacion-sala-de-casacion-civil-agraria-y-rural/);
+Rama Judicial, Unidad de Presupuesto, preguntas frecuentes y depósitos
+judiciales Ley 1743 (ramajudicial.gov.co/web/unidad-de-presupuesto); resultados
+de búsqueda para las consultas de la matriz.

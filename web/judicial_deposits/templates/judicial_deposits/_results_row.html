@@ -4,7 +4,7 @@
 <a class="rcard" href="{{ match.detail_url }}" aria-label="Ver detalle de {{ spec.name }}">
   <div class="rcard-main">
     <div class="rcard-head">
-      <h3 class="rcard-title serif">{{ spec.name }}<small>Susceptibles de prescripción</small></h3>
+      <h3 class="rcard-title serif">{{ spec.name }} <small>Susceptibles de prescripción</small></h3>
       {% if claimable %}<span class="rcard-badge"><span class="dot"></span>Plazo abierto</span>{% else %}<span class="rcard-badge rcard-badge--closed"><span class="dot"></span>Plazos vencidos</span>{% endif %}
     </div>
     {% if claimable %}

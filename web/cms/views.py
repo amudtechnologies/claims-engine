@@ -21,9 +21,12 @@ def _summary(html: str, limit: int = 155) -> str:
     left blank — so pages don't all fall back to the same site-wide text.
     Read from the body's paragraphs, not its headings: a legal page opening
     with «Capítulo I…» / «Cláusula 1…» headings otherwise ran them together
-    («…generalesCláusula 1…») into the snippet."""
-    paragraphs = re.findall(r"<p[\s>].*?</p>", html, flags=re.S | re.I)
-    source = " ".join(paragraphs) if paragraphs else html
+    («…generalesCláusula 1…») into the snippet. Tables are skipped too: a
+    legal page opening with its identification table («Dato · Información ·
+    Razón social…») otherwise became the snippet."""
+    prose = re.sub(r"<table[\s>].*?</table>", " ", html, flags=re.S | re.I)
+    paragraphs = re.findall(r"<p[\s>].*?</p>", prose, flags=re.S | re.I)
+    source = " ".join(paragraphs) if paragraphs else prose
     text = " ".join(strip_tags(source).split())
     return Truncator(text).chars(limit)
 
@@ -181,7 +184,7 @@ def article_list(request, category_slug=None):
         title = category.meta_title or f"{category.name}: guías y explicaciones"
         description = category.meta_description or category.description
     else:
-        title = "Guías sobre acreencias, dinero sin reclamar y depósitos judiciales"
+        title = "Artículos sobre dinero, activos y depósitos judiciales"
         description = (
             "Explicaciones claras sobre acreencias, dinero sin reclamar, depósitos "
             "judiciales y derechos económicos en Colombia: qué son, cómo funcionan "
