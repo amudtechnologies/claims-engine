@@ -8,19 +8,20 @@ class CompanyProfile(models.Model):
     transactional data about itself, not pipeline output.
     """
 
-    name = models.CharField(max_length=255)
-    nit = models.CharField(max_length=32, verbose_name="NIT")
-    phone = models.CharField(max_length=32)
-    email = models.EmailField()
-    address = models.CharField(max_length=255)
-    description = models.TextField()
+    # Every field is optional: the templates show each one only when filled.
+    name = models.CharField(max_length=255, blank=True)
+    nit = models.CharField(max_length=32, blank=True, verbose_name="NIT")
+    phone = models.CharField(max_length=32, blank=True)
+    email = models.EmailField(blank=True)
+    address = models.CharField(max_length=255, blank=True)
+    description = models.TextField(blank=True)
 
     class Meta:
         verbose_name = "company profile"
         verbose_name_plural = "company profile"
 
     def __str__(self) -> str:
-        return self.name
+        return self.name or "Company profile"
 
     @property
     def whatsapp_url(self) -> str:
