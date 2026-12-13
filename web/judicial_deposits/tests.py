@@ -867,6 +867,41 @@ class DetailPageTests(TestCase):
         self.assertIn("$ 23•.•••", pubs)
         self.assertNotIn("230.253", pubs)
 
+    def _with_chart_deposits(self, document_type):
+        deposits = [
+            _deposit("2026-2", 1_234_567 + i, court_account="110012041014") for i in range(12)
+        ] + [_deposit("2025-1", 2_345_678 + i, court_account="680012041802") for i in range(12)]
+        self.result = dataclasses.replace(_result(deposits), document_type=document_type)
+
+    def test_natural_person_charts_mask_amounts(self):
+        self._with_chart_deposits("natural_person")
+        html = self._request().content.decode()
+        self.assertIn("Por departamento", html)
+        # Group totals and chart totals keep only their first two digits.
+        self.assertIn("$ 14.•••.•••", html)  # 2026-2: 12 × ~1,23 M
+        self.assertIn("$ 28.•••.•••", html)  # 2025-1: 12 × ~2,35 M
+        for digits in ("1.234.5", "2.345.6", "14.814", "28.148", "43.0", "$1,2 M", "$14,8 M"):
+            self.assertNotIn(digits, html)
+
+    def test_unclassified_cedula_shaped_number_is_masked(self):
+        self._with_chart_deposits(None)
+        self.result = dataclasses.replace(self.result, document_number="52255017")
+        html = self._request(url=DETAIL_URL.split("?")[0] + "?nit=52255017").content.decode()
+        self.assertIn("$ 14.•••.•••", html)
+        for digits in ("1.234.5", "14.814", "28.148"):
+            self.assertNotIn(digits, html)
+
+    def test_unclassified_company_shaped_number_is_shown(self):
+        self._with_chart_deposits(None)
+        self.result = dataclasses.replace(self.result, document_number="890300279")
+        self.assertIn("14.814.8", self._request().content.decode())
+
+    def test_legal_entity_charts_keep_amounts(self):
+        self._with_chart_deposits("legal_entity")
+        html = self._request().content.decode()
+        self.assertIn("14.814.8", html)
+        self.assertIn('<th scope="col">Valor</th>', html)
+
     def test_first_appearance_history_is_one_line(self):
         self.result = _result([_deposit("2026-2", 200), _deposit("2026-2", 300)])
         response = self._request()

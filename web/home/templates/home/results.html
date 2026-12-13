@@ -31,7 +31,7 @@
     {% else %}
       <div class="eyebrow mono"><span class="dot"></span>Resultados de la consulta</div>
       {% if matches %}
-        <h1 id="results-title" class="rhead-title serif">{% if identity.party_name %}{{ identity.party_name|party_display_name:identity.document_type }}{% elif identity.source_declared_name %}{{ identity.source_declared_name|party_display_name:identity.document_type }}{% else %}Resultados de su consulta{% endif %}</h1>
+        <h1 id="results-title" class="rhead-title serif">{% if identity.party_name %}{{ identity.party_name|party_display_name:identity }}{% elif identity.source_declared_name %}{{ identity.source_declared_name|party_display_name:identity }}{% else %}Resultados de su consulta{% endif %}</h1>
       {% else %}
         <h1 id="results-title" class="rhead-title serif">Sin hallazgos para este número</h1>
       {% endif %}

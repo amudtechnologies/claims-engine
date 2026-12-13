@@ -1,5 +1,5 @@
 {% load home_extras jd_charts %}{% chart_layout chart as layout %}
-{# One aggregate chart's figure: summary line, plot and its "Ver datos" table. Drawn inside a chart card (_chart_tabs.html, which passes `in_tab` and labels the figure itself) on the detail page and the landing. Only per-group totals reach the page, never deposits or court names. #}
+{# One aggregate chart's figure: summary line, plot and its "Ver datos" table. Drawn inside a chart card (_chart_tabs.html, which passes `in_tab` and labels the figure itself) on the detail page and the landing. Only per-group totals reach the page, never deposits or court names; on a natural person's page (`amounts_masked`) each with only its first two digits. #}
 <figure class="jd-chart-figure"{% if in_tab %} aria-label="{{ chart.title }}"{% else %} aria-labelledby="jd-chart-{{ chart_scope|default:"history" }}-{{ chart.slug }}-title"{% endif %}>
   {% if chart.summary and not in_tab %}<p class="jd-chart-summary">{{ chart.summary }}{% if chart.highlighted %}<span class="jd-chart-summary-note">Resaltada la publicación {% if chart.highlighted == latest_period %}{% if latest_claimable %}vigente{% else %}última{% endif %} {% endif %}({{ chart.highlighted }})</span>{% endif %}</p>{% endif %}
 
@@ -14,7 +14,7 @@
           {% for item in layout.bars %}
             <div class="jd-vslot{% if item.bar.highlight %} is-current{% endif %}">
               <span class="jd-vbar" style="height: {{ item.pct }}%"></span>
-              <span class="jd-tip jd-tip--{{ item.tip }}">{{ item.bar.label }}<br>{{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop }}</span>
+              <span class="jd-tip jd-tip--{{ item.tip }}">{{ item.bar.label }}<br>{{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop_for:chart.amounts_masked }}</span>
               <span class="jd-vlabel">{{ item.bar.label }}</span>
             </div>
           {% endfor %}
@@ -25,8 +25,8 @@
         {% for item in layout.bars %}
           <div class="jd-hrow{% if item.bar.highlight %} is-current{% endif %}">
             <span class="jd-hlabel">{{ item.bar.label }}</span>
-            <span class="jd-htrack" title="{{ item.bar.label }}: {{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop }}"><span class="jd-hbar" style="width: {{ item.pct }}%"></span></span>
-            <span class="jd-hvalue mono">{% if chart.measure == "amount" %}{{ item.bar.amount_cop|cop_short }} · {{ item.bar.count|es_co_number }}{% else %}{{ item.bar.count|es_co_number }} · {{ item.bar.amount_cop|cop_short }}{% endif %}</span>
+            <span class="jd-htrack" title="{{ item.bar.label }}: {{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop_for:chart.amounts_masked }}"><span class="jd-hbar" style="width: {{ item.pct }}%"></span></span>
+            <span class="jd-hvalue mono">{% if chart.measure == "amount" %}{{ item.bar.amount_cop|chart_amount:chart }} · {{ item.bar.count|es_co_number }}{% else %}{{ item.bar.count|es_co_number }} · {{ item.bar.amount_cop|chart_amount:chart }}{% endif %}</span>
           </div>
         {% endfor %}
         <div class="jd-hrow jd-haxis" aria-hidden="true">
@@ -47,12 +47,12 @@
       </thead>
       <tbody>
         {% for bar in chart.bars %}
-          <tr><th scope="row">{{ bar.label }}{% if bar.highlight and bar.label == latest_period %} ({% if latest_claimable %}vigente{% else %}última{% endif %}){% endif %}</th><td class="mono">{{ bar.count|es_co_number }}</td><td class="mono">{{ bar.amount_cop|cop }}</td></tr>
+          <tr><th scope="row">{{ bar.label }}{% if bar.highlight and bar.label == latest_period %} ({% if latest_claimable %}vigente{% else %}última{% endif %}){% endif %}</th><td class="mono">{{ bar.count|es_co_number }}</td><td class="mono">{{ bar.amount_cop|cop_for:chart.amounts_masked }}</td></tr>
         {% endfor %}
       </tbody>
       {% if chart.has_total %}
       <tfoot>
-        <tr><th scope="row">Total</th><td class="mono">{{ chart.total_count|es_co_number }}</td><td class="mono">{{ chart.total_amount_cop|cop }}</td></tr>
+        <tr><th scope="row">Total</th><td class="mono">{{ chart.total_count|es_co_number }}</td><td class="mono">{{ chart.total_amount_cop|cop_for:chart.amounts_masked }}</td></tr>
       </tfoot>
       {% endif %}
     </table>

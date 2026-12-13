@@ -25,9 +25,9 @@
         <header class="jdr-party">
           <p class="jdr-eyebrow">Depósitos judiciales susceptibles de prescripción</p>
           {% if party_result.party_name %}
-            <h1 class="jdr-party-name serif">{{ party_result.party_name|party_display_name:party_result.document_type }}</h1>
+            <h1 class="jdr-party-name serif">{{ party_result.party_name|party_display_name:party_result }}</h1>
           {% elif party_result.source_declared_name %}
-            <h1 class="jdr-party-name serif">{{ party_result.source_declared_name|party_display_name:party_result.document_type }}</h1>
+            <h1 class="jdr-party-name serif">{{ party_result.source_declared_name|party_display_name:party_result }}</h1>
           {% else %}
             <h1 class="jdr-party-name serif">Resultados de su consulta</h1>
           {% endif %}

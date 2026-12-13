@@ -5,7 +5,7 @@ from django.conf import settings
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from home.ratelimit import limit_searches
-from home.templatetags.home_extras import cop, cop_for, es_co_number
+from home.templatetags.home_extras import cop, cop_for, es_co_number, masks_party
 
 from . import core_cache, corpus_stats, history, insights, party_search, preview, radar
 
@@ -194,8 +194,8 @@ def detail(request):
         context["latest_window"] = latest_window
         context["whatsapp_none_url"] = _whatsapp_no_match_url(context["searched_number"])
         return render(request, "judicial_deposits/detail.html", context)
-    # A natural person's amounts show only their first two digits.
-    masked = _is_natural_person(party_result)
+    # A masked party's amounts show only their first two digits.
+    masked = _is_masked(party_result)
     context["mask_amounts"] = masked
 
     def money(amount_cop: int) -> str:
@@ -227,7 +227,9 @@ def detail(request):
             context["deposit_preview"] = preview.build_preview(summary.deposits, masked=masked)
         context["hero_change"] = insights.period_change(party_result.deposits, periods, hero.period)
         context["hero_top_department"] = insights.top_department(summary.deposits)
-        context["hero_tabs"] = insights.distribution_tabs(summary.deposits, "publicado", money)
+        context["hero_tabs"] = insights.distribution_tabs(
+            summary.deposits, "publicado", money, masked=masked
+        )
     context["whatsapp_services_url"] = _whatsapp_services_url(party_result)
     _add_history(request, context, party_result, periods, latest_period, money)
     # The history scope opens first when the visitor just opened or closed
@@ -265,9 +267,11 @@ def _share(part: int, whole: int) -> str:
     return _pct(part, whole).replace(".", ",")
 
 
-def _is_natural_person(party_result) -> bool:
-    """A natural person's page masks every column of its deposit tables."""
-    return party_result.document_type == "natural_person"
+def _is_masked(party_result) -> bool:
+    """A masked party's page (a natural person, or an unclassified number
+    without a company NIT's shape: `masks_party`) masks its name, amounts
+    and every column of its deposit tables."""
+    return masks_party(party_result.document_type, party_result.document_number)
 
 
 # `pub` value that keeps every publication closed (overrides the default).
@@ -292,13 +296,16 @@ def _add_history(request, context, party_result, periods, latest_period, money) 
     context["history_defendant_share"] = _share(summary.defendant_amount_cop, total)
     context["history_big_count"] = insights.big_deposit_count(previous)
     context["history_top_department"] = insights.top_department(previous)
-    context["history_tabs"] = insights.distribution_tabs(previous, "histórico", money)
+    masked = _is_masked(party_result)
+    context["history_tabs"] = insights.distribution_tabs(
+        previous, "histórico", money, masked=masked
+    )
     if len(previous) >= insights.min_findings():
         # Evolution over every publication, the latest one included and
         # highlighted, so the history reads against what is open today.
         in_latest = any(d.period == latest_period for d in party_result.deposits)
         context["evolution_tabs"] = insights.evolution_tabs(
-            party_result.deposits, periods, latest_period if in_latest else None
+            party_result.deposits, periods, latest_period if in_latest else None, masked=masked
         )
         if periods:
             context["evolution_subtitle"] = (
@@ -351,7 +358,7 @@ def _add_history(request, context, party_result, periods, latest_period, money) 
         for group in visible
     ]
     if opened:
-        rows = history.publication_sample(previous, opened, masked=_is_natural_person(party_result))
+        rows = history.publication_sample(previous, opened, masked=masked)
         group = next(group for group in groups if group.period == opened)
         context["history_rows"] = rows
         context["history_total"] = group.deposit_count

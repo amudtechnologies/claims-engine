@@ -1,4 +1,4 @@
-{% comment %}This radar's card on /resultados/ (D34): what can still be claimed first, the history beside it, then «Ver detalle». Everything specific to judicial deposits lives here, never in the shared page. Natural persons: amounts masked server-side (cop_for_type).{% endcomment %}
+{% comment %}This radar's card on /resultados/ (D34): what can still be claimed first, the history beside it, then «Ver detalle». Everything specific to judicial deposits lives here, never in the shared page. Masked parties (home_extras.masks_party): amounts masked server-side (cop_for_party).{% endcomment %}
 {% load home_extras %}
 {% with claimable=match.extra.claimable %}
 <a class="rcard" href="{{ match.detail_url }}" aria-label="Ver detalle de {{ spec.name }}">
@@ -10,7 +10,7 @@
     {% if claimable %}
       <div class="rcard-now">
         <span class="rcard-now-k">En plazo de reclamo · publicación {{ claimable.period }}</span>
-        <span class="rcard-now-v mono">{{ claimable.amount_cop|cop_for_type:match.document_type }}</span>
+        <span class="rcard-now-v mono">{{ claimable.amount_cop|cop_for_party:match }}</span>
         <p><strong class="mono">{{ claimable.count|es_co_number }}</strong> depósito{{ claimable.count|pluralize }} · hasta el <strong class="mono">{{ claimable.closes_on|date:"d/m/Y" }}</strong>, queda{{ claimable.business_days_left|pluralize:",n" }} {{ claimable.business_days_left }} día{{ claimable.business_days_left|pluralize }} hábil{{ claimable.business_days_left|pluralize:"es" }}</p>
       </div>
     {% else %}
@@ -31,7 +31,7 @@
     {% else %}
       <dl class="rcard-figs">
         <div><dt>Histórico desde 2017</dt><dd class="mono">{{ match.finding_count|es_co_number }} depósito{{ match.finding_count|pluralize }}{% if match.extra.first_appearance %} <span class="jd-tag jd-tag--first">Primera vez</span>{% endif %}</dd></div>
-        <div><dt>Valor histórico publicado</dt><dd class="mono">{{ match.total_amount_cop|cop_for_type:match.document_type }}</dd></div>
+        <div><dt>Valor histórico publicado</dt><dd class="mono">{{ match.total_amount_cop|cop_for_party:match }}</dd></div>
       </dl>
     {% endif %}
     <p class="rcard-note">Aparecer en una publicación no confirma que el dinero le corresponda ni que siga sin entregarse. Eso se verifica.</p>

@@ -101,6 +101,9 @@ class Chart:
     # False when summing the bars means nothing — the comparison chart's two
     # bars are separate publications, set side by side to be compared.
     has_total: bool = True
+    # A natural person's page: every amount the figure prints keeps only its
+    # first two digits (D29), totals included.
+    amounts_masked: bool = False
 
     @property
     def highlighted(self) -> str | None:
@@ -439,22 +442,34 @@ def big_deposit_count(deposits: list[Deposit]) -> int:
     return sum(1 for deposit in deposits if deposit.amount_cop >= BIG_DEPOSIT_COP)
 
 
+def masked_tabs(tabs: list[ChartTab] | None, masked: bool) -> list[ChartTab] | None:
+    """`tabs` with their charts' amounts masked on a natural person's page."""
+    if not tabs or not masked:
+        return tabs
+    return [
+        dataclasses.replace(tab, chart=dataclasses.replace(tab.chart, amounts_masked=True))
+        for tab in tabs
+    ]
+
+
 def distribution_tabs(
-    deposits: list[Deposit], scope: str, money: Callable[[int], str]
+    deposits: list[Deposit], scope: str, money: Callable[[int], str], masked: bool = False
 ) -> list[ChartTab] | None:
     """The "Distribución" card: department and amount range of `deposits`,
-    or None below `min_findings()`."""
+    or None below `min_findings()`. `money` formats the sentences' amounts;
+    `masked` (a natural person) masks the charts' own."""
     if len(deposits) < min_findings():
         return None
-    return chart_tabs([by_department(deposits), by_amount_range(deposits)], deposits, scope, money)
+    tabs = chart_tabs([by_department(deposits), by_amount_range(deposits)], deposits, scope, money)
+    return masked_tabs(tabs, masked)
 
 
 def evolution_tabs(
-    deposits: list[Deposit], periods: list[str], highlighted: str | None
+    deposits: list[Deposit], periods: list[str], highlighted: str | None, masked: bool = False
 ) -> list[ChartTab]:
     """The "Evolución por publicación" card: one column per publication,
     measured by value and by deposit count, the latest one highlighted.
     The caller applies the threshold (on the history's own deposits)."""
     chart = by_period(deposits, periods, highlighted)
     by_amount = dataclasses.replace(chart, measure="amount")
-    return [ChartTab(by_amount, "Valor", ""), ChartTab(chart, "Depósitos", "")]
+    return masked_tabs([ChartTab(by_amount, "Valor", ""), ChartTab(chart, "Depósitos", "")], masked)

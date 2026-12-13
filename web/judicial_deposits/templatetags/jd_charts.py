@@ -6,7 +6,7 @@ totals arrive already computed by `insights`."""
 import math
 
 from django import template
-from home.templatetags.home_extras import cop, es_co_number
+from home.templatetags.home_extras import cop_for, es_co_number, mask_cop
 
 register = template.Library()
 
@@ -23,6 +23,13 @@ def _short(value: float) -> str:
     decimals = 0 if value >= 100 or float(value).is_integer() else 1
     formatted = es_co_number(value, decimals)
     return formatted[:-2] if formatted.endswith(",0") else formatted
+
+
+@register.filter
+def chart_amount(amount: int, chart) -> str:
+    """A bar's value label: `cop_short`, or on a natural person's page the
+    masked amount (an abbreviation like "$850 M" would show three digits)."""
+    return mask_cop(amount) if chart.amounts_masked else cop_short(amount)
 
 
 @register.filter
@@ -96,5 +103,8 @@ def chart_layout(chart) -> dict:
             for tick in ticks
         ],
         "measure_label": "valor" if amount else "cantidad de depósitos",
-        "total_label": f"{es_co_number(chart.total_count)} · {cop(chart.total_amount_cop)}",
+        "total_label": (
+            f"{es_co_number(chart.total_count)} · "
+            f"{cop_for(chart.total_amount_cop, chart.amounts_masked)}"
+        ),
     }

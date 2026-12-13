@@ -299,27 +299,58 @@ class ResultsTests(TestCase):
         self.assertNotContains(response, "monitoreamos")
 
 
-class PartyDisplayNameTests(TestCase):
-    def test_natural_person_keeps_two_letters_per_word(self):
+def _party(document_type, document_number="52255017"):
+    return mock.Mock(document_type=document_type, document_number=document_number)
+
+
+class PartyMaskingTests(TestCase):
+    """home_extras.masks_party: who gets masked (D29, D40)."""
+
+    def test_rues_classification_decides_when_present(self):
+        from .templatetags.home_extras import masks_party
+
+        self.assertTrue(masks_party("natural_person", "890300279"))
+        self.assertFalse(masks_party("legal_entity", "52255017"))
+
+    def test_unclassified_company_nit_shape_is_shown(self):
+        from .templatetags.home_extras import masks_party
+
+        for number in ("890300279", "8903002791", "900.123.456-7", "999999999"):
+            self.assertFalse(masks_party(None, number), number)
+
+    def test_every_other_unclassified_number_is_masked(self):
+        from .templatetags.home_extras import masks_party
+
+        # Older cédulas, newer 10-digit ones, odd shapes, nothing at all.
+        for number in ("52255017", "7397495", "1020304050", "123", "79000000000", "", None):
+            self.assertTrue(masks_party(None, number), number)
+
+    def test_masked_name_keeps_two_letters_per_word(self):
         from .templatetags.home_extras import party_display_name
 
         self.assertEqual(
-            party_display_name("JUAN  PÉREZ GÓMEZ", "natural_person"), "JU••• PÉ••• GÓ•••"
+            party_display_name("JUAN  PÉREZ GÓMEZ", _party("natural_person")), "JU••• PÉ••• GÓ•••"
         )
+        self.assertEqual(party_display_name("JUAN PÉREZ", _party(None)), "JU••• PÉ•••")
 
-    def test_other_parties_are_shown_as_is(self):
+    def test_company_names_are_shown_as_is(self):
         from .templatetags.home_extras import party_display_name
 
-        self.assertEqual(party_display_name("BANCO X S.A.", "legal_entity"), "BANCO X S.A.")
-        self.assertEqual(party_display_name("BANCO X S.A.", None), "BANCO X S.A.")
-        self.assertEqual(party_display_name(None, "natural_person"), "")
+        self.assertEqual(
+            party_display_name("BANCO X S.A.", _party("legal_entity")), "BANCO X S.A."
+        )
+        self.assertEqual(
+            party_display_name("BANCO X S.A.", _party(None, "890300279")), "BANCO X S.A."
+        )
+        self.assertEqual(party_display_name(None, _party("natural_person")), "")
 
-    def test_cop_for_type_masks_natural_persons_only(self):
-        from .templatetags.home_extras import cop_for_type
+    def test_cop_for_party(self):
+        from .templatetags.home_extras import cop_for_party
 
-        self.assertEqual(cop_for_type(36_161_788, "natural_person"), "$ 36.•••.•••")
-        self.assertEqual(cop_for_type(36_161_788, "legal_entity"), "$ 36.161.788")
-        self.assertEqual(cop_for_type(36_161_788, None), "$ 36.161.788")
+        self.assertEqual(cop_for_party(36_161_788, _party("natural_person")), "$ 36.•••.•••")
+        self.assertEqual(cop_for_party(36_161_788, _party(None)), "$ 36.•••.•••")
+        self.assertEqual(cop_for_party(36_161_788, _party("legal_entity")), "$ 36.161.788")
+        self.assertEqual(cop_for_party(36_161_788, _party(None, "890300279")), "$ 36.161.788")
 
 
 class LegalDocumentTests(TestCase):

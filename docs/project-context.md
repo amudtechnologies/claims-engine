@@ -188,8 +188,11 @@ deposits; we verify which ones are yours," never "this money is yours."
   («$ 36.•••.•••») and every deposit-table cell masked (court and city to two
   letters), all server-side. A legal entity with a single current deposit gets
   that row's court and city masked too (its amount stays). Unclassified parties
-  are not masked: most companies are still unclassified. Charts still show
-  amounts.)
+  are not masked: most companies are still unclassified *(reversed by D40)*. Charts still show
+  amounts.) *(Amended 2026-12-12:* a natural person's charts mask every
+  amount they print — bar labels, tooltips, «Ver datos» table and its
+  total — to the first two digits («$ 2.3••.•••»), server-side, since an
+  exact chart total undid the masked figures.)
 - **D30.** (2026-11-25) Detail-page redesign for conversion, reviewed and
   approved on a design canvas before any code. Extends D29; nothing stored, no
   form, no fee copy, `/resultados/` unchanged. What changed:
@@ -492,6 +495,21 @@ deposits; we verify which ones are yours," never "this money is yours."
   Also on every search (same date): two required checkboxes accepting the
   terms and the data policy (`home/_search_consent.html`); the acceptance
   is not sent or stored.
+- **D40.** (2026-12-12) Masking reaches unclassified numbers: a party's
+  page (detail, `/resultados/`) is masked like a natural person's unless
+  RUES says legal entity, or the number is unclassified and has a company
+  NIT's shape — nine digits starting with 8 or 9, with or without the
+  check digit (`home_extras.masks_party`). Why: RUES only knows natural
+  persons registered as traders, so ~1,18 million cédula-shaped numbers
+  stayed unclassified forever and showed exact amounts, courts and cities
+  to whoever typed them. Measured on the RUES-classified parties, the shape
+  agrees with RUES 99 % of the time (2.715 of 2.724 legal entities have
+  it; 13.707 of 13.854 natural persons don't); ~70.800 unclassified
+  numbers have it and stay unmasked. Not a classification and not a
+  return of the check-digit rule D26 retired: nothing is written to
+  `party.document_type`, the label stays «Identificación», and RUES's
+  answer always wins over the shape. The error it accepts is the safe one:
+  a company with an unusual number gets masked.
 
 ### Architecture
 
