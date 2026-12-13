@@ -1,4 +1,5 @@
-<form{% if form_id %} id="{{ form_id }}"{% endif %} class="search-form{% if compact %} search-form--compact{% endif %}" method="get" action="{% if action_url %}{{ action_url }}{% else %}{% url 'home:results' %}{% endif %}" data-search-form>
+{% firstof form_id field_id|default:"document-number"|add:"-form" as search_form_id %}
+<form id="{{ search_form_id }}" class="search-form{% if compact %} search-form--compact{% endif %}" method="get" action="{% if action_url %}{{ action_url }}{% else %}{% url 'home:results' %}{% endif %}" data-search-form>
   <label class="visually-hidden" for="{{ field_id|default:'document-number' }}">Número de identificación (NIT o cédula)</label>
   <input
     class="search-form-input"
@@ -19,6 +20,10 @@
   <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
 </form>
 {% if not compact %}
-  <p class="search-form-hint">NIT (con o sin dígito de verificación) o cédula</p>
-  <p class="search-form-trust">Consulta gratuita · Sin registro</p>
+  <ul class="search-form-meta">
+    <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Consulta gratuita</li>
+    <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Sin registro</li>
+    <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>NIT con o sin dígito de verificación</li>
+  </ul>
 {% endif %}
+{% include "home/_search_consent.html" with consent_form_id=search_form_id %}

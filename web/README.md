@@ -34,6 +34,9 @@ restriction.
 | `CLAIMS_ENGINE_BUCKET` | S3 bucket `sync_core_cache` reads from | `amud-technologies` |
 | `CORE_CACHE_SYNC_INTERVAL_SECONDS` | Background re-sync interval in the container entrypoint | `86400` (daily) |
 | `GUNICORN_WORKERS` | Gunicorn worker count | `2` |
+| `SEARCH_RATE_LIMIT_PER_MINUTE` | Distinct numbers one client may search in 60 s (0 = no per-minute limit) | `15` |
+| `SEARCH_RATE_LIMIT_PER_DAY` | Distinct numbers one client may search in 24 h (0 = no daily limit) | `50` |
+| `SEARCH_RATE_LIMIT_TRUSTED_PROXIES` | Proxies appending to `X-Forwarded-For` before gunicorn (EB: ALB + nginx) | `2` (`0` with `DJANGO_DEBUG`) |
 | `PORT` | Port gunicorn binds | `8000` |
 
 AWS credentials for `sync_core_cache`'s `boto3` calls come from the

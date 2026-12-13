@@ -436,3 +436,10 @@ class NotFoundTests(TestCase):
         self.assertContains(response, "No encontramos esta página", status_code=404)
         self.assertContains(response, "noindex", status_code=404)
         self.assertContains(response, 'action="/resultados/"', status_code=404)
+
+
+class LegalSlugTests(TestCase):
+    def test_legal_document_slugs_are_reserved(self):
+        for slug in ("terminos-y-condiciones", "politica-de-tratamiento-de-datos"):
+            with self.assertRaises(ValidationError):
+                Page(title="x", slug=slug).full_clean()

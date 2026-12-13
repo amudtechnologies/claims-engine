@@ -164,8 +164,9 @@
         <span class="footer-copy">© {% now "Y" %} Amud Technologies</span>
         <p class="footer-independence">Empresa privada e independiente. No pertenece al Estado ni a ninguna entidad pública.</p>
       </div>
-      {% if footer_pages %}
+      {% if legal_documents or footer_pages %}
       <nav class="footer-legal" aria-label="Documentos legales">
+        {% for document in legal_documents %}<a href="{{ document.get_absolute_url }}">{{ document.display_title }}</a>{% endfor %}
         {% for footer_page in footer_pages %}<a href="{{ footer_page.get_absolute_url }}">{{ footer_page.title }}</a>{% endfor %}
       </nav>
       {% endif %}

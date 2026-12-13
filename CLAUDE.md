@@ -203,6 +203,8 @@ Adding a radar means adding an app and registering it; the shell is not edited.
   number. `party_search.py`/`core_cache.py` query `core/*` via the local Parquet
   cache; `preview.py` builds the detail page's masked deposit preview (D29);
   `radar.py` is its registration.
+- Legal texts (D38): terms and conditions and the data policy are
+  `home.LegalDocument`, edited beside the company profile, not CMS pages.
 - `cms` — editorial pages, articles ("Aprenda", `/guias/`), footer, sitemap.
 
 Code (apps, views, templates, static files, variables, URL names) is named in

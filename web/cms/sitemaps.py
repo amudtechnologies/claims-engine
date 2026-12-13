@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 from home import radars
+from home.models import LegalDocument
 
 from .models import Article, Category, Page
 
@@ -36,6 +37,16 @@ class PageSitemap(Sitemap):
         return obj.updated_at
 
 
+class LegalDocumentSitemap(Sitemap):
+    priority = 0.3
+
+    def items(self):
+        return LegalDocument.published()
+
+    def lastmod(self, obj):
+        return obj.updated_at
+
+
 class ArticleSitemap(Sitemap):
     priority = 0.7
 
@@ -54,6 +65,6 @@ class CategorySitemap(Sitemap):
         return Category.objects.filter(is_active=True, pk__in=live)
 
 
-sitemaps = {"static": StaticSitemap, "pages": PageSitemap}
+sitemaps = {"static": StaticSitemap, "pages": PageSitemap, "legal": LegalDocumentSitemap}
 if settings.CMS_ARTICLES_ENABLED:
     sitemaps |= {"articles": ArticleSitemap, "categories": CategorySitemap}

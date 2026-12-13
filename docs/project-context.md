@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-11-30.
+Last updated: 2026-12-12.
 
 ---
 
@@ -468,6 +468,30 @@ deposits; we verify which ones are yours," never "this money is yours."
   «Contacto» column (`#contacto`), shown only when that column is. Shown only while the
   articles are enabled. Menu order: Soluciones, Compañía, Recursos,
   Contacto, as in the footer.
+- **D38.** (2026-12-12) Terms and conditions and the personal-data policy are
+  no longer CMS pages: they are `home.LegalDocument` rows (admin, «Home», next
+  to the company profile), one per kind, at the same URLs they had
+  (`/terminos-y-condiciones/`, `/politica-de-tratamiento-de-datos/`, now
+  reserved CMS slugs). A document is public — page, footer bottom bar (ahead of
+  the CMS pages placed there), sitemap — only once its body has text; there is
+  no draft status. Migration `home.0008` moved the published pages and deleted
+  them from the CMS.
+- **D39.** (2026-12-12) Per-client limit on document-number searches
+  (`home/ratelimit.py`), against bulk harvesting. `/resultados/` and every
+  radar's per-query page share one budget: 15 distinct numbers in any 60 s
+  and 50 in any 24 h (sliding windows, env-configurable). A number already
+  searched in the last 24 h is free (reloads, history tabs, results →
+  detail), so normal use is not throttled. Over the limit: 429 with a
+  friendly page, no figures. Client = the entry before the trusted proxies
+  in `X-Forwarded-For` (ALB + nginx on Elastic Beanstalk), IPv6 per /64; a
+  private address there means a misconfigured count and the request is not
+  limited rather than putting every visitor in one bucket. Counts are rows
+  of `home.SearchRateEntry` holding only HMACs of the client and the
+  number, deleted after a day (Law 1581: no IP or ID in clear). Fail open
+  on database errors. Not done yet: AWS WAF, Cloudflare Turnstile.
+  Also on every search (same date): two required checkboxes accepting the
+  terms and the data policy (`home/_search_consent.html`); the acceptance
+  is not sent or stored.
 
 ### Architecture
 

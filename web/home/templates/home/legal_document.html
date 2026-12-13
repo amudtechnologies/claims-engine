@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static cms_extras %}
+{# A legal document (LegalDocument): same reading layout as a CMS page. #}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/cms.css' %}">{% endblock %}
+
+{% block content %}
+<article class="prose-page">
+  <div class="wrap prose-wrap">
+    {% breadcrumbs crumbs %}
+    <h1 class="serif">{{ document.display_title }}</h1>
+    <div class="prose">{{ document.body|safe }}</div>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{# A search over the per-IP budget (home/ratelimit.py), status 429. No figures, no limits stated, no search form: it would only be refused again. #}
+
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow, noarchive">{% endblock %}
+
+{% block content %}
+<section class="results-empty">
+  <div class="wrap">
+    <h1 class="serif">Ha realizado muchas consultas en poco tiempo</h1>
+    <p>Para proteger la información, limitamos temporalmente el número de consultas. {% if retry_soon %}Vuelva a intentarlo en unos minutos.{% else %}Vuelva a intentarlo más tarde.{% endif %}</p>
+    <p><a href="{% url 'home:index' %}" class="btn-link">Ir al inicio</a></p>
+  </div>
+</section>
+{% endblock %}

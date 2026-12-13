@@ -1,9 +1,11 @@
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
 from . import radars
+from .models import LegalDocument
+from .ratelimit import limit_searches
 
 
 def robots_txt(request):
@@ -52,6 +54,7 @@ def radares(request):
     return redirect(reverse("home:index") + "#radares", permanent=True)
 
 
+@limit_searches
 def results(request):
     raw_document_number = request.GET.get("nit", "").strip()
     if not raw_document_number:
@@ -95,3 +98,24 @@ def results(request):
             context["identity"] = matches[0][1]
 
     return render(request, "home/results.html", context)
+
+
+def legal_document(request, slug):
+    """Terms and conditions or the data policy (LegalDocument). A document
+    without content is a 404, as a draft CMS page used to be."""
+    from cms.views import _summary
+
+    kind = next(k for k, s in LegalDocument.SLUGS.items() if s == slug)
+    document = LegalDocument.objects.filter(kind=kind).first()
+    if document is None or not document.has_content:
+        raise Http404
+    return render(
+        request,
+        "home/legal_document.html",
+        {
+            "document": document,
+            "page_title": f"{document.display_title} — Amud Technologies",
+            "page_description": document.meta_description or _summary(document.body),
+            "crumbs": [("Inicio", reverse("home:index")), (document.display_title, None)],
+        },
+    )

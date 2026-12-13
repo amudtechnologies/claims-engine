@@ -133,6 +133,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'home.context_processors.company_profile',
                 'home.context_processors.site_radars',
+                'home.context_processors.legal_documents',
                 'cms.context_processors.footer_pages',
             ],
         },
@@ -295,3 +296,24 @@ CMS_ARTICLES_ENABLED = os.environ.get('CMS_ARTICLES_ENABLED', 'True') != 'False'
 # templates without it.
 if 'test' in sys.argv:
     STORAGES['staticfiles'] = {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}
+
+
+# Search rate limit (home/ratelimit.py): distinct document numbers a client
+# may search across /resultados/ and every radar's per-query page, as
+# (limit, sliding window in seconds). Repeating a number already searched in
+# the last day is free. A limit of 0 drops that window; both 0 turn the
+# limit off.
+SEARCH_RATE_LIMITS = [
+    (limit, seconds)
+    for limit, seconds in (
+        (int(os.environ.get('SEARCH_RATE_LIMIT_PER_MINUTE', '15')), 60),
+        (int(os.environ.get('SEARCH_RATE_LIMIT_PER_DAY', '50')), 86400),
+    )
+    if limit > 0
+]
+# Proxies in front of gunicorn that append to X-Forwarded-For. Production on
+# Elastic Beanstalk: the ALB, then the instance's nginx (2). Locally and in
+# tests nothing is in front (0): REMOTE_ADDR is the client.
+SEARCH_RATE_LIMIT_TRUSTED_PROXIES = int(
+    os.environ.get('SEARCH_RATE_LIMIT_TRUSTED_PROXIES', '0' if DEBUG else '2')
+)

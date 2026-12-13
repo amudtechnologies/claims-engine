@@ -16,6 +16,8 @@ RESERVED_SLUGS = frozenset(
     {
         "management", "robots-txt", "sitemap-xml", "radares", "resultados",
         "depositos-judiciales", "guias", "static", "media", "summernote",
+        # Served by home.LegalDocument.
+        "terminos-y-condiciones", "politica-de-tratamiento-de-datos",
     }
 )  # fmt: skip
 

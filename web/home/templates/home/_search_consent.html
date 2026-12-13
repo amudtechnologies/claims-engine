@@ -1,0 +1,5 @@
+{# Under every search: acceptance of the terms and the data policy, both required before the search submits. Tied to the form by `form=` (they sit outside it, so the form's flex row is untouched); they carry no `name`, so nothing is sent or stored. The links open in a new tab so the number typed is not lost. #}
+<div class="search-consent">
+  <label class="search-consent-item"><input type="checkbox" form="{{ consent_form_id }}" required> <span>Acepto los <a href="{% url 'home:terms' %}" target="_blank" rel="noopener">Términos y Condiciones</a></span></label>
+  <label class="search-consent-item"><input type="checkbox" form="{{ consent_form_id }}" required> <span>Acepto la <a href="{% url 'home:data_policy' %}" target="_blank" rel="noopener">Política de Tratamiento de Datos</a></span></label>
+</div>

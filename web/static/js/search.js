@@ -32,6 +32,15 @@
     group.hidden = false;
   });
 
+  // Consent checkboxes under a search (home/_search_consent.html): the
+  // browser's own "required" message, in our words.
+  document.querySelectorAll(".search-consent input[type=checkbox]").forEach(function (box) {
+    box.addEventListener("invalid", function () {
+      box.setCustomValidity(box.checked ? "" : "Marque esta casilla si desea continuar.");
+    });
+    box.addEventListener("change", function () { box.setCustomValidity(""); });
+  });
+
   // Back/forward cache restores the page in its loading state.
   window.addEventListener("pageshow", function (event) {
     if (!event.persisted) return;

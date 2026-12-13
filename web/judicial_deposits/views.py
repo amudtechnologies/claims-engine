@@ -4,6 +4,7 @@ from urllib.parse import quote, urlencode
 from django.conf import settings
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from home.ratelimit import limit_searches
 from home.templatetags.home_extras import cop, cop_for, es_co_number
 
 from . import core_cache, corpus_stats, history, insights, party_search, preview, radar
@@ -153,6 +154,7 @@ def index(request):
     return render(request, "judicial_deposits/index.html", context)
 
 
+@limit_searches
 def detail(request):
     """This radar's detail for one document number (D29, D30, D31): two
     scopes behind tabs — the latest publication (or, when absent from it,

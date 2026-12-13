@@ -2,10 +2,11 @@ import dataclasses
 from datetime import date
 from unittest import mock
 
-from django.test import TestCase
+from django.db import DatabaseError
+from django.test import TestCase, override_settings
 
 from . import radars
-from .models import CompanyProfile
+from .models import CompanyProfile, LegalDocument, SearchRateEntry
 
 
 def fake_spec(**overrides):
@@ -50,7 +51,7 @@ class HomeTests(TestCase):
         ]
         positions = [html.index(m) for m in markers]
         self.assertEqual(positions, sorted(positions))
-        main = html[html.index("<main>"):html.index("</main>")]
+        main = html[html.index("<main>") : html.index("</main>")]
         # «Sobre Amud» points down to the footer's «Contacto» column, shown only
         # when that column is (no contact details here, so neither is).
         self.assertNotIn("Contactar a Amud", main)
@@ -81,13 +82,13 @@ class HomeTests(TestCase):
             )
         )
         html = self.client.get("/").content.decode()
-        nav = html[html.index('<header class="nav">'):html.index("</header>")]
+        nav = html[html.index('<header class="nav">') : html.index("</header>")]
         self.assertNotIn("masthead", html)
         self.assertNotIn(">Inicio<", nav)
         self.assertIn("Soluciones", nav)
         self.assertIn('class="nav-dd-item" href="/depositos-judiciales/"', nav)
         self.assertNotIn("Nosotros", nav)
-        footer = html[html.index('<footer class="footer">'):html.index("</footer>")]
+        footer = html[html.index('<footer class="footer">') : html.index("</footer>")]
         # Soluciones, Recursos and Contacto; Compañía only with live pages.
         self.assertEqual(footer.count('class="footer-col-title"'), 3)
         self.assertIn('<h2 class="footer-col-title">Recursos</h2>', footer)
@@ -192,7 +193,7 @@ class ResultsTests(TestCase):
     def test_about_contact_goes_to_the_footer(self):
         CompanyProfile.objects.create(name="Amud", nit="1", email="info@example.co")
         html = self.client.get("/").content.decode()
-        main = html[html.index("<main>"):html.index("</main>")]
+        main = html[html.index("<main>") : html.index("</main>")]
         self.assertIn('href="#contacto">Contactar a Amud</a>', main)
         self.assertIn('id="contacto"', html)
         self.assertNotIn("wa.me/", main)
@@ -238,7 +239,7 @@ class ResultsTests(TestCase):
         # page itself (D29/D31); the site footer's WhatsApp (D36) is not part of it.
         self.assertNotContains(response, 'class="is-active"')
         html = response.content.decode()
-        self.assertNotIn("wa.me/", html[html.index("<main>"):html.index("</main>")])
+        self.assertNotIn("wa.me/", html[html.index("<main>") : html.index("</main>")])
         # The shared page never explains one radar (D34).
         self.assertNotContains(response, "Cómo leer")
 
@@ -319,3 +320,151 @@ class PartyDisplayNameTests(TestCase):
         self.assertEqual(cop_for_type(36_161_788, "natural_person"), "$ 36.•••.•••")
         self.assertEqual(cop_for_type(36_161_788, "legal_entity"), "$ 36.161.788")
         self.assertEqual(cop_for_type(36_161_788, None), "$ 36.161.788")
+
+
+class LegalDocumentTests(TestCase):
+    def setUp(self):
+        # Migration 0008 leaves an empty row per seeded draft page.
+        LegalDocument.objects.all().delete()
+
+    def footer_legal(self):
+        html = self.client.get("/").content.decode()
+        start = html.find('<nav class="footer-legal"')
+        return html[start : html.index("</footer>")] if start != -1 else ""
+
+    def test_served_at_fixed_path_with_sanitized_body(self):
+        LegalDocument.objects.create(
+            kind=LegalDocument.Kind.TERMS, body="<p>Condiciones.</p><script>x()</script>"
+        )
+        response = self.client.get("/terminos-y-condiciones/")
+        self.assertContains(response, '<h1 class="serif">Términos y condiciones</h1>')
+        self.assertContains(response, "Condiciones.")
+        self.assertNotContains(response, "<script>x()")
+
+    def test_without_content_it_is_not_public(self):
+        LegalDocument.objects.create(kind=LegalDocument.Kind.DATA_POLICY, body="<p><br></p>")
+        self.assertEqual(self.client.get("/politica-de-tratamiento-de-datos/").status_code, 404)
+        self.assertEqual(self.client.get("/terminos-y-condiciones/").status_code, 404)
+        self.assertNotIn("Política", self.footer_legal())
+
+    def test_footer_lists_terms_then_policy_with_custom_title(self):
+        LegalDocument.objects.create(kind=LegalDocument.Kind.DATA_POLICY, body="<p>Datos.</p>")
+        LegalDocument.objects.create(
+            kind=LegalDocument.Kind.TERMS, title="Términos de uso", body="<p>Uso.</p>"
+        )
+        legal = self.footer_legal()
+        self.assertLess(legal.index(">Términos de uso<"), legal.index(">Política de tratamiento"))
+        self.assertIn('href="/politica-de-tratamiento-de-datos/"', legal)
+
+    def test_in_sitemap_only_with_content(self):
+        LegalDocument.objects.create(kind=LegalDocument.Kind.TERMS, body="<p>Uso.</p>")
+        LegalDocument.objects.create(kind=LegalDocument.Kind.DATA_POLICY)
+        xml = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn("/terminos-y-condiciones/", xml)
+        self.assertNotIn("/politica-de-tratamiento-de-datos/", xml)
+
+
+@override_settings(SEARCH_RATE_LIMITS=[(20, 60), (200, 86400)], SEARCH_RATE_LIMIT_TRUSTED_PROXIES=0)
+class SearchRateLimitTests(TestCase):
+    """home/ratelimit.py: distinct numbers per client, shared by every per-query page."""
+
+    def setUp(self):
+        SearchRateEntry.objects.all().delete()
+
+    def search(self, number, path="/resultados/", **extra):
+        return self.client.get(path, {"nit": number}, **extra)
+
+    def test_blocks_after_the_per_minute_limit_with_a_friendly_page(self):
+        for i in range(20):
+            self.assertNotEqual(self.search(f"90000000{i:02d}").status_code, 429)
+        response = self.search("9000000099")
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("Retry-After", response)
+        body = response.content.decode()
+        self.assertIn("Ha realizado muchas consultas en poco tiempo", body)
+        self.assertNotIn("9000000099", body)
+        self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow, noarchive")
+
+    def test_repeating_the_same_number_is_never_counted(self):
+        for _ in range(50):
+            self.assertNotEqual(self.search("900123456").status_code, 429)
+        # Formatting variants of the same number are the same search.
+        self.assertNotEqual(self.search("900.123.456").status_code, 429)
+        for i in range(19):
+            self.assertNotEqual(self.search(f"80000000{i:02d}").status_code, 429)
+        self.assertEqual(self.search("7000000000").status_code, 429)
+
+    def test_budget_is_shared_between_results_and_radar_detail(self):
+        for i in range(10):
+            self.search(f"90000000{i:02d}")
+            self.search(f"80000000{i:02d}", path="/depositos-judiciales/resultado/")
+        self.assertEqual(
+            self.search("7000000000", path="/depositos-judiciales/resultado/").status_code, 429
+        )
+        self.assertEqual(self.search("7000000001").status_code, 429)
+
+    @override_settings(SEARCH_RATE_LIMITS=[(3, 86400)])
+    def test_daily_limit(self):
+        for i in range(3):
+            self.search(f"90000000{i:02d}")
+        response = self.search("9000000099")
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("más tarde", response.content.decode())
+
+    def test_clients_are_counted_separately_and_empty_searches_are_free(self):
+        for i in range(20):
+            self.search(f"90000000{i:02d}", REMOTE_ADDR="203.0.113.1")
+        self.assertEqual(self.search("1", REMOTE_ADDR="203.0.113.1").status_code, 429)
+        self.assertNotEqual(self.search("1", REMOTE_ADDR="203.0.113.2").status_code, 429)
+        self.assertEqual(
+            self.client.get("/resultados/", REMOTE_ADDR="203.0.113.1").status_code, 302
+        )
+
+    @override_settings(SEARCH_RATE_LIMIT_TRUSTED_PROXIES=2)
+    def test_spoofed_forwarded_for_does_not_change_the_client(self):
+        for i in range(21):
+            response = self.search(
+                f"90000000{i:02d}",
+                HTTP_X_FORWARDED_FOR=f"198.51.100.{i}, 8.8.4.4, 10.0.0.5",
+                REMOTE_ADDR="172.17.0.1",
+            )
+        self.assertEqual(response.status_code, 429)
+
+    @override_settings(SEARCH_RATE_LIMIT_TRUSTED_PROXIES=2)
+    def test_a_private_client_address_is_not_limited(self):
+        # A wrong proxy count must not put every visitor in one bucket.
+        for i in range(25):
+            response = self.search(
+                f"90000000{i:02d}", HTTP_X_FORWARDED_FOR="10.0.0.5", REMOTE_ADDR="172.17.0.1"
+            )
+        self.assertNotEqual(response.status_code, 429)
+
+    def test_ipv6_is_counted_per_64(self):
+        for i in range(20):
+            self.search(f"90000000{i:02d}", REMOTE_ADDR=f"2001:db8:1:2::{i + 1:x}")
+        self.assertEqual(self.search("1", REMOTE_ADDR="2001:db8:1:2::ffff").status_code, 429)
+        self.assertNotEqual(self.search("1", REMOTE_ADDR="2001:db8:1:3::1").status_code, 429)
+
+    @override_settings(SEARCH_RATE_LIMITS=[])
+    def test_limit_can_be_turned_off(self):
+        for i in range(25):
+            self.assertNotEqual(self.search(f"90000000{i:02d}").status_code, 429)
+
+    def test_database_failure_serves_the_search(self):
+        with mock.patch(
+            "home.ratelimit.SearchRateEntry.objects.filter", side_effect=DatabaseError("down")
+        ):
+            self.assertNotEqual(self.search("900123456").status_code, 429)
+
+    def test_stores_neither_the_address_nor_the_number(self):
+        self.search("900123456", REMOTE_ADDR="8.8.8.8")
+        entry = SearchRateEntry.objects.get()
+        self.assertNotIn("900123456", entry.document)
+        self.assertNotIn("8.8.8.8", entry.client)
+
+    def test_a_blocked_number_is_not_recorded_as_searched(self):
+        for i in range(20):
+            self.search(f"90000000{i:02d}")
+        self.assertEqual(self.search("7000000000").status_code, 429)
+        self.assertEqual(SearchRateEntry.objects.count(), 20)
+        self.assertEqual(self.search("7000000000").status_code, 429)

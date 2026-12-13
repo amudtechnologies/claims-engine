@@ -264,10 +264,12 @@ h1, h2, h3 { text-wrap: balance; }
 .search-form-input::placeholder { color: var(--ink-softer); font-family: var(--font-body); letter-spacing: normal; }
 .search-form-input:focus-visible { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(32, 182, 165, 0.28); }
 .search-form-btn { flex: none; height: 52px; }
-.search-form-hint { margin: 10px 0 0; font-size: 0.82rem; color: var(--ink-softer); }
-.hero .search-form-hint { color: var(--on-navy-soft); }
-.search-form-trust { margin: 8px 0 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-ink); }
-.hero .search-form-trust { color: var(--teal); }
+/* The ✓ line under a full search, as on the radar landing (.jdl-search-meta). */
+.search-form-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 0.82rem; color: var(--ink-soft); }
+.search-form-meta li { display: flex; align-items: center; gap: 6px; }
+.search-form-meta svg { flex: none; color: var(--teal-ink); }
+.hero .search-form-meta { color: var(--on-navy-soft); }
+.hero .search-form-meta svg { color: var(--teal); }
 .search-form--compact { max-width: 380px; }
 .search-form--compact .search-form-input,
 .search-form--compact .search-form-btn { height: 44px; font-size: 0.92rem; }
@@ -551,3 +553,13 @@ button.nav-dd-trigger.is-active { color: var(--ink); border-bottom: 1.5px solid 
   .search-again .search-form { flex-direction: column; }
   .search-again .search-form-input, .search-again .search-form-btn { width: 100%; }
 }
+
+/* Consent under every search (home/_search_consent.html). */
+.search-consent { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 0; font-size: 0.82rem; color: var(--ink-soft); }
+.search-consent-item { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.search-consent-item input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--teal); cursor: pointer; }
+.search-consent-item a { color: var(--teal-ink); text-decoration: underline; text-underline-offset: 2px; }
+.hero .search-consent, .rhead .search-consent, .jdl-hero .search-consent { color: var(--on-navy-soft); }
+.hero .search-consent-item a, .rhead .search-consent-item a, .jdl-hero .search-consent-item a { color: var(--teal); }
+.rhead-search .search-consent { flex: 1 0 100%; margin-top: 0; }
+.search-again-box .search-consent { margin-top: 0; }
