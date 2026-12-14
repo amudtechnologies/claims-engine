@@ -5,21 +5,9 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
-from django.urls import reverse
 from django.utils import timezone
 
 from .sanitize import sanitize_html
-
-# First path segments already owned by the URL conf or by infrastructure; a
-# Page slug equal to one of these would be shadowed by (or shadow) a real route.
-RESERVED_SLUGS = frozenset(
-    {
-        "management", "robots-txt", "sitemap-xml", "radares", "resultados",
-        "depositos-judiciales", "guias", "static", "media", "summernote",
-        # Served by home.LegalDocument.
-        "terminos-y-condiciones", "politica-de-tratamiento-de-datos",
-    }
-)  # fmt: skip
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
@@ -49,7 +37,7 @@ class Status(models.TextChoices):
 
 class Redirect(models.Model):
     """A slug that used to resolve and now points elsewhere. Created
-    automatically when a published Page/Article's slug changes, so inbound
+    automatically when a published Article's slug changes, so inbound
     links and search-engine entries keep working (301)."""
 
     old_path = models.CharField(max_length=300, unique=True)
@@ -81,7 +69,7 @@ class Category(models.Model):
 
 
 class PublishableContent(models.Model):
-    """Fields and behaviour shared by Page and Article. `body` is stored as
+    """Fields and behaviour of editorial content (today only Article). `body` is stored as
     sanitized HTML and is deliberately editor-agnostic: swapping the admin
     widget never touches the data or the templates."""
 
@@ -157,39 +145,6 @@ class PublishableContent(models.Model):
         Redirect.objects.filter(new_path=old_path).update(new_path=new_path)
         Redirect.objects.filter(old_path=new_path).delete()
         Redirect.objects.update_or_create(old_path=old_path, defaults={"new_path": new_path})
-
-
-class Page(PublishableContent):
-    """Institutional, legal and landing pages served at /<slug>/."""
-
-    # Footer placement (D36): flagged → the bottom bar, or the «Compañía»
-    # column when `footer_column` is also set; unflagged → not in the footer.
-    show_in_footer = models.BooleanField("mostrar en el footer", default=False)
-    footer_column = models.BooleanField(
-        "columna",
-        default=False,
-        help_text=(
-            "Con «mostrar en el footer»: en la columna Compañía en lugar de la franja inferior."
-        ),
-    )
-    footer_order = models.PositiveSmallIntegerField("orden en el footer", default=100)
-    # Top-menu placement, independent of the footer: a link after «Soluciones».
-    show_in_nav = models.BooleanField("mostrar en el menú", default=False)
-    nav_order = models.PositiveSmallIntegerField("orden en el menú", default=100)
-
-    class Meta:
-        ordering = ["footer_order", "title"]
-        verbose_name = "página"
-        verbose_name_plural = "páginas"
-        permissions = [("publish_page", "Puede publicar y despublicar páginas")]
-
-    def path_for_slug(self, slug: str) -> str:
-        return reverse("cms:page", kwargs={"slug": slug})
-
-    def clean(self):
-        super().clean()
-        if self.slug in RESERVED_SLUGS:
-            raise ValidationError({"slug": "Este slug está reservado por el sitio."})
 
 
 class Article(PublishableContent):

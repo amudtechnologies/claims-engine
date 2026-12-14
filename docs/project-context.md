@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-12-12.
+Last updated: 2026-12-13.
 
 ---
 
@@ -437,6 +437,7 @@ deposits; we verify which ones are yours," never "this money is yours."
   card.
   *(Footer superseded by D36.)*
 - **D36.** (2026-11-30) Footer reduced, with a site-wide WhatsApp contact.
+  *(Its CMS-page placements are gone with the pages, D42.)*
   The footer keeps the logo, the company description, «Consultar gratis»
   and the independence line. Columns, in this order and each shown
   only when it has something to list: «Soluciones», every active radar's
@@ -458,7 +459,8 @@ deposits; we verify which ones are yours," never "this money is yours."
   page flagged «mostrar en el footer» but not «columna», in footer order — nothing in the template names a page, so a page only appears
   once it exists and is published. Also removed: the `ServiceRequest`
   model and table (the pre-D29 request form's leftovers, admin-only).
-- **D37.** (2026-11-30) CMS pages can go in the top nav. A page gets
+- **D37.** (2026-11-30) *(Superseded by D42: no CMS pages; «Compañía» lists
+  «Nosotros» only, D41.)* CMS pages can go in the top nav. A page gets
   «mostrar en el menú» and «orden en el menú» (admin, «Menú» section,
   publish permission), independent of its footer placement: every live
   page so flagged is listed, in menu order, in a «Compañía» dropdown
@@ -510,6 +512,43 @@ deposits; we verify which ones are yours," never "this money is yours."
   `party.document_type`, the label stays «Identificación», and RUES's
   answer always wins over the shape. The error it accepts is the safe one:
   a company with an unusual number gets masked.
+
+- **D41.** (2026-12-13) «Nosotros» moves out of the CMS into `home`, like
+  the legal texts (D38): `/nosotros/` is `home/about.html` (styles in
+  `css/about.css`), its copy in the template like the home's, not an
+  admin-editable body — the page's design needs classes the CMS sanitizer
+  strips, so as a CMS page it rendered unstyled. The CMS page's sections,
+  its copy rewritten in the site's formal register (no slogans or
+  automation claims): what Amud is and is not, the problem, method,
+  capabilities, technology and specialised knowledge, principles, and
+  «Conocer nuestras soluciones» to the home's radars; no contact of its own
+  (the footer's, D36). «Nosotros» is always the first entry of the nav's
+  «Compañía» dropdown and the footer's «Compañía» column, ahead of the CMS
+  pages flagged for them, so both now always show. Migration `home.0010`
+  deleted the CMS page; `nosotros` is a reserved CMS slug.
+
+- **D42.** (2026-12-13) The CMS no longer has pages: `cms.Page`, its admin,
+  the catch-all `/<slug>/` route, its sitemap section and the nav/footer
+  placements (D36's «columna»/bottom-bar flags, D37's «mostrar en el menú»)
+  are removed. Every page it served now lives in `home` — the legal texts
+  (D38) and «Nosotros» (D41) — so the editorial content is the articles
+  (`/guias/`) alone. Migration `cms.0008` drops the table and the redirects
+  of retired page slugs (article redirects stay). With no pages to list,
+  the nav's «Compañía» holds only «Nosotros» and the footer's bottom bar
+  only the legal documents. A new institutional page is now a `home`
+  template, not an admin entry.
+
+- **D43.** (2026-12-13) Home and «Nosotros» split their content instead of
+  repeating it. The home keeps what a visitor needs before searching:
+  solutions, the problem from the visitor's side, what Amud does (the
+  service list) and the trust points that bear on a search — independence,
+  Ley 1581, free. «Sobre Amud» no longer summarises the company: one line
+  («quiénes somos, nuestra metodología y los principios…») and «Conocer a
+  Amud →» to `/nosotros/` (D33's planned link), with «Contactar a Amud» as a
+  text link beside it. «Rigor y transparencia» left the trust section: it is
+  «Nosotros»'s principles. «Nosotros» keeps who Amud is and is not, the
+  problem from the information's side, method, capabilities, approach and
+  principles; nothing moved from it to the home.
 
 ### Architecture
 

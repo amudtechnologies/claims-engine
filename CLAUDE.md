@@ -205,7 +205,10 @@ Adding a radar means adding an app and registering it; the shell is not edited.
   `radar.py` is its registration.
 - Legal texts (D38): terms and conditions and the data policy are
   `home.LegalDocument`, edited beside the company profile, not CMS pages.
-- `cms` — editorial pages, articles ("Aprenda", `/guias/`), footer, sitemap.
+- «Nosotros» (D41): `/nosotros/` is `home/about.html`, copy in the
+  template, not a CMS page; first entry of «Compañía» in nav and footer.
+- `cms` — articles («Artículos», `/guias/`) and the sitemap. No pages (D42):
+  institutional pages are `home` templates.
 
 Code (apps, views, templates, static files, variables, URL names) is named in
 English like everything else in this repo. The exception is template *copy* —

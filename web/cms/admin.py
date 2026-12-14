@@ -3,7 +3,7 @@ from django.contrib import admin, messages
 from django.utils import timezone
 from django_summernote.widgets import SummernoteWidget
 
-from .models import Article, Category, Page, Redirect, Status
+from .models import Article, Category, Redirect, Status
 
 
 class PublishPermissionMixin:
@@ -56,39 +56,6 @@ class PublishPermissionMixin:
             obj.save()
 
     actions = ["publish", "unpublish"]
-
-
-@admin.register(Page)
-class PageAdmin(PublishPermissionMixin, admin.ModelAdmin):
-    publish_perm = "cms.publish_page"
-    list_display = (
-        "title", "slug", "status", "show_in_nav", "show_in_footer", "footer_column", "updated_at"
-    )
-    list_filter = ("status", "show_in_footer", "footer_column", "show_in_nav")
-    search_fields = ("title", "slug")
-    prepopulated_fields = {"slug": ("title",)}
-    date_hierarchy = "published_at"
-    fieldsets = (
-        (None, {"fields": ("title", "slug", "body", "featured_image")}),
-        ("Publicación", {"fields": ("status", "published_at")}),
-        ("Menú", {"fields": ("show_in_nav", "nav_order")}),
-        ("Footer", {"fields": ("show_in_footer", "footer_column", "footer_order")}),
-        ("SEO", {"fields": ("meta_title", "meta_description")}),
-    )
-
-    def get_readonly_fields(self, request, obj=None):
-        # Menu and footer placement are publication decisions, so they follow the
-        # same permission as status.
-        readonly = super().get_readonly_fields(request, obj)
-        if not self._can_publish(request):
-            readonly = [
-                *readonly,
-                "show_in_nav", "nav_order", "show_in_footer", "footer_column", "footer_order",
-            ]
-        return readonly
-
-    def view_on_site(self, obj):
-        return obj.get_absolute_url()
 
 
 @admin.register(Article)

@@ -138,8 +138,11 @@
       <h2 id="home-about-title" class="home-h2 serif">Tecnología propia al servicio de la recuperación patrimonial</h2>
     </div>
     <div>
-      <p class="home-sec-p home-sec-p--flush">Amud Technologies es una empresa privada e independiente que desarrolla tecnología propia para identificar dinero, activos y derechos económicos, con el fin de facilitar su recuperación.</p>
-      {% if company_profile.email or company_profile.phone or company_profile.address %}<a class="btn btn-secondary home-btn" href="#contacto">Contactar a Amud</a>{% endif %}
+      <p class="home-sec-p home-sec-p--flush">Conozca quiénes somos, nuestra metodología y los principios que aplicamos en cada resultado.</p>
+      <div class="home-actions">
+        <a class="btn btn-secondary" href="{% url 'home:about' %}">Conocer a Amud <span aria-hidden="true">&rarr;</span></a>
+        {% if company_profile.email or company_profile.phone or company_profile.address %}<a class="btn-link" href="#contacto">Contactar a Amud</a>{% endif %}
+      </div>
     </div>
   </div>
 </section>
@@ -151,10 +154,9 @@
       <h2 id="home-trust-title" class="home-h2 serif">Información tratada con rigor y responsabilidad</h2>
       <p class="home-sec-p">Protegemos los datos personales y presentamos cada resultado con transparencia sobre su origen.</p>
     </div>
-    <ul class="home-points">
+    <ul class="home-points home-points--single">
       <li><h3>Empresa privada e independiente</h3><p>No pertenece al Estado ni representa a ninguna entidad pública.</p></li>
       <li><h3>Datos personales</h3><p>Tratamos la información según la Ley 1581 de 2012. Vea nuestra política de tratamiento de datos.</p></li>
-      <li><h3>Rigor y transparencia</h3><p>Cada resultado indica de dónde proviene y qué falta por confirmar.</p></li>
       <li><h3>Consulta gratuita</h3><p>Consultar no tiene costo ni requiere registro.</p></li>
     </ul>
   </div>

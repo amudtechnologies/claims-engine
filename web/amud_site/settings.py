@@ -134,7 +134,7 @@ TEMPLATES = [
                 'home.context_processors.company_profile',
                 'home.context_processors.site_radars',
                 'home.context_processors.legal_documents',
-                'cms.context_processors.footer_pages',
+                'cms.context_processors.articles',
             ],
         },
     },

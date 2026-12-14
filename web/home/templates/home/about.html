@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{# «Nosotros» (D41): the company page, copy and layout here rather than in the CMS. #}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="hero about-hero" aria-labelledby="about-title">
+  <div class="hero-glow"></div>
+  <div class="wrap about-hero-inner">
+    <div>
+      <div class="eyebrow mono"><span class="dot"></span>Nosotros</div>
+      <h1 id="about-title" class="serif">La plataforma de <span class="accent-word">inteligencia patrimonial</span></h1>
+      <p class="lede">Amud Technologies identifica dinero, activos y derechos económicos a partir de información dispersa y facilita su recuperación. Para ello, integra el procesamiento de datos con criterio jurídico y económico.</p>
+    </div>
+    <aside class="about-card" aria-labelledby="about-card-title">
+      <h2 id="about-card-title" class="about-card-title">Qué es Amud</h2>
+      <p>Una empresa privada e independiente de inteligencia patrimonial.</p>
+      <p class="about-card-k mono">No es</p>
+      <ul>
+        <li>Una entidad pública ni un canal oficial del Estado.</li>
+        <li>Una firma de abogados.</li>
+        <li>Una empresa de cobranza ni un intermediario financiero.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="home-sec home-sec--panel" aria-labelledby="about-problem-title">
+  <div class="wrap">
+    <div class="home-sec-head">
+      <div class="eyebrow mono"><span class="dot"></span>El problema</div>
+      <h2 id="about-problem-title" class="home-h2 serif">La información sobre recursos económicos está dispersa y no se presenta de forma estructurada</h2>
+    </div>
+    <ul class="home-problems about-cols-3">
+      <li><h3>Fuentes dispersas</h3><p>La información se distribuye entre entidades, registros y publicaciones con formatos y periodicidades distintos.</p></li>
+      <li><h3>Consulta fragmentada</h3><p>La revisión aislada de cada fuente impide establecer relaciones entre registros, despachos y publicaciones.</p></li>
+      <li><h3>Registros sin contexto</h3><p>Un registro aislado no indica a quién puede corresponder un recurso, cuál es su valor ni el plazo para reclamarlo.</p></li>
+    </ul>
+    <p class="home-sec-p about-note">Convertir esa información en un hallazgo verificable exige capacidad técnica y conocimiento especializado. Ese es el propósito de Amud.</p>
+  </div>
+</section>
+
+<section class="home-sec" aria-labelledby="about-method-title">
+  <div class="wrap">
+    <div class="home-sec-head">
+      <div class="eyebrow mono"><span class="dot"></span>Metodología</div>
+      <h2 id="about-method-title" class="home-h2 serif">Del registro publicado a la recuperación del recurso</h2>
+    </div>
+    <ol class="home-problems about-steps">
+      <li><span class="home-points-n mono">01</span><h3>Identificación de fuentes</h3><p>Determinamos las fuentes y los registros que pueden contener información de interés económico.</p></li>
+      <li><span class="home-points-n mono">02</span><h3>Procesamiento</h3><p>Recopilamos, normalizamos y relacionamos los datos, con trazabilidad hasta su origen.</p></li>
+      <li><span class="home-points-n mono">03</span><h3>Análisis</h3><p>Señalamos los posibles recursos y a quién podrían corresponder.</p></li>
+      <li><span class="home-points-n mono">04</span><h3>Recuperación</h3><p>Presentamos la información de forma estructurada y, a solicitud del titular, acompañamos la verificación y la recuperación.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="home-sec home-sec--panel" aria-labelledby="about-capabilities-title">
+  <div class="wrap home-split">
+    <div>
+      <div class="eyebrow mono"><span class="dot"></span>Capacidades</div>
+      <h2 id="about-capabilities-title" class="home-h2 serif">Áreas de trabajo</h2>
+      <p class="home-sec-p">Los datos sustentan el análisis, el análisis permite identificar el recurso y la gestión conduce a su recuperación.</p>
+    </div>
+    <ul class="home-points about-list">
+      <li><h3>Inteligencia patrimonial</h3><p>Identificación de dinero, activos, acreencias y derechos económicos, y de su posible titular.</p></li>
+      <li><h3>Inteligencia de datos</h3><p>Recopilación, normalización, enriquecimiento y análisis de grandes volúmenes de registros heterogéneos.</p></li>
+      <li><h3>Inteligencia judicial</h3><p>Estructuración de información sobre depósitos judiciales, procesos y actuaciones con contenido económico.</p></li>
+      <li><h3>Tecnología</h3><p>Desarrollo de plataformas de consulta y herramientas de búsqueda propias.</p></li>
+      <li><h3>Gestión y recuperación</h3><p>Acompañamiento en la verificación y la recuperación de los recursos identificados, con profesionales habilitados cuando el trámite lo exige.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-sec home-sec--navy" aria-labelledby="about-expertise-title">
+  <div class="wrap">
+    <div class="home-sec-head">
+      <div class="eyebrow mono"><span class="dot"></span>Enfoque</div>
+      <h2 id="about-expertise-title" class="home-h2 serif">Tecnología y conocimiento especializado</h2>
+      <p class="home-sec-p">Identificar un recurso requiere, además de procesar información, interpretar su alcance, establecer su posible titular y conocer los requisitos para reclamarlo. Por ello, nuestro trabajo integra dos competencias.</p>
+    </div>
+    <div class="about-pair">
+      <div>
+        <h3>Tecnología</h3>
+        <ul>
+          <li>Procesamiento de grandes volúmenes de información.</li>
+          <li>Estructuración de datos provenientes de fuentes heterogéneas.</li>
+          <li>Análisis de las relaciones entre registros.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Conocimiento especializado</h3>
+        <ul>
+          <li>Criterio jurídico y económico para interpretar la información.</li>
+          <li>Conocimiento de los plazos y trámites aplicables a cada derecho.</li>
+          <li>Gestión de la recuperación ante la entidad correspondiente.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="about-result"><strong>Resultado:</strong> información verificable sobre recursos concretos.</p>
+  </div>
+</section>
+
+<section class="home-sec" aria-labelledby="about-principles-title">
+  <div class="wrap home-split">
+    <div>
+      <div class="eyebrow mono"><span class="dot"></span>Principios</div>
+      <h2 id="about-principles-title" class="home-h2 serif">Principios que rigen nuestro trabajo</h2>
+    </div>
+    <ul class="home-points">
+      <li><h3>Fidelidad a la fuente</h3><p>Distinguimos lo que afirma la fuente de las conclusiones propias.</p></li>
+      <li><h3>Transparencia</h3><p>Cada resultado indica su origen y su alcance. Una coincidencia no acredita la titularidad.</p></li>
+      <li><h3>Rigor</h3><p>Verificamos formatos, cifras y asociaciones antes de presentar un resultado, y conservamos la trazabilidad de cada dato.</p></li>
+      <li><h3>Utilidad</h3><p>Desarrollamos herramientas para establecer si existe un recurso, a quién podría corresponder y cómo reclamarlo.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="home-sec home-sec--panel about-closing" aria-labelledby="about-closing-title">
+  <div class="wrap home-split home-split--center">
+    <h2 id="about-closing-title" class="home-h2 serif">Identificamos dinero, activos y derechos económicos en información dispersa y facilitamos su recuperación.</h2>
+    <div><a class="btn btn-secondary" href="{% url 'home:index' %}#radares">Conocer nuestras soluciones <span aria-hidden="true">&rarr;</span></a></div>
+  </div>
+</section>
+
+{% endblock %}

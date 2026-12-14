@@ -100,6 +100,25 @@ def results(request):
     return render(request, "home/results.html", context)
 
 
+def about(request):
+    """«Nosotros»: the company page. Its copy and layout live in the template,
+    like the home's, not in the CMS — the editor's sanitizer strips the
+    classes a designed page needs."""
+    return render(
+        request,
+        "home/about.html",
+        {
+            "active_nav": "about",
+            "page_title": "Nosotros — Amud Technologies",
+            "page_description": (
+                "Amud Technologies, plataforma de inteligencia patrimonial: "
+                "identificamos dinero, activos y derechos económicos en información "
+                "dispersa y facilitamos su recuperación."
+            ),
+        },
+    )
+
+
 def legal_document(request, slug):
     """Terms and conditions or the data policy (LegalDocument). A document
     without content is a 404, as a draft CMS page used to be."""

@@ -1,0 +1,39 @@
+/* «Nosotros» (home/about.html): what home.css's sections don't already cover. */
+
+.about-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px 64px; align-items: center; }
+.about-hero .lede { margin-bottom: 0; max-width: 60ch; }
+
+.about-card { padding: 28px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--hair-on-navy); border-radius: var(--r-md); color: var(--on-navy-soft); }
+.about-card-title { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--on-navy); }
+.about-card p { margin: 0; line-height: 1.55; }
+.about-card .about-card-k { margin: 20px 0 8px; padding-top: 16px; border-top: 1px solid var(--hair-on-navy); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+.about-card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 0.95rem; line-height: 1.5; }
+
+.about-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.about-note { max-width: 46em; margin-top: 36px; }
+
+.about-list { grid-template-columns: minmax(0, 1fr); }
+
+.about-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
+.about-pair > div { padding-top: 20px; border-top: 1px solid var(--hair-on-navy); }
+.about-pair h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 700; color: var(--on-navy); }
+.about-pair ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; font-size: 0.95rem; line-height: 1.55; color: var(--on-navy-soft); }
+.about-result { margin: 36px 0 0; font-size: 1rem; color: var(--on-navy-soft); }
+.about-result strong { color: var(--teal); }
+
+.about-closing .btn { white-space: nowrap; }
+.about-closing .home-split > div { justify-self: end; }
+
+@media (max-width: 1024px) {
+  .about-cols-3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .about-hero-inner { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .about-pair { grid-template-columns: minmax(0, 1fr); }
+  .about-closing .home-split > div { justify-self: stretch; }
+  .about-closing .btn { width: 100%; justify-content: center; }
+}

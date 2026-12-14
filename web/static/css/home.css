@@ -32,7 +32,8 @@
 .home-points li { padding: 20px 0; border-top: 1px solid var(--hair-strong); }
 .home-split--center { align-items: center; }
 .home-sec-p--flush { margin-top: 0; }
-.home-btn { margin-top: 28px; }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+.home-points--single { grid-template-columns: minmax(0, 1fr); }
 
 @media (max-width: 1024px) {
   .home-problems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
@@ -40,5 +41,5 @@
 
 @media (max-width: 760px) {
   .home-problems, .home-points, .home-split { grid-template-columns: minmax(0, 1fr); }
-  .home-btn { width: 100%; justify-content: center; }
+  .home-actions .btn { width: 100%; justify-content: center; }
 }

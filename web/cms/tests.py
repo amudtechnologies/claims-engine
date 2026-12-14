@@ -1,21 +1,11 @@
-from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
 from home.models import CompanyProfile
 
-from .models import Article, Category, Page, Redirect, Status
+from .models import Article, Category, Status
 from .sanitize import sanitize_html
-
-
-def make_page(slug="quienes-somos", **kwargs):
-    kwargs.setdefault("title", slug.title())
-    kwargs.setdefault("status", Status.PUBLISHED)
-    return Page.objects.create(slug=slug, **kwargs)
 
 
 def make_article(slug="guia", **kwargs):
@@ -53,102 +43,30 @@ class SanitizeTests(TestCase):
         self.assertNotIn("red", clean)
 
     def test_save_sanitizes_body(self):
-        page = make_page(body="<p>ok</p><script>bad()</script>")
-        page.refresh_from_db()
-        self.assertNotIn("script", page.body)
+        article = make_article(body="<p>ok</p><script>bad()</script>")
+        article.refresh_from_db()
+        self.assertNotIn("script", article.body)
 
 
-class PageTests(TestCase):
-    def test_published_page_is_served_and_draft_is_404(self):
-        make_page("quienes-somos", body="<p>Quiénes somos</p>")
-        make_page("borrador", status=Status.DRAFT)
-        self.assertContains(self.client.get("/quienes-somos/"), "Quiénes somos")
-        self.assertEqual(self.client.get("/borrador/").status_code, 404)
+class NoPagesTests(TestCase):
+    """D42: the CMS has no pages any more: no catch-all /<slug>/ route."""
 
-    def test_scheduled_page_is_not_public_yet(self):
-        make_page("futuro", published_at=timezone.now() + timedelta(days=1))
-        self.assertEqual(self.client.get("/futuro/").status_code, 404)
+    def test_unknown_slug_is_404(self):
+        self.assertEqual(self.client.get("/quienes-somos/").status_code, 404)
 
-    def test_staff_can_preview_draft_with_noindex(self):
-        User = get_user_model()
-        staff = User.objects.create_superuser("admin", "a@x.co", "pw")
-        make_page("borrador", status=Status.DRAFT)
-        self.client.force_login(staff)
-        response = self.client.get("/borrador/")
-        self.assertContains(response, "noindex")
-
-    def test_slug_unique_and_reserved(self):
-        make_page("uno")
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            make_page("uno")
-        with self.assertRaises(ValidationError):
-            Page(title="x", slug="radares").full_clean()
-
-    def test_does_not_shadow_fixed_routes(self):
+    def test_fixed_routes_still_served(self):
         self.assertEqual(self.client.get("/radares/").status_code, 301)
         self.assertEqual(self.client.get("/depositos-judiciales/").status_code, 200)
-
-    def test_slug_change_creates_301_and_avoids_chains(self):
-        page = make_page("viejo")
-        page.slug = "medio"
-        page.save()
-        page.slug = "nuevo"
-        page.save()
-        for old in ("/viejo/", "/medio/"):
-            response = self.client.get(old)
-            self.assertRedirects(
-                response, "/nuevo/", status_code=301, fetch_redirect_response=False
-            )
-        self.assertEqual(Redirect.objects.count(), 2)
-
-    def test_unpublish_removes_page_footer_and_sitemap(self):
-        page = make_page("legal", show_in_footer=True, footer_order=1)
-        self.assertContains(self.client.get("/"), 'href="/legal/"')
-        self.assertContains(self.client.get("/sitemap.xml"), "/legal/")
-        page.status = Status.DRAFT
-        page.save()
-        self.assertNotContains(self.client.get("/"), 'href="/legal/"')
-        self.assertNotContains(self.client.get("/sitemap.xml"), "/legal/")
-        self.assertEqual(self.client.get("/legal/").status_code, 404)
-
-    def test_deleted_page_is_404_and_gone_from_sitemap(self):
-        page = make_page("temporal")
-        page.delete()
-        self.assertEqual(self.client.get("/temporal/").status_code, 404)
-        self.assertNotContains(self.client.get("/sitemap.xml"), "/temporal/")
+        self.assertEqual(self.client.get("/nosotros/").status_code, 200)
 
 
 class FooterTests(TestCase):
-    def test_footer_respects_flag_and_order(self):
-        make_page("b-pagina", title="Segunda", show_in_footer=True, footer_order=20)
-        make_page("a-pagina", title="Primera", show_in_footer=True, footer_order=10)
-        make_page("oculta", title="Oculta", show_in_footer=False)
-        make_page("borrador", title="Borrador", show_in_footer=True, status=Status.DRAFT)
-        html = self.client.get("/").content.decode()
-        legal = html[html.index('<nav class="footer-legal"'):html.index("</footer>")]
-        self.assertLess(legal.index(">Primera<"), legal.index(">Segunda<"))
-        self.assertNotIn(">Oculta<", legal)
-        self.assertNotIn(">Borrador<", legal)
-
-    def test_company_column_lists_live_footer_pages_marked_column(self):
-        html = self.client.get("/").content.decode()
-        self.assertNotIn(">Compañía</h2>", html)  # no such page yet: no column
-        column_page = dict(show_in_footer=True, footer_column=True)
-        make_page("quienes-somos", title="Nosotros", footer_order=20, **column_page)
-        make_page("equipo", title="Equipo", footer_order=10, **column_page)
-        make_page("aviso", title="Legal", show_in_footer=True)
-        make_page("sin-footer", title="Fuera", footer_column=True)
-        make_page("pendiente", title="Borrador", status=Status.DRAFT, **column_page)
-        html = self.client.get("/").content.decode()
-        start = html.index('<nav class="footer-col" aria-label="Compañía">')
-        column = html[start:html.index("</nav>", start)]
-        self.assertLess(column.index(">Equipo<"), column.index(">Nosotros<"))
-        self.assertNotIn(">Legal<", column)
-        self.assertNotIn(">Fuera<", html)  # «columna» alone doesn't put it in the footer
-        self.assertNotIn(">Borrador<", column)
-        self.assertIn(">Legal<", html[html.index('<nav class="footer-legal"'):])
-
     def test_resources_column_links_the_articles_section(self):
+        # Only with a live article: none, or only drafts, means no column.
+        self.assertNotContains(self.client.get("/"), ">Recursos</h2>")
+        make_article("borrador", status=Status.DRAFT)
+        self.assertNotContains(self.client.get("/"), ">Recursos</h2>")
+        make_article("guia")
         html = self.client.get("/").content.decode()
         start = html.index('<nav class="footer-col" aria-label="Recursos">')
         column = html[start:html.index("</nav>", start)]
@@ -156,25 +74,16 @@ class FooterTests(TestCase):
         with self.settings(CMS_ARTICLES_ENABLED=False):
             self.assertNotIn(">Recursos</h2>", self.client.get("/").content.decode())
 
-    def test_no_company_menu_without_flagged_pages(self):
-        self.assertNotContains(self.client.get("/"), ">Compañía <svg")
-
-    def test_nav_lists_live_pages_flagged_for_the_menu(self):
-        make_page("segunda", title="Segunda", show_in_nav=True, nav_order=20)
-        make_page("primera", title="Primera", show_in_nav=True, nav_order=10)
-        make_page("solo-footer", title="Solo footer", show_in_footer=True)
-        make_page("borrador", title="Borrador", show_in_nav=True, status=Status.DRAFT)
-        html = self.client.get("/primera/").content.decode()
+    def test_company_menu_and_column_list_about(self):
+        html = self.client.get("/nosotros/").content.decode()
         start = html.index('<nav class="nav-links"')
         nav = html[start:html.index("</nav>", start)]
-        # A «Compañía» dropdown after «Soluciones», listing them in menu order.
         self.assertLess(nav.index(">Soluciones <"), nav.index(">Compañía <"))
-        self.assertLess(nav.index(">Primera<"), nav.index(">Segunda<"))
-        self.assertIn('href="/primera/" aria-current="page"', nav)
-        # «Compañía» only opens the panel; it doesn't open a page itself.
+        self.assertIn('href="/nosotros/" aria-current="page"', nav)
         self.assertIn('<button type="button" class="nav-dd-trigger is-active"', nav)
-        self.assertNotIn(">Solo footer<", nav)
-        self.assertNotIn(">Borrador<", nav)
+        start = html.index('<nav class="footer-col" aria-label="Compañía">')
+        column = html[start:html.index("</nav>", start)]
+        self.assertIn('<li><a href="/nosotros/">Nosotros</a></li>', column)
 
     def test_contact_column_lists_company_profile(self):
         CompanyProfile.objects.all().delete()
@@ -288,7 +197,9 @@ class ArticleTests(TestCase):
 
     def test_nav_resources_opens_the_articles(self):
         """The articles are under «Recursos», in the footer (D36) and the
-        top nav (D37)."""
+        top nav (D37), only while there is a live article."""
+        self.assertNotContains(self.client.get("/"), ">Recursos</a>")
+        make_article("guia")
         html = self.client.get("/").content.decode()
         nav = html[html.index('<header class="nav">'):html.index("</header>")]
         # D37: «Recursos», after «Soluciones», opens the articles.
@@ -341,10 +252,10 @@ class AdminPermissionTests(TestCase):
 
         User = get_user_model()
         editor = User.objects.create_user("ed", password="pw", is_staff=True)
-        codenames = ["add_page", "change_page", "view_page"]
+        codenames = ["add_article", "change_article", "view_article"]
         editor.user_permissions.set(Permission.objects.filter(codename__in=codenames))
         self.client.force_login(editor)
-        response = self.client.get(reverse("admin:cms_page_add"))
+        response = self.client.get(reverse("admin:cms_article_add"))
         self.assertEqual(response.status_code, 200)
         form_fields = response.context["adminform"].form.fields
         self.assertNotIn("status", form_fields)
@@ -352,9 +263,8 @@ class AdminPermissionTests(TestCase):
     def test_publisher_sees_status(self):
         admin_user = get_user_model().objects.create_superuser("root", "r@x.co", "pw")
         self.client.force_login(admin_user)
-        response = self.client.get(reverse("admin:cms_page_add"))
+        response = self.client.get(reverse("admin:cms_article_add"))
         self.assertIn("status", response.context["adminform"].form.fields)
-        self.assertEqual(self.client.get(reverse("admin:cms_article_add")).status_code, 200)
 
 
 class RobotsTests(TestCase):
@@ -400,13 +310,6 @@ class SeoLinkingTests(TestCase):
         Article.objects.all().delete()
         Category.objects.all().delete()
 
-    def test_page_description_falls_back_to_body(self):
-        make_page("metodologia", body="<p>Cómo procesamos <strong>fuentes oficiales</strong>.</p>")
-        response = self.client.get("/metodologia/")
-        self.assertContains(
-            response, 'name="description" content="Cómo procesamos fuentes oficiales."'
-        )
-
     def test_article_in_radar_category_links_to_radar_landing(self):
         cat = Category.objects.create(name="Depósitos judiciales", slug="depositos-judiciales")
         make_article("que-es").categories.add(cat)
@@ -436,10 +339,3 @@ class NotFoundTests(TestCase):
         self.assertContains(response, "No encontramos esta página", status_code=404)
         self.assertContains(response, "noindex", status_code=404)
         self.assertContains(response, 'action="/resultados/"', status_code=404)
-
-
-class LegalSlugTests(TestCase):
-    def test_legal_document_slugs_are_reserved(self):
-        for slug in ("terminos-y-condiciones", "politica-de-tratamiento-de-datos"):
-            with self.assertRaises(ValidationError):
-                Page(title="x", slug=slug).full_clean()

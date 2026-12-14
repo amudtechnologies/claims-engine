@@ -73,9 +73,13 @@ class HomeTests(TestCase):
         self.assertNotContains(response, 'name="description" content="Consulte gratis')
 
     def test_nav_and_footer(self):
-        """D35: no masthead, no «Inicio» (the logo goes home), no «Nosotros»;
+        """D35: no masthead, no «Inicio» (the logo goes home), «Nosotros» only
+        inside «Compañía» (D37/D41);
         «Soluciones» lists the active radars; the footer has the
-        Soluciones and Contacto columns; CMS pages flagged for it sit in the bottom bar."""
+        Soluciones, Compañía, Recursos (with a live article) and Contacto columns."""
+        from cms.models import Article
+
+        Article.objects.create(slug="guia", title="Guía", status="published")
         CompanyProfile.objects.get_or_create(
             defaults=dict(
                 name="Amud", nit="1", phone="", email="a@b.co", address="", description="d"
@@ -87,15 +91,34 @@ class HomeTests(TestCase):
         self.assertNotIn(">Inicio<", nav)
         self.assertIn("Soluciones", nav)
         self.assertIn('class="nav-dd-item" href="/depositos-judiciales/"', nav)
-        self.assertNotIn("Nosotros", nav)
+        self.assertIn('<span><strong>Nosotros</strong></span>', nav)
         footer = html[html.index('<footer class="footer">') : html.index("</footer>")]
-        # Soluciones, Recursos and Contacto; Compañía only with live pages.
-        self.assertEqual(footer.count('class="footer-col-title"'), 3)
+        # Soluciones, Compañía (always: Nosotros), Recursos and Contacto.
+        self.assertEqual(footer.count('class="footer-col-title"'), 4)
+        self.assertIn('<li><a href="/nosotros/">Nosotros</a></li>', footer)
         self.assertIn('<h2 class="footer-col-title">Recursos</h2>', footer)
         self.assertIn('<h2 class="footer-col-title">Soluciones</h2>', footer)
         self.assertIn('<h2 class="footer-col-title">Contacto</h2>', footer)
         self.assertIn('<li><a href="/depositos-judiciales/">Depósitos judiciales</a></li>', footer)
         self.assertIn('class="footer-cta"', footer)
+
+
+class AboutPageTests(TestCase):
+    """D41: «Nosotros» is home's own page, not a CMS page."""
+
+    def test_about_page(self):
+        response = self.client.get("/nosotros/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "home/about.html")
+        self.assertContains(response, "css/about.css")
+        self.assertContains(response, "<h1 id=\"about-title\"")
+        self.assertContains(response, "Qué es Amud")
+        self.assertContains(response, 'href="/#radares"')
+        # No commercial contact of its own (D31/D33): only the footer's.
+        self.assertNotContains(response, "Conversar con Amud")
+
+    def test_about_page_in_sitemap(self):
+        self.assertContains(self.client.get("/sitemap.xml"), "/nosotros/</loc>")
 
 
 class RadarRegistryTests(TestCase):
@@ -190,11 +213,19 @@ class ResultsTests(TestCase):
             },
         )
 
+    def test_about_section_links_to_the_about_page(self):
+        """D43: «Sobre Amud» is a pointer to /nosotros/, not a summary of it;
+        rigour and transparency live in the about page's principles."""
+        main = self.client.get("/").content.decode()
+        main = main[main.index("<main>") : main.index("</main>")]
+        self.assertIn('href="/nosotros/">Conocer a Amud', main)
+        self.assertNotIn("Rigor y transparencia", main)
+
     def test_about_contact_goes_to_the_footer(self):
         CompanyProfile.objects.create(name="Amud", nit="1", email="info@example.co")
         html = self.client.get("/").content.decode()
         main = html[html.index("<main>") : html.index("</main>")]
-        self.assertIn('href="#contacto">Contactar a Amud</a>', main)
+        self.assertIn('class="btn-link" href="#contacto">Contactar a Amud</a>', main)
         self.assertIn('id="contacto"', html)
         self.assertNotIn("wa.me/", main)
 

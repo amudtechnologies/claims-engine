@@ -16,7 +16,6 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap_xml"),
     path("", include("home.urls")),
     path("depositos-judiciales/", include("judicial_deposits.urls")),
-    # Last: contains the catch-all /<slug>/ route for CMS pages.
     path("", include("cms.urls")),
 ]
 

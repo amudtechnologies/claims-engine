@@ -77,19 +77,16 @@
             <a class="nav-dd-all" href="{% url 'home:index' %}#radares">Ver todas las soluciones <span aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
-        {# D37: «Compañía» lists the live pages flagged «mostrar en el menú». #}
-        {% if nav_pages %}
+        {# «Compañía»: «Nosotros» (D41). #}
+        {% url 'home:about' as about_url %}
         <div class="nav-dd">
-          <button type="button" class="nav-dd-trigger{% for nav_page in nav_pages %}{% if request.path == nav_page.get_absolute_url %} is-active{% endif %}{% endfor %}" aria-haspopup="true">Compañía <svg class="nav-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="nav-dd-trigger{% if request.path == about_url %} is-active{% endif %}" aria-haspopup="true">Compañía <svg class="nav-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="nav-dd-panel">
-            {% for nav_page in nav_pages %}
-            <a class="nav-dd-item" href="{{ nav_page.get_absolute_url }}"{% if request.path == nav_page.get_absolute_url %} aria-current="page"{% endif %}><span class="nav-dd-dot" aria-hidden="true"></span><span><strong>{{ nav_page.title }}</strong></span></a>
-            {% endfor %}
+            <a class="nav-dd-item" href="{{ about_url }}"{% if request.path == about_url %} aria-current="page"{% endif %}><span class="nav-dd-dot" aria-hidden="true"></span><span><strong>Nosotros</strong></span></a>
           </div>
         </div>
-        {% endif %}
         {# D37: «Recursos», like the footer column; opens the articles. #}
-        {% if articles_enabled %}<a href="{% url 'cms:article_list' %}"{% if active_nav == 'articles' %} class="is-active" aria-current="page"{% endif %}>Recursos</a>{% endif %}
+        {% if show_articles %}<a href="{% url 'cms:article_list' %}"{% if active_nav == 'articles' %} class="is-active" aria-current="page"{% endif %}>Recursos</a>{% endif %}
         {% if company_profile.email or company_profile.phone or company_profile.address %}<a href="#contacto">Contacto</a>{% endif %}
         <a href="{% url 'home:index' %}#buscar" class="btn btn-primary nav-drawer-cta">Consultar gratis</a>
       </nav>
@@ -131,15 +128,13 @@
         </ul>
       </nav>
       {% endif %}
-      {% if company_pages %}
       <nav class="footer-col" aria-label="Compañía">
         <h2 class="footer-col-title">Compañía</h2>
         <ul>
-          {% for company_page in company_pages %}<li><a href="{{ company_page.get_absolute_url }}">{{ company_page.title }}</a></li>{% endfor %}
+          <li><a href="{% url 'home:about' %}">Nosotros</a></li>
         </ul>
       </nav>
-      {% endif %}
-      {% if articles_enabled %}
+      {% if show_articles %}
       <nav class="footer-col" aria-label="Recursos">
         <h2 class="footer-col-title">Recursos</h2>
         <ul>
@@ -164,10 +159,9 @@
         <span class="footer-copy">© {% now "Y" %} Amud Technologies</span>
         <p class="footer-independence">Empresa privada e independiente. No pertenece al Estado ni a ninguna entidad pública.</p>
       </div>
-      {% if legal_documents or footer_pages %}
+      {% if legal_documents %}
       <nav class="footer-legal" aria-label="Documentos legales">
         {% for document in legal_documents %}<a href="{{ document.get_absolute_url }}">{{ document.display_title }}</a>{% endfor %}
-        {% for footer_page in footer_pages %}<a href="{{ footer_page.get_absolute_url }}">{{ footer_page.title }}</a>{% endfor %}
       </nav>
       {% endif %}
     </div>

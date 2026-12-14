@@ -103,25 +103,22 @@ multiple instances each keeps its own cache in sync independently. That's
 redundant S3 traffic, not a correctness problem, and matches this project's
 preference for no shared-state orchestration.
 
-## CMS (páginas, guías y radares)
+## CMS (artículos)
 
 Editorial content lives in the `cms` app and is managed from Django Admin
 (`/management/admin/`) — no code change or redeploy to add, edit, publish or
-remove content.
+remove content. The CMS has no pages (D42): «Nosotros» (`home/about.html`) and
+the legal texts (`home.LegalDocument`) belong to `home`.
 
-- **Páginas** (`/<slug>/`): institutional/legal/landing pages. "Mostrar en el
-  footer" + "orden en el footer" drive the footer links. Migration
-  `cms.0002_seed_draft_pages` creates *draft* placeholders (Nosotros, política
-  de datos, términos); the legal ones need counsel review before publishing.
 - **Artículos** (`/guias/<slug>/`, listing `/guias/`, categories
   `/guias/categoria/<slug>/`) with author, categories and SEO fields (cards show the start of the body).
-- Visibility: only `status = Publicado` with `published_at <= now` is public,
-  in the footer and in `/sitemap.xml`. Drafts 404 publicly; staff with change
+- Visibility: only `status = Publicado` with `published_at <= now` is public
+  and in `/sitemap.xml`; «Recursos» (nav and footer) shows only while one is. Drafts 404 publicly; staff with change
   permission can preview them (marked `noindex`). A future `published_at`
   schedules publication.
 - Changing the slug of published content creates a 301 `Redirect` automatically.
-- Permissions: `cms.publish_page` / `cms.publish_article` are required to change
-  status, publication date or footer placement; editors without them save drafts.
+- Permissions: `cms.publish_article` is required to change status or
+  publication date; editors without it save drafts.
 - Body HTML is sanitized on save (`cms/sanitize.py`, `nh3`); the editor
   (django-summernote, MIT) is attached only in `cms/admin.py`.
 - Media: production sets `MEDIA_S3_BUCKET` (`amud-technologies-media`, private, all

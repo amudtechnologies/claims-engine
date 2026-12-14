@@ -1,37 +1,16 @@
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 
-from .models import Page
-
-
-def _live_pages(in_column: bool):
-    return list(
-        Page.objects.live()
-        .filter(show_in_footer=True, footer_column=in_column)
-        .order_by("footer_order", "title")
-        .only("title", "slug")
-    )
+from .models import Article
 
 
-def _nav_pages():
-    return list(
-        Page.objects.live()
-        .filter(show_in_nav=True)
-        .order_by("nav_order", "title")
-        .only("title", "slug")
-    )
+def _has_live_articles() -> bool:
+    return settings.CMS_ARTICLES_ENABLED and Article.objects.live().exists()
 
 
-def footer_pages(request):
-    """Live pages flagged for the footer, in admin-configured order (D36):
-    those marked «columna» in the «Compañía» column (`company_pages`), the
-    rest in the bottom bar (`footer_pages`); and, separately, those flagged
-    «mostrar en el menú» for the top nav (`nav_pages`). Fetched lazily so pages that never
-    render the footer don't pay for the queries."""
-    from django.utils.functional import SimpleLazyObject
-
-    return {
-        "nav_pages": SimpleLazyObject(_nav_pages),
-        "company_pages": SimpleLazyObject(lambda: _live_pages(in_column=True)),
-        "articles_enabled": settings.CMS_ARTICLES_ENABLED,
-        "footer_pages": SimpleLazyObject(lambda: _live_pages(in_column=False)),
-    }
+def articles(request):
+    """`show_articles`: the articles section is on *and* has at least one
+    live article. Gates base.html's nav «Recursos», the footer column of the
+    same name and the 404's link, so none leads to an empty list. Lazy:
+    pages that never ask don't pay for the query."""
+    return {"show_articles": SimpleLazyObject(_has_live_articles)}

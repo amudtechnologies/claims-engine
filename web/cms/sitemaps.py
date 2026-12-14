@@ -4,13 +4,13 @@ from django.urls import reverse
 from home import radars
 from home.models import LegalDocument
 
-from .models import Article, Category, Page
+from .models import Article, Category
 
 
 class StaticSitemap(Sitemap):
 
     def items(self):
-        items = [("home:index", 1.0, "weekly")]
+        items = [("home:index", 1.0, "weekly"), ("home:about", 0.6, "monthly")]
         # Each active radar's landing page comes from its own registration.
         items += [(r.landing_url_name, 0.9, "weekly") for r in radars.all_radars() if r.is_active]
         if settings.CMS_ARTICLES_ENABLED and Article.objects.live().exists():
@@ -25,16 +25,6 @@ class StaticSitemap(Sitemap):
 
     def changefreq(self, item):
         return item[2]
-
-
-class PageSitemap(Sitemap):
-    priority = 0.5
-
-    def items(self):
-        return Page.objects.live()
-
-    def lastmod(self, obj):
-        return obj.updated_at
 
 
 class LegalDocumentSitemap(Sitemap):
@@ -65,6 +55,6 @@ class CategorySitemap(Sitemap):
         return Category.objects.filter(is_active=True, pk__in=live)
 
 
-sitemaps = {"static": StaticSitemap, "pages": PageSitemap, "legal": LegalDocumentSitemap}
+sitemaps = {"static": StaticSitemap, "legal": LegalDocumentSitemap}
 if settings.CMS_ARTICLES_ENABLED:
     sitemaps |= {"articles": ArticleSitemap, "categories": CategorySitemap}

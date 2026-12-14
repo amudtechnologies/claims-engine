@@ -11,7 +11,7 @@ from django.utils.html import strip_tags
 from django.utils.text import Truncator
 from home import radars
 
-from .models import Article, Category, Page, Redirect
+from .models import Article, Category, Redirect
 
 ARTICLES_PER_PAGE = 9
 
@@ -52,23 +52,6 @@ def _get_live_or_redirect(request, model, slug):
         if redirect:
             return None, HttpResponsePermanentRedirect(redirect.new_path)
     raise Http404
-
-
-def page_detail(request, slug):
-    page, redirect = _get_live_or_redirect(request, Page, slug)
-    if redirect:
-        return redirect
-    return render(
-        request,
-        "cms/page_detail.html",
-        {
-            "page": page,
-            "page_title": f"{page.seo_title} — Amud Technologies",
-            "page_description": page.meta_description or _summary(page.body),
-            "crumbs": [("Inicio", reverse("home:index")), (page.title, None)],
-            "is_preview": not page.is_live,
-        },
-    )
 
 
 def article_detail(request, slug):
