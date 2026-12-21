@@ -498,3 +498,42 @@ a.radar-card:hover .jdc-go span { transform: translateX(3px); }
   .jdl-claim > div { padding: 20px; }
   .jdl-faq { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* LIGHT THEME (D45): the landing's hero on the light ground; the claim
+   section says the visitor can claim directly, then what Amud adds. */
+.jdl-badge--dark { background: var(--mint); color: var(--teal-ink); }
+.jdl-badge--muted { background: #eef1f5; color: var(--ink-soft); }
+.jdl-hero .jdl-label { color: var(--teal-ink); }
+.jdl-search-row { border: 1px solid var(--hair-strong); border-radius: 16px; box-shadow: 0 8px 24px rgba(23, 43, 66, 0.07); }
+.jdl-search-row:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(41, 174, 157, 0.14), 0 8px 24px rgba(23, 43, 66, 0.08); }
+.jdl-search-input:focus-visible { outline: none; }
+.jdl-search-btn:hover { background: #23a091; }
+.jdl-search-btn:focus-visible { outline: 2px solid var(--navy); }
+.jdl-search-meta li { padding: 4px 11px; border-radius: 999px; background: var(--mint); color: var(--teal-ink); font-weight: 500; }
+.jdl-search-meta li:last-child { padding: 4px 0; background: none; color: var(--ink-soft); font-weight: 400; }
+.jdl-search-meta svg { display: none; }
+.jdl-now { background: var(--white); border-color: var(--hair-strong); box-shadow: 0 8px 24px rgba(23, 43, 66, 0.05); }
+.jdl-segs span.is-elapsed { background: #dfe5ec; }
+.jdl-sec--panel { background: var(--white); }
+.jdl-tl li::after { background: var(--white); }
+
+.jdl-claim { display: flex; gap: 48px; align-items: flex-start; }
+.jdl-claim > div { padding: 0; border: 0; border-radius: 0; background: none; }
+.jdl-claim-copy { flex: 1 1 0; min-width: 0; }
+.jdl-claim-copy .jdl-h2 { margin-top: 14px; }
+.jdl-claim-copy p:not(.jdl-label) { margin: 16px 0 0; max-width: 36em; font-size: 1.02rem; line-height: 1.65; color: var(--ink-soft); }
+.jdl-claim > .jdl-claim-amud { flex: 1 1 440px; min-width: 0; padding: 28px 30px; border-radius: 16px; background: var(--mint); }
+.jdl-claim h3 { margin: 0; font-size: 1.25rem; }
+.jdl-claim-amud p { margin: 10px 0 0; font-size: 0.95rem; line-height: 1.65; color: var(--ink-soft); }
+.btn.jdl-contact { margin-top: 20px; border-color: rgba(23, 43, 66, 0.4); background: transparent; }
+.btn.jdl-contact:hover { background: transparent; color: var(--ink); border-color: var(--ink); }
+.jdl-claim-note { display: flex; align-items: center; gap: 10px; margin: 32px 0 0; font-size: 0.88rem; color: var(--ink-soft); }
+.jdl-claim-note svg { flex: none; color: var(--teal-ink); }
+@media (max-width: 900px) {
+  .jdl-claim { flex-direction: column; gap: 24px; }
+  .jdl-claim > .jdl-claim-amud { flex: none; width: 100%; padding: 22px; }
+}
+.jdl-hero { background: transparent; color: var(--ink); }
+.jdl-claim-copy { flex: 1 1 420px; }
+.jdl-claim > .jdl-claim-amud { flex: 1 1 420px; }

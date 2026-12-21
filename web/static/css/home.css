@@ -1,45 +1,41 @@
-/* HOME — sections built on the tokens in site.css */
+/* HOME (D45) — the search, centred, and nothing else. */
 
-.hero-search { margin-bottom: 28px; }
-.hero .search-form { max-width: 520px; padding: 8px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--hair-on-navy); border-radius: var(--r-md); }
-.hero .search-form-input { border: 0; height: 48px; }
-.hero .search-form-btn { height: 48px; }
-.hero .search-progress { bottom: -14px; }
-
-/* Home sections (D33): solutions, the problem, what we do, about, trust. */
-.home-sec { padding: clamp(56px, 7vw, 88px) 0; }
-.home-sec--panel { background: var(--panel); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
-.home-sec--navy { background: var(--navy); color: var(--on-navy); }
-.home-sec--navy .eyebrow { color: var(--teal); }
-.home-sec--navy .home-h2 { color: var(--on-navy); }
-.home-sec--navy .home-sec-p, .home-sec--navy .home-points p { color: var(--on-navy-soft); }
-.home-sec--navy .home-points li { border-top-color: var(--hair-on-navy); }
-.home-sec-head { max-width: 46em; margin-bottom: 36px; }
-.home-sec-head .eyebrow, .home-split .eyebrow { margin-bottom: 12px; }
-.home-h2 { margin: 0; font-size: clamp(1.45rem, 1.6vw + 0.9rem, 1.9rem); line-height: 1.22; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
-.home-sec-p { margin: 12px 0 0; font-size: 1rem; line-height: 1.6; color: var(--ink-soft); }
-.radars-index .radar-list { margin-bottom: 0; }
-.home-problems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.home-problems li { padding-top: 22px; border-top: 2px solid var(--ink); }
-.home-problems h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
-.home-points-n { display: block; margin-bottom: 6px; font-size: 0.85rem; font-weight: 700; color: var(--teal-ink); }
-.home-sec--navy .home-points-n { color: var(--teal); }
-.home-points h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
-.home-problems p, .home-points p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); }
-
-.home-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 72px; align-items: start; }
-.home-points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
-.home-points li { padding: 20px 0; border-top: 1px solid var(--hair-strong); }
-.home-split--center { align-items: center; }
-.home-sec-p--flush { margin-top: 0; }
-.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
-.home-points--single { grid-template-columns: minmax(0, 1fr); }
-
-@media (max-width: 1024px) {
-  .home-problems { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
-}
+.home-search { position: relative; overflow: hidden; display: flex; align-items: center; min-height: calc(100vh - 190px); min-height: calc(100svh - 190px); padding-top: clamp(48px, 8vh, 96px); padding-bottom: clamp(96px, 14vh, 160px); }
+.home-search-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+.home-title { margin: 0; max-width: 16em; font-size: clamp(2rem, 3.2vw + 0.8rem, 3.3rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.home-lede { margin: 16px 0 0; font-size: clamp(1.02rem, 0.4vw + 0.95rem, 1.2rem); line-height: 1.55; color: var(--ink-soft); }
+.home-search .hero-search { width: 100%; max-width: 640px; margin: 36px 0 0; }
+.home-search .search-form { max-width: none; padding: 8px; border-radius: 16px; }
+.home-search .search-form-input { border: 0; height: 54px; font-size: 1.1rem; background: transparent; }
+.home-search .search-form-input:focus-visible { box-shadow: none; }
+.home-search .search-form:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(41, 174, 157, 0.14), 0 8px 24px rgba(23, 43, 66, 0.08); }
+.home-search .search-form-btn { height: 54px; padding: 0 28px; border-radius: 10px; font-size: 1rem; }
+.home-search .search-progress { bottom: -14px; }
+.home-search .search-form-meta, .home-search .search-consent { justify-content: center; }
+.home-search .search-form-meta li { padding: 4px 11px; border-radius: 999px; background: var(--mint); color: var(--teal-ink); font-weight: 500; }
+.home-search .search-form-meta li:last-child { padding: 4px 0; background: none; color: var(--ink-soft); font-weight: 400; }
+.home-search .search-form-meta svg { display: none; }
+.home-more { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 640px; margin-top: 44px; font-size: 0.92rem; font-weight: 600; }
+.home-more > span { flex: 1; height: 1px; background: var(--hair); }
+.home-more a { color: var(--teal-ink); }
+.home-more a:hover { color: var(--ink); }
+.home-ring { position: absolute; left: 50%; top: 50%; width: 980px; height: 980px; transform: translate(-50%, -54%); color: rgba(23, 43, 66, 0.07); pointer-events: none; }
+.home-ring-dot { fill: var(--teal); opacity: 0.55; }
+.home-lines { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 220px; pointer-events: none; }
 
 @media (max-width: 760px) {
-  .home-problems, .home-points, .home-split { grid-template-columns: minmax(0, 1fr); }
-  .home-actions .btn { width: 100%; justify-content: center; }
+  .home-search { min-height: 0; }
+  .home-ring { width: 640px; height: 640px; }
+  .home-search .search-form { padding: 6px; }
+  .home-search .search-form-input, .home-search .search-form-btn { height: 50px; }
+  .home-search .search-form-meta { justify-content: flex-start; }
+  .home-search .search-consent { justify-content: flex-start; text-align: left; }
 }
+
+/* Sections shared with «Nosotros» (about.css builds on these). */
+.home-sec { padding: clamp(56px, 7vw, 88px) 0; }
+.home-sec--panel { background: var(--white); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.home-sec-head { max-width: 46em; margin-bottom: 36px; }
+.home-sec-head .eyebrow { margin-bottom: 14px; }
+.home-h2 { margin: 0; font-size: clamp(1.5rem, 1.6vw + 0.95rem, 2.1rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+.home-sec-p { margin: 12px 0 0; font-size: 1.02rem; line-height: 1.6; color: var(--ink-soft); }

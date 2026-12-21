@@ -26,7 +26,7 @@ ITEMS = (
     ),
     (
         "Información estructurada y consulta gratuita",
-        "Presentamos los depósitos por identificación, juzgado y periodo. "
+        "Presentamos los depósitos por identificación, despacho y periodo. "
         "La consulta es gratuita.",
     ),
     (

@@ -37,21 +37,25 @@ def index(request):
             "derechos económicos para facilitar su recuperación. Consulta gratuita "
             "por NIT o cédula."
         ),
-        # The "Radares" section (#radares): one card per registered radar.
-        # Only active radars are shown — no "En desarrollo" placeholders.
-        "radars": [
-            (spec, spec.card_stats() if spec.card_stats else [])
-            for spec in radars.all_radars()
-            if spec.is_active
-        ],
     }
+    # D45: the home is the search alone; the radars are on «Nosotros».
     return render(request, "home/index.html", context)
 
 
+def _active_radar_cards():
+    """One card per active radar, with its figures — no "En desarrollo"
+    placeholders. Shown in «Nosotros»'s «Nuestras soluciones» (D45)."""
+    return [
+        (spec, spec.card_stats() if spec.card_stats else [])
+        for spec in radars.all_radars()
+        if spec.is_active
+    ]
+
+
 def radares(request):
-    """The radar index used to be its own page; it is now the #radares
-    section of the home page. Kept as a permanent redirect for old links."""
-    return redirect(reverse("home:index") + "#radares", permanent=True)
+    """The radar index used to be its own page; it is now «Nosotros»'s
+    «Nuestras soluciones» (D45). Kept as a permanent redirect for old links."""
+    return redirect(reverse("home:about") + "#soluciones", permanent=True)
 
 
 @limit_searches
@@ -109,11 +113,12 @@ def about(request):
         "home/about.html",
         {
             "active_nav": "about",
+            "radars": _active_radar_cards(),
             "page_title": "Nosotros — Amud Technologies",
             "page_description": (
-                "Amud Technologies, plataforma de inteligencia patrimonial: "
-                "identificamos dinero, activos y derechos económicos en información "
-                "dispersa y facilitamos su recuperación."
+                "Amud Technologies monitorea, identifica, analiza y gestiona "
+                "derechos económicos: sus soluciones, los problemas que resuelve "
+                "y cómo trabaja."
             ),
         },
     )

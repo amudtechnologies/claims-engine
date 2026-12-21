@@ -31,36 +31,23 @@ class HomeTests(TestCase):
         self.assertContains(response, 'action="/resultados/"')
         self.assertContains(
             response,
-            '<h1><span class="accent-word">Inteligencia patrimonial</span> para detectar '
-            '<span class="accent-word">dinero, activos y derechos económicos</span></h1>',
+            '<h1 id="home-title" class="home-title serif">'
+            "Identifique recursos que podrían pertenecerle</h1>",
         )
+        self.assertContains(response, "Explore las posibilidades de recuperarlos.")
         self.assertNotContains(response, "Radar de acreencias")
 
-    def test_home_sections_in_order(self):
-        """D33: solutions (radars), the problem, what we do, about, trust, then the closing
-        search to /resultados/ — no commercial contact, nothing deposit-specific
-        outside the radar card."""
+    def test_home_is_only_the_search(self):
+        """D45: the home is the search and a link to «Nosotros»; solutions,
+        problems and who Amud is live there. No contact in the page body."""
         html = self.client.get("/").content.decode()
-        markers = [
-            "Nuestras soluciones",
-            "El dinero, los activos y los derechos económicos que no se identifican a tiempo",
-            "Identificamos dinero, activos y derechos económicos para facilitar su recuperación",
-            "Tecnología propia al servicio de la recuperación patrimonial",
-            "Información tratada con rigor y responsabilidad",
-            "Consultar un número de identificación",
-        ]
-        positions = [html.index(m) for m in markers]
-        self.assertEqual(positions, sorted(positions))
         main = html[html.index("<main>") : html.index("</main>")]
-        # «Sobre Amud» points down to the footer's «Contacto» column, shown only
-        # when that column is (no contact details here, so neither is).
-        self.assertNotIn("Contactar a Amud", main)
-        self.assertNotIn("wa.me/", main)
-        self.assertNotIn("fuentes oficiales", main)
-        self.assertNotIn("data-search-scope", main)
-        # Two searches on the page, two distinct field ids.
+        self.assertEqual(main.count("<form"), 1)
         self.assertEqual(main.count('id="document-number"'), 1)
-        self.assertEqual(main.count('id="search-again-number"'), 1)
+        self.assertIn('href="/nosotros/">Conozca Amud', main)
+        for gone in ("Nuestras soluciones", 'id="radares"', "Privacidad y confianza", "wa.me/"):
+            self.assertNotIn(gone, main)
+        self.assertNotIn("data-search-scope", main)
 
     def test_home_carries_company_concept_and_site_schema(self):
         response = self.client.get("/")
@@ -73,34 +60,43 @@ class HomeTests(TestCase):
         self.assertNotContains(response, 'name="description" content="Consulte gratis')
 
     def test_nav_and_footer(self):
-        """D35: no masthead, no «Inicio» (the logo goes home), «Nosotros» only
-        inside «Compañía» (D37/D41);
-        «Soluciones» lists the active radars; the footer has the
-        Soluciones, Compañía, Recursos (with a live article) and Contacto columns."""
+        """D45: Consultar · Nosotros · Soluciones (the active radars); the
+        footer closes with a statement and the WhatsApp contact (D36), then
+        the independence line and the site's links."""
         from cms.models import Article
 
         Article.objects.create(slug="guia", title="Guía", status="published")
         CompanyProfile.objects.get_or_create(
             defaults=dict(
-                name="Amud", nit="1", phone="", email="a@b.co", address="", description="d"
+                name="Amud",
+                nit="1",
+                phone="3001234567",
+                email="a@b.co",
+                address="",
+                description="d",
             )
         )
         html = self.client.get("/").content.decode()
         nav = html[html.index('<header class="nav">') : html.index("</header>")]
         self.assertNotIn("masthead", html)
         self.assertNotIn(">Inicio<", nav)
-        self.assertIn("Soluciones", nav)
+        self.assertLess(nav.index(">Consultar<"), nav.index(">Nosotros<"))
+        self.assertLess(nav.index(">Nosotros<"), nav.index("Soluciones"))
+        self.assertIn('<a href="/" class="is-active" aria-current="page">Consultar</a>', nav)
         self.assertIn('class="nav-dd-item" href="/depositos-judiciales/"', nav)
-        self.assertIn('<span><strong>Nosotros</strong></span>', nav)
+        self.assertIn('href="/nosotros/#soluciones"', nav)
+        for gone in ("Compañía", "Recursos", "Consultar gratis"):
+            self.assertNotIn(gone, nav)
         footer = html[html.index('<footer class="footer">') : html.index("</footer>")]
-        # Soluciones, Compañía (always: Nosotros), Recursos and Contacto.
-        self.assertEqual(footer.count('class="footer-col-title"'), 4)
-        self.assertIn('<li><a href="/nosotros/">Nosotros</a></li>', footer)
-        self.assertIn('<h2 class="footer-col-title">Recursos</h2>', footer)
-        self.assertIn('<h2 class="footer-col-title">Soluciones</h2>', footer)
-        self.assertIn('<h2 class="footer-col-title">Contacto</h2>', footer)
-        self.assertIn('<li><a href="/depositos-judiciales/">Depósitos judiciales</a></li>', footer)
-        self.assertIn('class="footer-cta"', footer)
+        self.assertIn("No deje que sus derechos económicos queden sin reclamar", footer)
+        self.assertIn('class="btn footer-contact-btn" href="https://wa.me/573001234567', footer)
+        self.assertIn(
+            "Empresa privada e independiente. No pertenece al Estado ni está vinculada "
+            "a ninguna entidad gubernamental.",
+            footer,
+        )
+        self.assertIn('<a href="/guias/">Artículos</a>', footer)
+        self.assertIn('href="mailto:a@b.co"', footer)
 
 
 class AboutPageTests(TestCase):
@@ -111,11 +107,22 @@ class AboutPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "home/about.html")
         self.assertContains(response, "css/about.css")
-        self.assertContains(response, "<h1 id=\"about-title\"")
-        self.assertContains(response, "Qué es Amud")
-        self.assertContains(response, 'href="/#radares"')
-        # No commercial contact of its own (D31/D33): only the footer's.
-        self.assertNotContains(response, "Conversar con Amud")
+        self.assertContains(response, '<h1 id="about-title"')
+        html = response.content.decode()
+        main = html[html.index("<main>") : html.index("</main>")]
+        # D45: who Amud is, its solutions, the problems, the four layers, a search.
+        markers = [
+            "Monitoreamos, identificamos, analizamos y gestionamos derechos económicos",
+            "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.",
+            'id="soluciones"',
+            "Derechos económicos que se pierden por falta de información y de gestión",
+            "Cuatro capas de una misma operación",
+            'action="/resultados/"',
+        ]
+        positions = [main.index(m) for m in markers]
+        self.assertEqual(positions, sorted(positions))
+        # No commercial contact in the page body: only the footer's (D36).
+        self.assertNotIn("Conversar con Amud", main)
 
     def test_about_page_in_sitemap(self):
         self.assertContains(self.client.get("/sitemap.xml"), "/nosotros/</loc>")
@@ -127,9 +134,9 @@ class RadarRegistryTests(TestCase):
         self.assertTrue(spec.is_active)
         self.assertEqual(spec.landing_url_name, "judicial_deposits:index")
 
-    def test_home_radars_section_lists_active_radars(self):
-        response = self.client.get("/")
-        self.assertContains(response, 'id="radares"')
+    def test_about_radars_section_lists_active_radars(self):
+        response = self.client.get("/nosotros/")
+        self.assertContains(response, 'id="soluciones"')
         # The radar draws its own card (D33): title, what the money is, the
         # legal terms and its figures, with its own stylesheet.
         self.assertContains(response, "Depósitos judiciales")
@@ -143,17 +150,19 @@ class RadarRegistryTests(TestCase):
         self.assertNotContains(response, "Consultar mi NIT o cédula")
         self.assertNotContains(response, "Compact version")  # template comment never leaks
         self.assertContains(response, "css/judicial_deposits.css")
-        # Nav and footer scroll to the section instead of opening a page.
-        self.assertContains(response, 'href="/#radares"', count=2)
+        # The nav's «Soluciones» and «Ver todas las soluciones» open the section.
+        self.assertContains(response, 'href="/nosotros/#soluciones"', count=2)
 
-    def test_radares_url_redirects_to_home_section(self):
+    def test_radares_url_redirects_to_the_solutions_section(self):
         response = self.client.get("/radares/")
-        self.assertRedirects(response, "/#radares", status_code=301, fetch_redirect_response=False)
+        self.assertRedirects(
+            response, "/nosotros/#soluciones", status_code=301, fetch_redirect_response=False
+        )
 
     def test_in_development_radar_not_listed(self):
         with mock.patch.dict(radars._REGISTRY, clear=False):
             radars.register(fake_spec())
-            response = self.client.get("/")
+            response = self.client.get("/nosotros/")
         self.assertNotContains(response, "Radar X")
         self.assertNotContains(response, "En desarrollo")
 
@@ -212,22 +221,6 @@ class ResultsTests(TestCase):
                 "first_appearance": first_appearance,
             },
         )
-
-    def test_about_section_links_to_the_about_page(self):
-        """D43: «Sobre Amud» is a pointer to /nosotros/, not a summary of it;
-        rigour and transparency live in the about page's principles."""
-        main = self.client.get("/").content.decode()
-        main = main[main.index("<main>") : main.index("</main>")]
-        self.assertIn('href="/nosotros/">Conocer a Amud', main)
-        self.assertNotIn("Rigor y transparencia", main)
-
-    def test_about_contact_goes_to_the_footer(self):
-        CompanyProfile.objects.create(name="Amud", nit="1", email="info@example.co")
-        html = self.client.get("/").content.decode()
-        main = html[html.index("<main>") : html.index("</main>")]
-        self.assertIn('class="btn-link" href="#contacto">Contactar a Amud</a>', main)
-        self.assertIn('id="contacto"', html)
-        self.assertNotIn("wa.me/", main)
 
     def test_results_render_each_radars_own_row(self):
         CompanyProfile.objects.create(

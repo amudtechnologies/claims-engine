@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-12-13.
+Last updated: 2026-12-20.
 
 ---
 
@@ -549,6 +549,60 @@ deposits; we verify which ones are yours," never "this money is yours."
   «Nosotros»'s principles. «Nosotros» keeps who Amud is and is not, the
   problem from the information's side, method, capabilities, approach and
   principles; nothing moved from it to the home.
+
+- **D44.** (2026-12-13) First prospect list, at the user's request: legal
+  entities likely to appear in 2027-1, from the published history (D04's
+  ground truth, now used to pick whom to approach). Scope: legal entities
+  only — RUES `legal_entity`, or unclassified with a company NIT's shape
+  (D40's rule) — never natural persons (D24 stands). Criterion: 4 or 5 of
+  the last 5 publications, or 100+ deposits in them; ranked by expected
+  value (backtested reappearance rate × average value per appearance). An
+  internal analysis file (`web/var/`, not versioned, not served), not a
+  `marts` table or a web feature. How and whether these companies are
+  approached is a separate decision (outreach is still out of scope).
+
+- **D45.** (2026-12-20) Site redesign, iterated on a design canvas («con
+  color» variant) and implemented at the user's request. Supersedes D33's
+  home structure and D43's home/«Nosotros» split, and D35/D37's nav. What
+  changed:
+  - **Light theme.** The navy bands (home hero, landing hero, results
+    header, footer) are gone: the site sits on #F7F8FA with an ambient
+    white / pale blue / mint gradient; navy #172B42, teal #29AE9D (text
+    #1A7D70), mint #E4F4F0 and pale blue #E8F1F8 surfaces. Eyebrows are
+    sentence-case mint pills; headings never end in a period.
+  - **Home = the search, nothing else.** «Identifique recursos que podrían
+    pertenecerle» / «Explore las posibilidades de recuperarlos.», the
+    search to `/resultados/`, its hint pills and consent, and «Conozca
+    Amud →» to `/nosotros/`. No solutions, problems, about or trust
+    sections; no contact in the body.
+  - **«Nosotros» carries the company:** «Quiénes somos» («Monitoreamos,
+    identificamos, analizamos y gestionamos derechos económicos», paragraph,
+    the independence notice), «Nuestras soluciones» (`#soluciones`, the
+    radar cards — `/radares/` now redirects here), «Problemas que
+    resolvemos» (four), «Cuatro capas de una misma operación» (Monitoreo,
+    Identificación, Análisis, Gestión) and the search. The old method,
+    capabilities, approach and principles sections are gone.
+  - **Nav:** Consultar · Nosotros · Soluciones (the radars dropdown). No
+    «Compañía», «Recursos», «Contacto» or «Consultar gratis» button.
+  - **Footer:** «No deje que sus derechos económicos queden sin reclamar»
+    with «Conversar con Amud» (D36's WhatsApp, only when the profile has a
+    phone) — left out on `/resultados/` and the detail page, which end in
+    their own search —, then © with the one independence text used
+    everywhere («Empresa privada e independiente. No pertenece al Estado ni
+    está vinculada a ninguna entidad gubernamental.») and the links
+    (Consultar, legal documents, Artículos, email).
+  - **Landing:** «Lo que muestra la consulta» removed; D32's «Por su cuenta /
+    Con Amud» comparison replaced by «Puede reclamar sus derechos
+    directamente y sin costo» (no need for Amud or any intermediary) and a
+    mint «¿Qué aporta Amud?» box with the landing's one «Conversar con
+    Amud», then the independence line. Its search button reads «Consultar».
+  - **Copy:** «despacho», never «juzgado», outside a court's own name,
+    across the landing, detail page, services and radar card.
+  Not changed: `/resultados/` and the detail page's structure, masking,
+  rate limit, consent, nothing stored. Open: the layers promise analysis
+  (metrics, portfolio view) and monitoring «anticipada» — never automatic
+  or with alerts (D30/D31); «sin costo» means no fee for claiming directly,
+  not that the procedure has no expenses.
 
 ### Architecture
 

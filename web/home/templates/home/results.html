@@ -10,6 +10,9 @@
   {% for spec, match in matches %}{% if spec.stylesheet %}<link rel="stylesheet" href="{% static spec.stylesheet %}">{% endif %}{% endfor %}
 {% endblock %}
 
+{# D45: per-query pages end in their own search, without the footer's closing statement. #}
+{% block footer_lead %}{% endblock %}
+
 {% block content %}
 {% comment %}All radars' results (D34). The shared copy here never describes one radar: each radar draws its own card (`spec.results_row_template`); only radars with a finding are listed.{% endcomment %}
 

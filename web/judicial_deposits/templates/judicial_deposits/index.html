@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-{# The radar's landing (D32), reviewed on a design canvas first: its own search and the latest publication; what the search shows; the legal timeline; the corpus figures; claiming directly or with Amud (the page's one contact); questions; a closing search, this radar or every radar. #}
+{# The radar's landing (D32, D45), reviewed on a design canvas first: its own search and the latest publication; the legal timeline; the corpus figures; claiming directly, and what Amud adds (the page's one contact); questions; a closing search, this radar or every radar. #}
 
 <section class="jdl-hero" aria-labelledby="jdl-title">
   <div class="wrap jdl-hero-inner">
@@ -37,14 +37,14 @@
       <h2 id="jdl-now-title" class="jdl-now-title"><span class="visually-hidden">{% if latest_claimable %}Periodo vigente{% else %}Último periodo{% endif %} </span>{{ latest.period }}</h2>
       <dl class="jdl-now-figs mono">
         <div><dt>Depósitos</dt><dd>{{ latest.deposit_count|es_co_number }}</dd></div>
-        <div><dt>Juzgados o despachos</dt><dd>{{ latest.court_count|es_co_number }}</dd></div>
+        <div><dt>Despachos</dt><dd>{{ latest.court_count|es_co_number }}</dd></div>
         <div class="jdl-wide"><dt>Valor</dt><dd>{{ latest.amount_cop|cop }}</dd></div>
       </dl>
       {% if latest_claimable %}
         <div class="jdl-win">
           <div class="jdl-win-t"><span>Plazo de reclamo</span><span class="mono"><strong>{{ latest_days_left }}</strong> {% if window_segments %}de {{ window_days }} días hábiles{% elif latest_days_left == 1 %}día hábil{% else %}días hábiles{% endif %}</span></div>
           {% if window_segments %}<span class="jdl-segs" aria-hidden="true">{% for elapsed in window_segments %}<span{% if elapsed %} class="is-elapsed"{% endif %}></span>{% endfor %}</span>{% endif %}
-          <p class="jdl-win-s">Hasta el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>, ante el juzgado que conoció el proceso.</p>
+          <p class="jdl-win-s">Hasta el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>, ante el despacho que conoció el proceso.</p>
         </div>
       {% elif latest_window %}
         <div class="jdl-win"><p class="jdl-win-s">El término para reclamar los depósitos de este periodo venció el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>.</p></div>
@@ -54,21 +54,11 @@
   </div>
 </section>
 
-<section class="jdl-shows" aria-labelledby="jdl-shows-title">
-  <div class="wrap jdl-shows-inner">
-    <h2 id="jdl-shows-title">Lo que muestra la consulta</h2>
-    <div><h3>El periodo vigente</h3><p>Si el número figura en el periodo vigente y los días hábiles restantes para reclamar.</p></div>
-    <div><h3>Valor y juzgados</h3><p>El valor y el despacho de cada depósito asociado al número.</p></div>
-    <div><h3>Calidad procesal</h3><p>Demandante o demandado, según la información disponible.</p></div>
-    <div><h3>Periodos anteriores</h3><p>Los depósitos identificados desde 2018 y su evolución.</p></div>
-  </div>
-</section>
-
 <section class="jdl-sec jdl-sec--panel" id="plazo" aria-labelledby="jdl-tl-title">
   <div class="wrap">
     <div class="jdl-sec-head">
       <div><p class="jdl-label">Marco legal</p><h2 id="jdl-tl-title" class="jdl-h2 serif">De la terminación del proceso a la prescripción</h2></div>
-      <p class="jdl-sec-p">Cuando un depósito permanece sin reclamar durante el término legal, la Rama Judicial lo incluye en el inventario de depósitos susceptibles de prescripción. A partir de su publicación, el titular dispone de 20 días hábiles para presentar la reclamación ante el juzgado del proceso.</p>
+      <p class="jdl-sec-p">Cuando un depósito permanece sin reclamar durante el término legal, la Rama Judicial lo incluye en el inventario de depósitos susceptibles de prescripción. A partir de su publicación, el titular dispone de 20 días hábiles para presentar la reclamación ante el despacho del proceso.</p>
     </div>
     <ol class="jdl-tl">
       <li><span class="jdl-tl-k">Terminación del proceso</span><h3>El depósito permanece sin reclamar</h3><p>La suma continúa consignada a órdenes del despacho.</p></li>
@@ -107,38 +97,22 @@
 </section>
 {% endif %}
 
-{% amud_services as services %}
 <section class="jdl-sec jdl-sec--panel" id="reclamar" aria-labelledby="jdl-claim-title">
   <div class="wrap">
-    <div class="jdl-sec-head">
-      <div><p class="jdl-label">Reclamación</p><h2 id="jdl-claim-title" class="jdl-h2 serif">La reclamación puede presentarse directamente</h2></div>
-      <p class="jdl-sec-p">La reclamación no requiere intermediarios. Amud aporta la identificación de los depósitos, la verificación de la titularidad y la gestión del trámite hasta hacer efectivo el derecho.</p>
-    </div>
     <div class="jdl-claim">
-      <div>
-        <p class="jdl-label">Directamente</p>
-        <h3>Ante el despacho del proceso</h3>
-        <p>El titular puede presentar la solicitud sin contratar a terceros. Por lo general, se requiere:</p>
-        <ul>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Conocer la existencia del depósito</strong>Establecer que el número de identificación figura en un depósito judicial. La consulta gratuita cumple esta función.</span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Identificar el proceso y el despacho</strong></span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Acreditar la titularidad</strong>Figurar como parte no es suficiente: los recursos pueden corresponder al demandante, al demandado o a un tercero.</span></li>
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Actuar dentro del término</strong>20 días hábiles a partir de la publicación del inventario.</span></li>
-        </ul>
+      <div class="jdl-claim-copy">
+        <p class="jdl-label">Reclamación</p>
+        <h2 id="jdl-claim-title" class="jdl-h2 serif">Puede reclamar sus derechos directamente y sin costo</h2>
+        <p>Usted tiene derecho a investigar, consultar y reclamar directamente los recursos económicos que le correspondan, sin necesidad de contratar a Amud ni a ningún intermediario.</p>
       </div>
-      <div class="is-amud">
-        <p class="jdl-label">Con Amud</p>
-        <h3>{{ services.title }}</h3>
-        <p>{{ services.lead }}</p>
-        <ul>
-          {% for title, text in services.items %}
-          <li><span class="jdl-ck" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>{{ title }}</strong>{{ text }}</span></li>
-          {% endfor %}
-        </ul>
+      <div class="jdl-claim-amud">
+        <h3>¿Qué aporta Amud?</h3>
+        <p>Nuestro valor está en identificar y monitorear oportunidades de recuperación, anticiparnos al vencimiento de los plazos e investigar y analizar la información relacionada. También adelantamos la gestión documental, administrativa o jurídica necesaria para facilitar la recuperación de esos recursos.</p>
         {# The landing's one contact (D32). #}
-        <a class="btn jdl-contact" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>Conversar con Amud</span></a>
+        <a class="btn jdl-contact" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><span>Conversar con Amud</span></a>
       </div>
     </div>
+    <p class="jdl-claim-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</span></p>
   </div>
 </section>
 
@@ -153,7 +127,7 @@
       <details><summary>¿Figurar en un depósito otorga derecho a reclamarlo?</summary><p>No necesariamente. La información disponible indica quiénes son las partes del proceso, no a quién pertenecen los recursos. Es necesario revisar el expediente, el origen del depósito y las decisiones del despacho.</p></details>
       <details><summary>¿Por qué existen depósitos sin reclamar?</summary><p>Por lo general, porque el titular desconoce su existencia, sus datos cambiaron, el proceso es antiguo o la titularidad no está definida.</p></details>
       <details><summary>¿Se requiere un abogado?</summary><p>Depende del proceso. En algunos casos el beneficiario presenta la solicitud directamente; en otros debe acreditar representación, una sucesión u otra condición jurídica.</p></details>
-      <details><summary>¿Cuánto tiempo toma recuperar un depósito?</summary><p>Depende de la antigüedad del depósito, del estado del expediente y del despacho. Los tiempos y la decisión de entrega corresponden al juzgado.</p></details>
+      <details><summary>¿Cuánto tiempo toma recuperar un depósito?</summary><p>Depende de la antigüedad del depósito, del estado del expediente y del despacho. Los tiempos y la decisión de entrega corresponden al despacho.</p></details>
     </div>
   </div>
 </section>

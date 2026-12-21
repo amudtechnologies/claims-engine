@@ -18,22 +18,23 @@
    Deep Slate (text), Premium Teal (actions / technology), Champagne Gold
    (rare prestige detail), Silver Mist and white (surfaces). */
 :root {
-  --navy: #101f35;
+  --navy: #172b42;
   --slate: #263548;
-  --teal: #20b6a5;
-  --teal-ink: #0c6f64;   /* teal for text on light surfaces (AA contrast) */
+  --teal: #29ae9d;
+  --teal-ink: #1a7d70;   /* teal for text on light surfaces (AA contrast) */
   --gold: #c5a46d;
-  --mist: #e9eef3;
-  --panel: #f4f7fa;      /* lighter mist: inset panels */
+  --mist: #e8f1f8;       /* pale blue surface */
+  --mint: #e4f4f0;       /* mint surface */
+  --panel: #f7f8fa;      /* page ground */
   --white: #ffffff;
 
   --ground: var(--panel);
   --surface: var(--white);
   --ink: var(--navy);
-  --ink-soft: #3a4a5e;
-  --ink-softer: #5a6a7d;
-  --hair: rgba(16, 31, 53, 0.1);
-  --hair-strong: rgba(16, 31, 53, 0.2);
+  --ink-soft: #46576b;
+  --ink-softer: #5d6c7e;
+  --hair: rgba(23, 43, 66, 0.1);
+  --hair-strong: rgba(23, 43, 66, 0.18);
   --accent: var(--teal);
   --accent-deep: var(--teal);
   --accent-text: var(--teal-ink);
@@ -563,3 +564,72 @@ button.nav-dd-trigger.is-active { color: var(--ink); border-bottom: 1.5px solid 
 .hero .search-consent-item a, .rhead .search-consent-item a, .jdl-hero .search-consent-item a { color: var(--teal); }
 .rhead-search .search-consent { flex: 1 0 100%; margin-top: 0; }
 .search-again-box .search-consent { margin-top: 0; }
+
+
+/* LIGHT THEME (D45) — the site sits on a light ground with an ambient
+   white / pale blue / mint gradient; the former navy bands (home hero,
+   radar landing hero, results header, footer) become light by re-pointing
+   their «on navy» tokens at the ink ones, so their own rules stay as they
+   were. */
+body {
+  background:
+    radial-gradient(1100px 600px at 12% -10%, var(--mist) 0%, rgba(232, 241, 248, 0) 70%) no-repeat,
+    radial-gradient(900px 560px at 95% 0%, var(--mint) 0%, rgba(228, 244, 240, 0) 70%) no-repeat,
+    var(--panel);
+}
+.nav { background: rgba(247, 248, 250, 0.86); }
+.hero, .jdl-hero, .rhead, .footer, .home-sec--navy {
+  --on-navy: var(--ink);
+  --on-navy-soft: var(--ink-soft);
+  --hair-on-navy: var(--hair);
+  background: transparent;
+  color: var(--ink);
+}
+.hero-glow, .rhead-glow { display: none; }
+.hero .eyebrow, .rhead .eyebrow, .jdl-hero .jdl-label { color: var(--teal-ink); }
+.hero h1 .accent-word { color: var(--teal-ink); }
+.hero a:not(.btn):hover, .footer a:hover { color: var(--teal-ink); }
+.hero .search-form-meta svg, .jdl-search-meta svg { color: var(--teal-ink); }
+.hero .search-consent-item a, .rhead .search-consent-item a, .jdl-hero .search-consent-item a { color: var(--teal-ink); }
+.rhead .search-form, .hero .search-form { background: var(--white); border: 1px solid var(--hair-strong); box-shadow: 0 8px 24px rgba(23, 43, 66, 0.07); }
+.btn-primary, .btn-primary:hover { color: var(--navy); }
+.btn-primary:hover { background: #23a091; box-shadow: 0 8px 22px rgba(41, 174, 157, 0.28); }
+.btn-spinner { border-color: rgba(23, 43, 66, 0.3); border-top-color: var(--navy); }
+
+/* Eyebrows: a quiet mint pill, sentence case. */
+.eyebrow { display: inline-flex; padding: 5px 12px; border-radius: 999px; background: var(--mint); font-size: 0.8rem; letter-spacing: 0; text-transform: none; }
+.eyebrow .dot { display: none; }
+
+/* Search fields: a white bar with a teal focus ring. */
+.search-form-input:focus-visible { box-shadow: 0 0 0 4px rgba(41, 174, 157, 0.18); }
+
+/* NAV (D45): Consultar · Nosotros · Soluciones. */
+.nav-links a.is-active, button.nav-dd-trigger.is-active, .nav-dd-trigger.is-active { color: var(--ink); border-bottom: 2px solid var(--teal); padding-bottom: 3px; }
+
+/* FOOTER (D45): a closing statement with the site's contact, then the bar. */
+.footer { padding-top: 0; padding-bottom: 32px; border-top: 1px solid var(--hair); --wm-halo: var(--panel); }
+.footer-lead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; flex-wrap: wrap; padding-top: 56px; padding-bottom: 44px; }
+.footer-lead-copy { max-width: 640px; }
+.footer-lead-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 1vw + 1rem, 1.65rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); }
+.footer-lead-p { margin: 12px 0 0; font-size: 1rem; line-height: 1.6; color: var(--ink-soft); }
+.btn.footer-contact-btn { border: 1px solid rgba(23, 43, 66, 0.4); background: transparent; color: var(--ink); }
+.btn.footer-contact-btn:hover { border-color: var(--ink); color: var(--ink); }
+.footer .footer-bottom { margin-top: 0; padding-top: 22px; font-size: 0.8rem; color: var(--ink-softer); }
+.footer .footer-bottom::before { border-top-color: var(--hair); }
+.footer-company { flex-direction: row; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.footer-copy, .footer-independence { font-size: 0.8rem; color: var(--ink-softer); }
+.footer-legal a, .footer-legal a:visited { color: var(--ink-softer); }
+.footer-legal a:hover { color: var(--teal-ink); }
+@media (max-width: 760px) {
+  .footer-lead { padding-top: 40px; padding-bottom: 32px; }
+  .footer-lead .btn { width: 100%; }
+}
+
+/* Services band and closing search on the light ground. */
+.search-again { background: var(--mist); }
+.search-scope { background: var(--white); border: 1px solid var(--hair-strong); padding: 4px; border-radius: 10px; }
+.search-scope input:checked + span { background: var(--navy); color: var(--white); box-shadow: none; }
+.btn.services-btn { border-color: rgba(23, 43, 66, 0.4); background: transparent; }
+.btn.services-btn:hover { background: transparent; color: var(--ink); border-color: var(--ink); }
+.footer-company { display: block; max-width: 80ch; }
+.footer-company .footer-independence { display: inline; max-width: none; }

@@ -61,56 +61,47 @@ class NoPagesTests(TestCase):
 
 
 class FooterTests(TestCase):
-    def test_resources_column_links_the_articles_section(self):
-        # Only with a live article: none, or only drafts, means no column.
-        self.assertNotContains(self.client.get("/"), ">Recursos</h2>")
+    def test_footer_links_the_articles_section(self):
+        # Only with a live article: none, or only drafts, means no link (D45).
+        self.assertNotContains(self.client.get("/"), '<a href="/guias/">Artículos</a>')
         make_article("borrador", status=Status.DRAFT)
-        self.assertNotContains(self.client.get("/"), ">Recursos</h2>")
+        self.assertNotContains(self.client.get("/"), '<a href="/guias/">Artículos</a>')
         make_article("guia")
         html = self.client.get("/").content.decode()
-        start = html.index('<nav class="footer-col" aria-label="Recursos">')
-        column = html[start:html.index("</nav>", start)]
-        self.assertIn('<a href="/guias/">Artículos</a>', column)
+        footer = html[html.index('<footer class="footer">'):]
+        self.assertIn('<a href="/guias/">Artículos</a>', footer)
         with self.settings(CMS_ARTICLES_ENABLED=False):
-            self.assertNotIn(">Recursos</h2>", self.client.get("/").content.decode())
+            self.assertNotContains(self.client.get("/"), '<a href="/guias/">Artículos</a>')
 
-    def test_company_menu_and_column_list_about(self):
+    def test_nav_marks_about_active(self):
         html = self.client.get("/nosotros/").content.decode()
         start = html.index('<nav class="nav-links"')
         nav = html[start:html.index("</nav>", start)]
-        self.assertLess(nav.index(">Soluciones <"), nav.index(">Compañía <"))
-        self.assertIn('href="/nosotros/" aria-current="page"', nav)
-        self.assertIn('<button type="button" class="nav-dd-trigger is-active"', nav)
-        start = html.index('<nav class="footer-col" aria-label="Compañía">')
-        column = html[start:html.index("</nav>", start)]
-        self.assertIn('<li><a href="/nosotros/">Nosotros</a></li>', column)
+        self.assertIn(
+            '<a href="/nosotros/" class="is-active" aria-current="page">Nosotros</a>', nav
+        )
+        self.assertNotIn("Compañía", nav)
 
-    def test_contact_column_lists_company_profile(self):
+    def test_footer_contact_from_company_profile(self):
         CompanyProfile.objects.all().delete()
         CompanyProfile.objects.create(
             name="Amud", nit="1", phone="300 123 4567", email="a@b.co",
             address="Calle 1, Medellín", description="d",
         )
         html = self.client.get("/").content.decode()
-        # The top nav's «Contacto» jumps down to this column (D37).
-        nav = html[html.index('<header class="nav">'):html.index("</header>")]
-        self.assertIn('<a href="#contacto">Contacto</a>', nav)
         footer = html[html.index('<footer class="footer">'):]
-        self.assertIn('<div class="footer-col" id="contacto">', footer)
         self.assertIn('href="mailto:a@b.co"', footer)
         self.assertIn(
             'href="https://wa.me/573001234567?text=Hola%2C%20quiero%20conocer%20los%20servicios'
             '%20de%20Amud." target="_blank"',
             footer,
         )
-        self.assertIn("<span>300 123 4567</span>", footer)
-        self.assertIn("Calle 1, Medellín", footer)
 
-    def test_no_contact_column_without_contact_data(self):
+    def test_no_contact_without_contact_data(self):
         CompanyProfile.objects.all().delete()
         response = self.client.get("/")
-        self.assertNotContains(response, ">Contacto</h2>")
-        self.assertNotContains(response, 'href="#contacto"')
+        self.assertNotContains(response, "wa.me/")
+        self.assertNotContains(response, "mailto:")
 
 
 class ArticleTests(TestCase):
@@ -194,19 +185,6 @@ class ArticleTests(TestCase):
         response = self.client.get("/guias/")
         self.assertEqual(len(response.context["groups"][0]["articles"]), 6)
         self.assertContains(response, "Ver las 8 guías")
-
-    def test_nav_resources_opens_the_articles(self):
-        """The articles are under «Recursos», in the footer (D36) and the
-        top nav (D37), only while there is a live article."""
-        self.assertNotContains(self.client.get("/"), ">Recursos</a>")
-        make_article("guia")
-        html = self.client.get("/").content.decode()
-        nav = html[html.index('<header class="nav">'):html.index("</header>")]
-        # D37: «Recursos», after «Soluciones», opens the articles.
-        self.assertIn('<a href="/guias/">Recursos</a>', nav)
-        self.assertLess(nav.index(">Soluciones <"), nav.index(">Recursos<"))
-        with self.settings(CMS_ARTICLES_ENABLED=False):
-            self.assertNotContains(self.client.get("/"), ">Recursos</a>")
 
     def test_empty_list_is_noindex_and_not_in_sitemap(self):
         self.assertContains(self.client.get("/guias/"), "noindex")

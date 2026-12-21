@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="{% static 'css/judicial_deposits.css' %}">
 {% endblock %}
 
+{# D45: per-query pages end in their own search, without the footer's closing statement. #}
+{% block footer_lead %}{% endblock %}
+
 {% block content %}
 {# The detail page (D29, D30, D31): who was searched; the two scopes — the latest publication (or the last one this number appears in) and the previous publications — behind tabs; how to read the result; Amud's services, with its one contact; a search for another number. #}
 <section class="jdr-idt">

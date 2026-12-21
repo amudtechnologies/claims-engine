@@ -77,7 +77,7 @@ spec = RadarSpec(
     ),
     identifies=(
         "Depósitos que la Rama Judicial publica como no reclamados, con el "
-        "juzgado, el valor y la identificación de las partes."
+        "despacho, el valor y la identificación de las partes."
     ),
     audience=("Empresas y personas, y también los profesionales que gestionan recuperaciones."),
     landing_url_name="judicial_deposits:index",

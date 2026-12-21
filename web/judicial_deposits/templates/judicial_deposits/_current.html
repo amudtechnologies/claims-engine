@@ -22,7 +22,7 @@
     {% if hero_change.count_change %}<span class="jdr-kpi-s"><strong class="mono">{{ hero_change.count_change }}</strong> frente a <span class="jdr-nowrap">{{ hero_change.previous_period }}</span></span>{% endif %}
   </div>
   <div class="jdr-kpi">
-    <span class="jdr-kpi-l">Juzgados o despachos</span>
+    <span class="jdr-kpi-l">Despachos</span>
     <span class="jdr-kpi-v mono">{{ summary.court_office_count|es_co_number }}</span>
     {% if hero_top_department %}<span class="jdr-kpi-s">{{ hero_top_department.label }} reúne el {{ hero_top_department.share }}&nbsp;% del valor</span>{% endif %}
   </div>
@@ -32,7 +32,7 @@
       {% if claimable %}
         <span class="jdr-kpi-v mono">{{ hero.business_days_left }} <small>{% if window_segments %}de {{ window_days }} días hábiles{% elif hero.business_days_left == 1 %}día hábil{% else %}días hábiles{% endif %}</small></span>
         {% if window_segments %}<span class="jdr-segments" aria-hidden="true">{% for elapsed in window_segments %}<span{% if elapsed %} class="is-elapsed"{% endif %}></span>{% endfor %}</span>{% endif %}
-        <span class="jdr-kpi-s">Hasta el <strong class="mono">{{ hero.window.closes_on|date:"d/m/Y" }}</strong>, ante el juzgado del proceso</span>
+        <span class="jdr-kpi-s">Hasta el <strong class="mono">{{ hero.window.closes_on|date:"d/m/Y" }}</strong>, ante el despacho del proceso</span>
       {% else %}
         <span class="jdr-kpi-v">Vencido</span>
         <span class="jdr-kpi-s">El <strong class="mono">{{ hero.window.closes_on|date:"d/m/Y" }}</strong></span>

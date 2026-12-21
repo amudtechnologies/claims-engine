@@ -184,29 +184,29 @@ status, landing URL name, a `search(document_number) -> RadarMatch | None`, an
 `is_available()` check, optional card figures, and its own results-row template.
 Adding a radar means adding an app and registering it; the shell is not edited.
 
-- `home` — the shell and the company page (D33: a platform page, not a
-  deposits page — the radar card is its only deposit content). Hero with the
-  document-number search (NIT or cédula, `home/_search_form.html`), then
-  solutions (radars), problems, about, trust and a closing search. It only *aggregates* radars: the
-  home page's `#radares` section (the old `/radares/` URL redirects there) lists
-  every active registered radar as a card, and `/resultados/`
-  (`home/views.py`) asks every available radar to search the number and renders
-  each radar's own results row. Identity (name, document type, RUES status) is
-  `core/party` data, the same whichever radar reports it. `home` never imports a
-  specific radar.
+- `home` — the shell. The home is the document-number search alone (D45):
+  NIT or cédula (`home/_search_form.html`) to `/resultados/` and a link to
+  «Nosotros», which carries the company — who Amud is, «Nuestras
+  soluciones» (`#soluciones`, one card per active registered radar; the old
+  `/radares/` URL redirects there), the problems, the four layers and a
+  search. `home` only *aggregates* radars: «Nosotros» lists them and
+  `/resultados/` (`home/views.py`) asks every available radar to search
+  the number and renders each radar's own results row. Identity (name,
+  document type, RUES status) is `core/party` data, the same whichever
+  radar reports it. `home` never imports a specific radar.
 - `judicial_deposits` — the first radar. `/depositos-judiciales/` is its
   landing (D32): its own search straight to the detail page, the latest
   publication's claim window, the legal timeline, corpus figures, claiming
-  directly or with Amud (the shared services and one «Conversar con Amud»
-  link) and questions;
+  directly and what Amud adds (one «Conversar con Amud» link, D45) and
+  questions;
   `/depositos-judiciales/resultado/?nit=` is its detail page for one document
   number. `party_search.py`/`core_cache.py` query `core/*` via the local Parquet
   cache; `preview.py` builds the detail page's masked deposit preview (D29);
   `radar.py` is its registration.
 - Legal texts (D38): terms and conditions and the data policy are
   `home.LegalDocument`, edited beside the company profile, not CMS pages.
-- «Nosotros» (D41): `/nosotros/` is `home/about.html`, copy in the
-  template, not a CMS page; first entry of «Compañía» in nav and footer.
+- «Nosotros» (D41, D45): `/nosotros/` is `home/about.html`, copy in the
+  template, not a CMS page. Nav: Consultar · Nosotros · Soluciones.
 - `cms` — articles («Artículos», `/guias/`) and the sitemap. No pages (D42):
   institutional pages are `home` templates.
 

@@ -112,7 +112,7 @@ def index(request):
         ),
         "crumbs": [
             ("Inicio", reverse("home:index")),
-            ("Radares", reverse("home:index") + "#radares"),
+            ("Soluciones", reverse("home:about") + "#soluciones"),
             (radar.spec.name, None),
         ],
         "service_ld": _service_ld(request),

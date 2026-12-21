@@ -28,7 +28,7 @@ class LandingTests(TestCase):
         self.assertContains(
             response, 'method="get" action="/depositos-judiciales/resultado/"', count=2
         )
-        self.assertContains(response, ">Consultar depósitos<", count=1)
+        self.assertContains(response, '<span class="btn-label">Consultar</span>', count=2)
         self.assertContains(response, 'value="all" data-action="/resultados/"')
         self.assertContains(response, 'name="nit"', count=2)
         self.assertContains(response, ">Consultar un número</h2>")
@@ -47,19 +47,19 @@ class LandingTests(TestCase):
         self.assertContains(response, "BreadcrumbList")
         self.assertContains(response, "título judicial")
 
-    def test_claim_section_shares_the_services_and_has_one_contact(self):
-        from home import services
-
+    def test_claim_section_says_claiming_is_direct_and_has_one_contact(self):
         response = self.client.get("/depositos-judiciales/")
         html = response.content.decode()
         claim = html[html.index('id="reclamar"') : html.index('id="preguntas"')]
-        # Claiming directly comes first, starting with finding out.
-        self.assertLess(claim.index("Directamente"), claim.index("Con Amud"))
-        self.assertIn("<strong>Conocer la existencia del depósito</strong>", claim)
-        # The same services, in the same order, as the detail page (home/services.py).
-        self.assertIn(services.TITLE, claim)
-        positions = [claim.index(f"<strong>{title}</strong>") for title, _ in services.ITEMS]
-        self.assertEqual(positions, sorted(positions))
+        # Claiming directly comes first, then what Amud adds (D45).
+        self.assertLess(
+            claim.index("Puede reclamar sus derechos directamente y sin costo"),
+            claim.index("¿Qué aporta Amud?"),
+        )
+        self.assertIn("sin necesidad de contratar a Amud ni a ningún intermediario", claim)
+        self.assertIn(
+            "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.", claim
+        )
         # The page's one contact, naming the radar (nobody searched a number).
         self.assertEqual(html.count("wa.me/"), 1)
         self.assertIn(
@@ -475,7 +475,7 @@ class DetailPageTests(TestCase):
         )
         self.assertIn("Plazo abierto", tabs)
         self.assertIn("$ 500", tabs)
-        self.assertIn("2 depósitos · 1 juzgado", tabs)
+        self.assertIn("2 depósitos · 1 despacho", tabs)
         self.assertIn(
             'Publicaciones anteriores<span class="jdr-scope-sep"> · </span>'
             '<span class="jdr-scope-period">2025-1</span>',
@@ -1006,9 +1006,9 @@ class DetailPageTests(TestCase):
         self.assertContains(response, "ACME SAS</h1>")
         self.assertContains(response, "<dd>Rama Judicial</dd>")
         self.assertContains(response, "<dd>2017-1 a 2026-2</dd>")
-        # No search of its own: the nav keeps its "Consultar gratis".
+        # No search in its header: the nav's «Consultar» goes to the home (D45).
         self.assertNotContains(response, "jdr-search")
-        self.assertContains(response, "Consultar gratis")
+        self.assertContains(response, '<a href="/">Consultar</a>')
         # No publication counts, no "semiannual listings".
         for removed in ("semestral", "publicaciones revisadas", " de 4 publicaciones"):
             self.assertNotContains(response, removed)

@@ -22,146 +22,18 @@
 {% endblock %}
 
 {% block content %}
-
-<section class="hero">
-  <div class="hero-glow"></div>
-  <div class="wrap hero-inner">
-    <div class="hero-copy">
-      <h1><span class="accent-word">Inteligencia patrimonial</span> para detectar <span class="accent-word">dinero, activos y derechos económicos</span></h1>
-      <p class="lede">Identifique dinero, activos y derechos económicos que podrían pertenecerle.<br>Explore las posibilidades de recuperarlos.</p>
-      <div class="hero-search" id="buscar">{% include "home/_search_form.html" %}</div>
-    </div>
-    <div class="hero-graphic" aria-hidden="true">
-      <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="200" cy="200" r="150" stroke="#E9EEF3" stroke-opacity="0.1"/>
-        <circle cx="200" cy="200" r="100" stroke="#E9EEF3" stroke-opacity="0.1"/>
-        <circle cx="200" cy="200" r="50" stroke="#E9EEF3" stroke-opacity="0.1"/>
-        <g stroke="#E9EEF3" stroke-opacity="0.2" stroke-width="1.2">
-          <line x1="70" y1="120" x2="150" y2="90"/><line x1="150" y1="90" x2="230" y2="150"/>
-          <line x1="230" y1="150" x2="200" y2="230"/><line x1="200" y1="230" x2="120" y2="260"/>
-          <line x1="120" y1="260" x2="70" y2="120"/><line x1="230" y1="150" x2="300" y2="110"/>
-          <line x1="200" y1="230" x2="290" y2="270"/><line x1="120" y1="260" x2="90" y2="330"/>
-        </g>
-        <g fill="#E9EEF3" fill-opacity="0.4">
-          <circle cx="70" cy="120" r="4.5"/><circle cx="150" cy="90" r="3.5"/><circle cx="300" cy="110" r="4.5"/>
-          <circle cx="290" cy="270" r="3.5"/><circle cx="120" cy="260" r="4.5"/><circle cx="90" cy="330" r="3.5"/>
-          <circle cx="200" cy="230" r="4.5"/>
-        </g>
-        <circle class="pulse-ring" cx="230" cy="150" r="16" stroke="#20B6A5" stroke-width="1.6"/>
-        <circle cx="230" cy="150" r="11" fill="#20B6A5"/>
-        <path d="M225 150 L229 154 L237 145" stroke="#101F35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="230" cy="150" r="22" stroke="#C5A46D" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="2 5"/>
-      </svg>
-    </div>
+{# D45: the home is the search and nothing else. Who Amud is, its solutions and the problems it solves are on «Nosotros». #}
+<section class="hero home-search" aria-labelledby="home-title">
+  <svg class="home-ring" viewBox="0 0 980 980" aria-hidden="true"><circle cx="490" cy="490" r="440" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="801" cy="179" r="14" class="home-ring-dot"/></svg>
+  <div class="wrap home-search-inner">
+    <h1 id="home-title" class="home-title serif">Identifique recursos que podrían pertenecerle</h1>
+    <p class="home-lede">Explore las posibilidades de recuperarlos.</p>
+    <div class="hero-search" id="buscar">{% include "home/_search_form.html" %}</div>
+    <div class="home-more"><span aria-hidden="true"></span><a href="{% url 'home:about' %}">Conozca Amud <span aria-hidden="true">&rarr;</span></a><span aria-hidden="true"></span></div>
   </div>
+  <svg class="home-lines" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 150 C 240 90, 480 200, 720 140 S 1200 80, 1440 130" fill="none" stroke="#29ae9d" stroke-opacity=".22" stroke-width="1.5"/>
+    <path d="M0 180 C 260 130, 520 220, 760 170 S 1180 120, 1440 165" fill="none" stroke="#172b42" stroke-opacity=".08" stroke-width="1.5"/>
+  </svg>
 </section>
-
-{% if radars %}
-<section class="home-sec radars-index" id="radares" aria-labelledby="home-radars-title">
-  <div class="wrap">
-    <div class="home-sec-head">
-      <div class="eyebrow mono"><span class="dot"></span>Nuestras soluciones</div>
-      <h2 id="home-radars-title" class="home-h2 serif">Radares de inteligencia patrimonial</h2>
-    </div>
-
-    <div class="radar-list">
-      {% for spec, stats in radars %}
-        {% if spec.card_template %}
-        {# The radar draws its own card content; `stats` is in scope for it. #}
-        <a href="{% url spec.landing_url_name %}" class="radar-list-item radar-card">{% include spec.card_template %}</a>
-        {% else %}
-        <a href="{% url spec.landing_url_name %}" class="radar-list-item">
-          <div class="radar-list-item-main">
-            <span class="radar-list-item-name">{{ spec.name }}</span>
-            <span class="results-status results-status--active"><span class="dot"></span>{{ spec.status_label }}</span>
-          </div>
-          <p class="radar-list-item-desc">{{ spec.problem }}</p>
-          <dl class="radar-facts">
-            <div><dt>Qué identifica</dt><dd>{{ spec.identifies }}</dd></div>
-            <div><dt>Para quién</dt><dd>{{ spec.audience }}</dd></div>
-          </dl>
-          {% if stats %}
-          <div class="radar-list-item-stats">
-            {% for value, label in stats %}
-            <div>
-              <div class="radar-list-item-stat-num mono">{{ value }}</div>
-              <div class="radar-list-item-stat-label">{{ label }}</div>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-        </a>
-        {% endif %}
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-
-<section class="home-sec home-sec--panel" aria-labelledby="home-problems-title">
-  <div class="wrap">
-    <div class="home-sec-head">
-      <div class="eyebrow mono"><span class="dot"></span>El problema</div>
-      <h2 id="home-problems-title" class="home-h2 serif">El dinero, los activos y los derechos económicos que no se identifican a tiempo se pierden</h2>
-      <p class="home-sec-p">Establecer la titularidad de un recurso y recuperarlo exige conocimiento especializado y actuar dentro de plazos definidos.</p>
-    </div>
-    <ul class="home-problems">
-      <li><h3>Recursos sin identificar</h3><p>Con frecuencia, el titular desconoce que existen dinero, activos o derechos económicos a su favor.</p></li>
-      <li><h3>Plazos que vencen</h3><p>Muchos recursos prescriben si no se reclaman dentro del plazo que fija la ley.</p></li>
-      <li><h3>Procesos especializados</h3><p>Entender y recuperar un recurso exige conocimiento técnico y jurídico.</p></li>
-      <li><h3>Decisiones sin certeza</h3><p>Sin información verificable no es posible evaluar un recurso ni definir el curso de acción.</p></li>
-    </ul>
-  </div>
-</section>
-
-<section class="home-sec" aria-labelledby="home-what-title">
-  <div class="wrap home-split">
-    <div>
-      <div class="eyebrow mono"><span class="dot"></span>Qué hacemos</div>
-      <h2 id="home-what-title" class="home-h2 serif">Identificamos dinero, activos y derechos económicos para facilitar su recuperación</h2>
-      <p class="home-sec-p">Determinamos qué recursos podrían pertenecerle, cuál es su alcance y qué se requiere para recuperarlos, y lo presentamos de forma clara y concisa.</p>
-    </div>
-    <ul class="home-points">
-      <li><span class="home-points-n mono">01</span><h3>Identificación</h3><p>Una consulta indica si hay dinero o activos registrados a su nombre.</p></li>
-      <li><span class="home-points-n mono">02</span><h3>Resultados claros</h3><p>Cada hallazgo se presenta con su valor, su vigencia y los requisitos para recuperarlo.</p></li>
-      <li><span class="home-points-n mono">03</span><h3>Estudios de inteligencia</h3><p>Análisis sobre la ubicación de cada recurso y los requisitos para recuperarlo.</p></li>
-      <li><span class="home-points-n mono">04</span><h3>Recuperación y seguimiento</h3><p>Gestionamos la reclamación y acompañamos cada etapa del proceso hasta su cierre.</p></li>
-    </ul>
-  </div>
-</section>
-
-<section class="home-sec home-sec--panel" aria-labelledby="home-about-title">
-  <div class="wrap home-split home-split--center">
-    <div>
-      <div class="eyebrow mono"><span class="dot"></span>Sobre Amud</div>
-      <h2 id="home-about-title" class="home-h2 serif">Tecnología propia al servicio de la recuperación patrimonial</h2>
-    </div>
-    <div>
-      <p class="home-sec-p home-sec-p--flush">Conozca quiénes somos, nuestra metodología y los principios que aplicamos en cada resultado.</p>
-      <div class="home-actions">
-        <a class="btn btn-secondary" href="{% url 'home:about' %}">Conocer a Amud <span aria-hidden="true">&rarr;</span></a>
-        {% if company_profile.email or company_profile.phone or company_profile.address %}<a class="btn-link" href="#contacto">Contactar a Amud</a>{% endif %}
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="home-sec home-sec--navy" aria-labelledby="home-trust-title">
-  <div class="wrap home-split">
-    <div>
-      <div class="eyebrow mono"><span class="dot"></span>Privacidad y confianza</div>
-      <h2 id="home-trust-title" class="home-h2 serif">Información tratada con rigor y responsabilidad</h2>
-      <p class="home-sec-p">Protegemos los datos personales y presentamos cada resultado con transparencia sobre su origen.</p>
-    </div>
-    <ul class="home-points home-points--single">
-      <li><h3>Empresa privada e independiente</h3><p>No pertenece al Estado ni representa a ninguna entidad pública.</p></li>
-      <li><h3>Datos personales</h3><p>Tratamos la información según la Ley 1581 de 2012. Vea nuestra política de tratamiento de datos.</p></li>
-      <li><h3>Consulta gratuita</h3><p>Consultar no tiene costo ni requiere registro.</p></li>
-    </ul>
-  </div>
-</section>
-
-{% include "home/_search_again.html" with title="Consultar un número de identificación" lead="La consulta es gratuita y presenta, para el número consultado, los hallazgos de todos los radares de Amud." %}
-
 {% endblock %}

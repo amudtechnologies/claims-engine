@@ -25,7 +25,7 @@
       {% if history_big_count %}<span class="jdr-kpi-s">{{ history_big_count|es_co_number }} de más de $&nbsp;10&nbsp;M</span>{% endif %}
     </div>
     <div class="jdr-kpi">
-      <span class="jdr-kpi-l">Juzgados o despachos</span>
+      <span class="jdr-kpi-l">Despachos</span>
       <span class="jdr-kpi-v mono">{{ summary.court_office_count|es_co_number }}</span>
       {% if history_top_department %}<span class="jdr-kpi-s">{{ history_top_department.label }} reúne el {{ history_top_department.share }}&nbsp;% del valor</span>{% endif %}
     </div>
@@ -59,7 +59,7 @@
               <th scope="col">Publicación</th>
               <th scope="col" class="jdr-hide-mobile">Plazo vencido el</th>
               <th scope="col" class="num jdr-hide-mobile">Depósitos</th>
-              <th scope="col" class="num jdr-hide-mobile">Juzgados</th>
+              <th scope="col" class="num jdr-hide-mobile">Despachos</th>
               <th scope="col" class="num">Valor</th>
               <th scope="col"><span class="visually-hidden">Muestra</span></th>
             </tr>
@@ -81,7 +81,7 @@
                       <thead>
                         <tr>
                           <th scope="col">Valor</th>
-                          <th scope="col">Juzgado</th>
+                          <th scope="col">Despacho</th>
                           <th scope="col">Ciudad</th>
                           <th scope="col">N.º de depósito</th>
                           <th scope="col">Cuenta judicial</th>
@@ -116,7 +116,7 @@
         </table>
       </div>
       <div class="jdr-box-foot jdr-hist-foot">
-        <span>{% if no_court_account_periods %}Juzgados «s. d.»: {% if no_court_account_periods|length == 1 %}la publicación {{ no_court_account_periods.0 }} no incluye{% else %}las publicaciones {{ no_court_account_periods|join:" y " }} no incluyen{% endif %} la cuenta judicial.{% endif %}</span>
+        <span>{% if no_court_account_periods %}Despachos «s. d.»: {% if no_court_account_periods|length == 1 %}la publicación {{ no_court_account_periods.0 }} no incluye{% else %}las publicaciones {{ no_court_account_periods|join:" y " }} no incluyen{% endif %} la cuenta judicial.{% endif %}</span>
         {# Only scrolls to the services' contact: the page has one WhatsApp link. #}
         <a class="btn jdr-btn-outline jdr-to-services" href="#servicios">Consultar el histórico<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
       </div>
