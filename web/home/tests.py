@@ -32,7 +32,7 @@ class HomeTests(TestCase):
         self.assertContains(
             response,
             '<h1 id="home-title" class="home-title serif">'
-            "Identifique recursos que podrían pertenecerle</h1>",
+            "Identifique&nbsp;recursos que&nbsp;podrían pertenecerle</h1>",
         )
         self.assertContains(response, "Explore las posibilidades de recuperarlos.")
         self.assertNotContains(response, "Radar de acreencias")
@@ -326,6 +326,9 @@ class ResultsTests(TestCase):
         self.assertContains(response, "Consultar otro número")
         # No inert alerts button (never built, D30) and no «fuentes».
         self.assertNotContains(response, "Avisarme")
+        # One contact, naming the number, under the «no descarta» note.
+        self.assertContains(response, ">Conversar con Amud</span>", count=1)
+        self.assertContains(response, "consult%C3%A9%20el%20n%C3%BAmero%20")
         self.assertNotContains(response, "monitoreamos")
 
 

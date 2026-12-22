@@ -46,9 +46,9 @@ data-free placeholder row when there are more, all masked server-side, never
 the counterparty. The history lists only the three most recent previous
 publications, each opening to its three largest deposits, then a
 placeholder row when older ones exist.
-Then «Cómo leer este resultado», then Amud's services
-(`home/_services.html`, copy in `home/services.py`, shared with the radar
-landing per D32): institutional copy, no cards or prices, and the
+Then «Cómo leer este resultado», then Amud's four layers
+(`home/_services.html`, the same `home/_layers.html` as «Nosotros», D45):
+institutional copy, no cards or prices, «Conozca Amud →» and the
 page's one contact, an outlined «Conversar con Amud» link to WhatsApp
 (`settings.CONTACT_WHATSAPP_NUMBER`). The preview's «Verificar estos
 depósitos ↓» and the history's «Consultar el histórico ↓» only scroll down to
@@ -62,7 +62,8 @@ the link to the landing and the same search — no services; one «Conversar
 con Amud» under the «no descarta» note, offering to look into it.
 The page never promises to deliver the full list of deposits, never counts
 the publications reviewed. No form, nothing stored: the visitor starts the
-conversation. `/resultados/` has no such button.
+conversation. `/resultados/` has no such button, except one «Conversar con Amud» when nothing
+was found (D45).
 
 Phases 0–4 (profiling → canonical model → ingestion → identity → lifecycle) are
 done. Phase 5 (external enrichment) is in progress. Phase 6 (role inference) is

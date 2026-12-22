@@ -1,3 +1,6 @@
+from urllib.parse import quote
+
+from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -96,6 +99,18 @@ def results(request):
             if match:
                 matches.append((spec, match))
         context["matches"] = matches
+        if not matches:
+            # The no-match page's one contact: nothing was found, so the
+            # message names the number and asks to look into it — never a
+            # promise of a finding, and never one radar's wording.
+            message = (
+                f"Hola, consulté el número {normalized_document_number} en Amud "
+                "Technologies, no aparecieron hallazgos y quiero revisar si tengo "
+                "recursos a mi favor."
+            )
+            context["whatsapp_none_url"] = (
+                f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
+            )
         if matches:
             # Identity (name, document type, RUES status) is core/party data,
             # the same whichever radar reports it.

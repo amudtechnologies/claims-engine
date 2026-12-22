@@ -597,6 +597,16 @@ deposits; we verify which ones are yours," never "this money is yours."
     Amud», then the independence line. Its search button reads «Consultar».
   - **Copy:** «despacho», never «juzgado», outside a court's own name,
     across the landing, detail page, services and radar card.
+  - **Detail page:** the services list after the results (D31) is replaced
+    by the four layers (`home/_layers.html`, shared with «Nosotros»), with
+    its one «Conversar con Amud» and «Conozca Amud →»; `home/services.py`
+    is gone. «Verificar estos depósitos ↓» still scrolls there.
+  - **`/resultados/` with no match** gets one contact (amends D34, which
+    had none): under the «no descarta» note, «Si cree que tiene recursos a
+    su favor o quiere investigarlo más a fondo, escríbanos y lo revisamos
+    con usted.» and «Conversar con Amud» to WhatsApp, message naming the
+    number and that nothing was found — like the detail page's no-match
+    (D32), never a promise of a finding. With a match, still none.
   Not changed: `/resultados/` and the detail page's structure, masking,
   rate limit, consent, nothing stored. Open: the layers promise analysis
   (metrics, portfolio view) and monitoring «anticipada» — never automatic

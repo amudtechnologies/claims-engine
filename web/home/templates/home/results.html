@@ -76,6 +76,13 @@
         <ul class="rnone-list">
           {% for spec in available_radars %}<li><span class="dot"></span>{{ spec.name }} · sin hallazgos</li>{% endfor %}
         </ul>
+        {% if whatsapp_none_url %}
+        {# The page's one contact, right where the doubt is raised (like the detail page's no-match, D32). #}
+        <div class="rnone-help">
+          <p>Si cree que tiene recursos a su favor o quiere investigarlo más a fondo, escríbanos y lo revisamos con usted.</p>
+          <a class="btn rnone-btn" href="{{ whatsapp_none_url }}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>Conversar con Amud</span></a>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>

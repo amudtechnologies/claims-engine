@@ -706,35 +706,22 @@ class DetailPageTests(TestCase):
         ):
             self.assertNotContains(response, removed)
 
-    def test_services_after_the_results(self):
+    def test_layers_after_the_results(self):
+        """D45: after the results, Amud's four layers in place of the old
+        services list, with the page's one contact and «Conozca Amud»."""
         response = self._request()
-        self.assertContains(response, "Identificamos dinero. Facilitamos su recuperación.")
         html = response.content.decode()
-        # In this order (D32): the free consultation folded into item 02,
-        # monitoring last.
+        section = html.split('id="servicios"')[1].split("</section>")[0]
+        self.assertIn("Cuatro capas de una misma operación", section)
         positions = [
-            html.index(f"<h3>{service}</h3>")
-            for service in (
-                "Identificación de depósitos judiciales",
-                "Información estructurada y consulta gratuita",
-                "Gestión de recuperación de recursos",
-                "Seguimiento de procesos judiciales",
-            )
+            section.index(f"<h3>{layer}</h3>")
+            for layer in ("Monitoreo", "Identificación", "Análisis", "Gestión")
         ]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn('<span class="services-n mono">04</span>', html)
-        self.assertContains(response, "La consulta es gratuita.")
-        # Periodic monitoring — never sold as automated or real-time (no
-        # such system exists).
-        self.assertContains(
-            response, "Monitoreamos periódicamente procesos y actuaciones judiciales"
-        )
+        self.assertIn('href="/nosotros/">Conozca Amud', section)
+        # Monitoring is never sold as automated or real-time (no such system).
         for overclaim in ("automátic", "tiempo real", "alertas"):
-            self.assertNotContains(response, overclaim)
-        # Worded for anyone, not only companies (D31).
-        services = response.content.decode().split('id="servicios"')[1].split("</section>")[0]
-        for narrowing in ("entidad", "organizaci", "empresas"):
-            self.assertNotIn(narrowing, services)
+            self.assertNotIn(overclaim, section)
         # One discreet contact, naming the number consulted.
         self.assertContains(response, ">Conversar con Amud</span>", count=1)
         self.assertContains(

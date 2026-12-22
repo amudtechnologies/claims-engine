@@ -537,3 +537,8 @@ a.radar-card:hover .jdc-go span { transform: translateX(3px); }
 .jdl-hero { background: transparent; color: var(--ink); }
 .jdl-claim-copy { flex: 1 1 420px; }
 .jdl-claim > .jdl-claim-amud { flex: 1 1 420px; }
+@media (max-width: 760px) {
+  .jdl-search-row { flex-direction: row; padding: 6px; }
+  .jdl-search-input { padding: 0 10px; }
+  .jdl-search-btn { padding: 0 18px; }
+}

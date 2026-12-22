@@ -1,21 +1,16 @@
-{# Amud's services (D31): after a radar's results, in a full-width band of its own (outside the page's column) so it never reads as part of the result — no cards, icons or prices; one discreet contact when the radar passes `contact_url`. The copy lives in home/services.py, shared with the judicial-deposits landing (D32); shown whoever was searched. #}
-{% load home_extras %}{% amud_services as services %}
+{# After a radar's results (D31, D45): who Amud is, as its four layers, in a full-width band of its own so it never reads as part of the result; the page's one discreet contact when the radar passes `contact_url`, and a link to «Nosotros». Shown whoever was searched. #}
 <section class="services" id="servicios" aria-labelledby="services-title">
-<div class="wrap services-inner">
-  <div class="services-intro">
-    <p class="services-label">Amud Technologies</p>
-    <h2 id="services-title" class="services-title serif">{{ services.title }}</h2>
-    <p class="services-lead">{{ services.lead }}</p>
-    {% if contact_url %}<a class="btn services-btn" href="{{ contact_url }}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>Conversar con Amud</span></a>{% endif %}
+<div class="wrap">
+  <div class="services-head">
+    <div>
+      <p class="services-label">Amud Technologies</p>
+      <h2 id="services-title" class="services-title serif">Cuatro capas de una misma operación</h2>
+    </div>
+    <div class="services-actions">
+      {% if contact_url %}<a class="btn services-btn" href="{{ contact_url }}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>Conversar con Amud</span></a>{% endif %}
+      <a class="services-more" href="{% url 'home:about' %}">Conozca Amud <span aria-hidden="true">&rarr;</span></a>
+    </div>
   </div>
-  <ol class="services-list">
-    {% for title, text in services.items %}
-    <li>
-      <span class="services-n mono">{{ forloop.counter|stringformat:"02d" }}</span>
-      <h3>{{ title }}</h3>
-      <p>{{ text }}</p>
-    </li>
-    {% endfor %}
-  </ol>
+  {% include "home/_layers.html" %}
 </div>
 </section>
