@@ -88,8 +88,14 @@ class HomeTests(TestCase):
         for gone in ("Compañía", "Recursos", "Consultar gratis"):
             self.assertNotIn(gone, nav)
         footer = html[html.index('<footer class="footer">') : html.index("</footer>")]
-        self.assertIn("No deje que sus derechos económicos queden sin reclamar", footer)
-        self.assertIn('class="btn footer-contact-btn" href="https://wa.me/573001234567', footer)
+        # The home is only the search: no closing statement there; other pages have it.
+        self.assertNotIn("No deje que sus derechos económicos queden sin reclamar", footer)
+        about = self.client.get("/nosotros/").content.decode()
+        about_footer = about[about.index('<footer class="footer">') : about.index("</footer>")]
+        self.assertIn("No deje que sus derechos económicos queden sin reclamar", about_footer)
+        self.assertIn(
+            'class="btn footer-contact-btn" href="https://wa.me/573001234567', about_footer
+        )
         self.assertIn(
             "Empresa privada e independiente. No pertenece al Estado ni está vinculada "
             "a ninguna entidad gubernamental.",

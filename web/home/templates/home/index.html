@@ -21,6 +21,9 @@
   </script>
 {% endblock %}
 
+{# The home is only the search: no closing statement in its footer either. #}
+{% block footer_lead %}{% endblock %}
+
 {% block content %}
 {# D45: the home is the search and nothing else. Who Amud is, its solutions and the problems it solves are on «Nosotros». #}
 <section class="hero home-search" aria-labelledby="home-title">

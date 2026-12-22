@@ -586,8 +586,7 @@ deposits; we verify which ones are yours," never "this money is yours."
     «Compañía», «Recursos», «Contacto» or «Consultar gratis» button.
   - **Footer:** «No deje que sus derechos económicos queden sin reclamar»
     with «Conversar con Amud» (D36's WhatsApp, only when the profile has a
-    phone) — left out on `/resultados/` and the detail page, which end in
-    their own search —, then © with the one independence text used
+    phone) — left out on the home, `/resultados/` and the detail page —, then © with the one independence text used
     everywhere («Empresa privada e independiente. No pertenece al Estado ni
     está vinculada a ninguna entidad gubernamental.») and the links
     (Consultar, legal documents, Artículos, email).

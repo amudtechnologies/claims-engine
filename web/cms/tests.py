@@ -88,7 +88,7 @@ class FooterTests(TestCase):
             name="Amud", nit="1", phone="300 123 4567", email="a@b.co",
             address="Calle 1, Medellín", description="d",
         )
-        html = self.client.get("/").content.decode()
+        html = self.client.get("/nosotros/").content.decode()
         footer = html[html.index('<footer class="footer">'):]
         self.assertIn('href="mailto:a@b.co"', footer)
         self.assertIn(
