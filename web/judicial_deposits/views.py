@@ -168,7 +168,7 @@ def detail(request):
 
     context = {
         "active_nav": "judicial_deposits",
-        "page_title": "Depósitos judiciales de su consulta — Amud Technologies",
+        "page_title": "Depósitos judiciales de su consulta - Amud Technologies",
         "page_description": "Detalle de la consulta en el radar de depósitos judiciales.",
         "raw_document_number": raw_document_number,
         "results_url": f"{reverse('home:results')}?nit={quote(raw_document_number)}",

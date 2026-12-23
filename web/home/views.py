@@ -71,7 +71,7 @@ def results(request):
     context = {
         # A per-query page, not a nav destination: no nav item is active here.
         "active_nav": None,
-        "page_title": "Resultados de su consulta — Amud Technologies",
+        "page_title": "Resultados de su consulta - Amud Technologies",
         "page_description": (
             "Resultados de la búsqueda por número de identificación en los "
             "radares activos de Amud Technologies."
@@ -129,7 +129,7 @@ def about(request):
         {
             "active_nav": "about",
             "radars": _active_radar_cards(),
-            "page_title": "Nosotros — Amud Technologies",
+            "page_title": "Nosotros - Amud Technologies",
             "page_description": (
                 "Amud Technologies monitorea, identifica, analiza y gestiona "
                 "derechos económicos: sus soluciones, los problemas que resuelve "
@@ -153,7 +153,7 @@ def legal_document(request, slug):
         "home/legal_document.html",
         {
             "document": document,
-            "page_title": f"{document.display_title} — Amud Technologies",
+            "page_title": f"{document.display_title} - Amud Technologies",
             "page_description": document.meta_description or _summary(document.body),
             "crumbs": [("Inicio", reverse("home:index")), (document.display_title, None)],
         },

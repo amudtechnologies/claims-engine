@@ -114,7 +114,7 @@ def article_detail(request, slug):
                 (article.title, None),
             ],
             "active_nav": "articles",
-            "page_title": f"{article.seo_title} — Amud Technologies",
+            "page_title": f"{article.seo_title} - Amud Technologies",
             "page_description": description,
             "is_preview": not article.is_live,
         },
@@ -210,7 +210,7 @@ def article_list(request, category_slug=None):
             ),
             "list_ld": list_ld,
             "active_nav": "articles",
-            "page_title": f"{title} — Amud Technologies",
+            "page_title": f"{title} - Amud Technologies",
             "page_description": description,
         },
     )

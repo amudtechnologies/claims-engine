@@ -141,7 +141,7 @@ def limit_searches(view):
                     "home/rate_limited.html",
                     {
                         "active_nav": None,
-                        "page_title": "Demasiadas consultas — Amud Technologies",
+                        "page_title": "Demasiadas consultas - Amud Technologies",
                         "page_description": "Límite temporal de consultas.",
                         "retry_soon": retry_after <= 3600,
                     },

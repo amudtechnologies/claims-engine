@@ -118,7 +118,7 @@ class AboutPageTests(TestCase):
         main = html[html.index("<main>") : html.index("</main>")]
         # D45: who Amud is, its solutions, the problems, the four layers, a search.
         markers = [
-            "Monitoreamos, identificamos, analizamos y gestionamos derechos económicos",
+            "Inteligencia sobre recursos económicos",
             "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.",
             'id="soluciones"',
             "Derechos económicos que se pierden por falta de información y de gestión",

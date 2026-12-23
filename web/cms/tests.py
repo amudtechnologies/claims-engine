@@ -116,7 +116,7 @@ class ArticleTests(TestCase):
         )
         article.categories.add(Category.objects.create(name="Guías", slug="guias-cat"))
         response = self.client.get("/guias/como-reclamar/")
-        self.assertContains(response, "<title>Cómo reclamar — Amud Technologies</title>", html=True)
+        self.assertContains(response, "<title>Cómo reclamar - Amud Technologies</title>", html=True)
         self.assertContains(response, 'name="description" content="Desc SEO"')
         self.assertContains(response, 'rel="canonical" href="http://testserver/guias/como-reclamar/"')
         self.assertContains(response, 'property="og:type" content="article"')
