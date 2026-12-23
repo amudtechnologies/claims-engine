@@ -106,16 +106,19 @@
     </div>
     {% endblock %}
     <div class="wrap footer-bottom">
-      <div class="footer-company">
-        <span class="footer-copy">© {% now "Y" %} Amud Technologies ·</span>
-        <p class="footer-independence">Empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</p>
-      </div>
-      <nav class="footer-legal" aria-label="Enlaces del sitio">
+      <nav class="footer-nav" aria-label="Enlaces del sitio">
         <a href="{% url 'home:index' %}">Consultar</a>
-        {% for document in legal_documents %}<a href="{{ document.get_absolute_url }}">{{ document.display_title }}</a>{% endfor %}
+        <a href="{% url 'home:about' %}">Nosotros</a>
+        <a href="{% url 'home:about' %}#soluciones">Soluciones</a>
         {% if show_articles %}<a href="{% url 'cms:article_list' %}">Artículos</a>{% endif %}
-        {% if company_profile.email %}<a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>{% endif %}
       </nav>
+      {% if company_profile.email %}<a class="footer-email" href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>{% endif %}
+    </div>
+    <div class="wrap footer-base">
+      <p class="footer-company"><span class="footer-copy">© {% now "Y" %} Amud Technologies.</span> <span class="footer-independence">Empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</span></p>
+      {% if legal_documents %}<nav class="footer-legal" aria-label="Documentos legales">
+        {% for document in legal_documents %}<a href="{{ document.get_absolute_url }}">{{ document.display_title }}</a>{% endfor %}
+      </nav>{% endif %}
     </div>
   </footer>
 

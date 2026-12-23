@@ -665,3 +665,14 @@ body {
   .services-actions { width: 100%; }
   .services-actions .btn.services-btn { width: 100%; }
 }
+
+/* FOOTER ORDER: site links and contact, then the company line and the legal documents. */
+.footer .footer-bottom { align-items: baseline; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 0.85rem; }
+.footer-nav a, .footer-nav a:visited, .footer-email, .footer-email:visited { color: var(--ink-soft); }
+.footer-nav a:hover, .footer-email:hover { color: var(--teal-ink); }
+.footer-email { font-size: 0.85rem; overflow-wrap: anywhere; }
+.footer-base { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 32px; flex-wrap: wrap; margin-top: 14px; font-size: 0.78rem; color: var(--ink-softer); }
+.footer-base .footer-company { margin: 0; max-width: 72ch; }
+.footer-base .footer-copy, .footer-base .footer-independence { font-size: 0.78rem; }
+.footer-base .footer-legal { font-size: 0.78rem; gap: 6px 20px; }

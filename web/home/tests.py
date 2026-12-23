@@ -157,7 +157,7 @@ class RadarRegistryTests(TestCase):
         self.assertNotContains(response, "Compact version")  # template comment never leaks
         self.assertContains(response, "css/judicial_deposits.css")
         # The nav's «Soluciones» and «Ver todas las soluciones» open the section.
-        self.assertContains(response, 'href="/nosotros/#soluciones"', count=2)
+        self.assertContains(response, 'href="/nosotros/#soluciones"', count=3)
 
     def test_radares_url_redirects_to_the_solutions_section(self):
         response = self.client.get("/radares/")
