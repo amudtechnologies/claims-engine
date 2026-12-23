@@ -576,7 +576,7 @@ deposits; we verify which ones are yours," never "this money is yours."
     Amud →» to `/nosotros/`. No solutions, problems, about or trust
     sections; no contact in the body.
   - **«Nosotros» carries the company:** «Quiénes somos» («Inteligencia sobre
-    recursos económicos» — since 2026-12-23; was «Monitoreamos, identificamos,
+    derechos económicos» — since 2026-12-23; was «Monitoreamos, identificamos,
     analizamos y gestionamos derechos económicos» —, paragraph,
     the independence notice), «Nuestras soluciones» (`#soluciones`, the
     radar cards — `/radares/` now redirects here), «Problemas que
