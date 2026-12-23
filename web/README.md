@@ -28,6 +28,8 @@ restriction.
 | `DJANGO_DEBUG` | `DEBUG` (`'True'`/`'False'`) | `True` |
 | `DJANGO_ALLOWED_HOSTS` | `ALLOWED_HOSTS`, comma-separated | empty |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `CSRF_TRUSTED_ORIGINS`, comma-separated, scheme included (e.g. `https://amud.co`) | empty |
+| `DJANGO_CANONICAL_HOST` | The one public host (production: `www.amudtech.com`); any other named host is 301'd to it, path kept (`docs/seo-strategy.md`) | empty (no redirect) |
+| `DJANGO_HSTS_SECONDS` | `SECURE_HSTS_SECONDS` when `DJANGO_DEBUG` is off | `86400` |
 | `DB_HOST` | Switches `DATABASES` to Postgres when set; sqlite otherwise | unset (sqlite) |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Postgres connection, required when `DB_HOST` is set | — |
 | `DB_PORT` | Postgres port | `5432` |

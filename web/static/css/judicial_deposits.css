@@ -545,3 +545,7 @@ a.radar-card:hover .jdc-go span { transform: translateX(3px); }
   .jdl-search-input { padding: 0 10px; }
   .jdl-search-btn { padding: 0 18px; }
 }
+
+/* «Conversar con Amud» and «Conozca Amud →» side by side under «¿Qué aporta Amud?». */
+.jdl-claim-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-top: 20px; }
+.jdl-claim-actions .btn.jdl-contact { margin-top: 0; }

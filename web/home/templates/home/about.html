@@ -2,6 +2,20 @@
 {% load static %}
 {# «Nosotros» (D41, redesigned by D45): who Amud is, its solutions (the radars), the problems it solves, the four layers of its work and a search. The home is only the search. #}
 
+{% block structured_data %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "url": "{{ request.scheme }}://{{ request.get_host }}{{ request.path }}",
+    "name": "{{ page_title }}",
+    "inLanguage": "es-CO",
+    "mainEntity": {"@id": "{{ request.scheme }}://{{ request.get_host }}/#organization"},
+    "isPartOf": {"@id": "{{ request.scheme }}://{{ request.get_host }}/#website"}
+  }
+  </script>
+{% endblock %}
+
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/home.css' %}">
   <link rel="stylesheet" href="{% static 'css/about.css' %}">

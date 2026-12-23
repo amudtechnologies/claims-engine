@@ -1,4 +1,5 @@
 import dataclasses
+import re
 from datetime import date
 from unittest import mock
 
@@ -56,8 +57,12 @@ class HomeTests(TestCase):
         self.assertContains(response, '"@type": "WebSite"')
         self.assertContains(response, '"@type": "Organization"')
         self.assertNotContains(response, "One Organization node")  # template comment never leaks
-        # The home description is the company's, not one radar's.
-        self.assertNotContains(response, 'name="description" content="Consulte gratis')
+        # The home description is the company's search, never one radar's.
+        html = response.content.decode()
+        description = re.search(r'name="description" content="([^"]*)"', html)[1]
+        self.assertIn("derechos económicos", description)
+        self.assertNotIn("depósito", description.lower())
+        self.assertNotContains(response, "atrimonial")  # «inteligencia patrimonial» retired
 
     def test_nav_and_footer(self):
         """D45: Consultar · Nosotros · Soluciones (the active radars); the
@@ -532,3 +537,71 @@ class SearchRateLimitTests(TestCase):
         self.assertEqual(self.search("7000000000").status_code, 429)
         self.assertEqual(SearchRateEntry.objects.count(), 20)
         self.assertEqual(self.search("7000000000").status_code, 429)
+
+
+class CanonicalHostTests(TestCase):
+    """docs/seo-strategy.md, «Host canónico»: one public host."""
+
+    @override_settings(
+        CANONICAL_HOST="www.amudtech.com",
+        ALLOWED_HOSTS=[
+            "www.amudtech.com", "env.elasticbeanstalk.com", "amudtech.com", "10.0.0.5",
+        ],
+    )
+    def test_other_named_hosts_redirect_with_path_and_query(self):
+        for host in ("env.elasticbeanstalk.com", "amudtech.com"):
+            response = self.client.get("/nosotros/?a=1", HTTP_HOST=host)
+            self.assertEqual(response.status_code, 301)
+            self.assertEqual(response["Location"], "https://www.amudtech.com/nosotros/?a=1")
+
+    @override_settings(
+        CANONICAL_HOST="www.amudtech.com",
+        ALLOWED_HOSTS=["www.amudtech.com", "10.0.0.5"],
+    )
+    def test_canonical_and_ip_hosts_are_served(self):
+        response = self.client.get("/nosotros/", HTTP_HOST="www.amudtech.com")
+        self.assertEqual(response.status_code, 200)
+        # The load balancer's health checks use the instance's IP.
+        self.assertEqual(self.client.get("/", HTTP_HOST="10.0.0.5").status_code, 200)
+
+    def test_no_redirect_without_a_canonical_host(self):
+        self.assertEqual(self.client.get("/nosotros/").status_code, 200)
+
+
+class SeoCopyTests(TestCase):
+    """docs/seo-strategy.md: the entity definition, the monitoring layer and
+    the company schema."""
+
+    def test_organization_schema_has_no_retired_term(self):
+        response = self.client.get("/nosotros/")
+        self.assertContains(response, '"legalName": "Amud Technologies S.A.S."')
+        self.assertContains(response, "Seguimiento de procesos judiciales")
+        self.assertNotContains(response, "atrimonial")
+        self.assertContains(response, '"@type": "AboutPage"')
+
+    def test_monitoring_layer_ends_with_judicial_follow_up(self):
+        response = self.client.get("/nosotros/")
+        self.assertContains(
+            response,
+            "sobre las fuentes que cada caso requiere, y seguimiento de procesos "
+            "judiciales y de sus actuaciones.",
+        )
+
+    def test_landing_title_reads_as_text_and_names_judicial_titles(self):
+        response = self.client.get("/depositos-judiciales/")
+        self.assertContains(
+            response,
+            'Depósitos judiciales<span class="visually-hidden">:</span> '
+            '<span class="jdl-title-sub">',
+        )
+        self.assertContains(response, "también llamadas títulos judiciales")
+        self.assertContains(
+            response,
+            "<title>Consulta de depósitos judiciales por NIT o cédula - Amud Technologies</title>",
+            html=True,
+        )
+
+    def test_footer_statement_is_not_a_heading(self):
+        response = self.client.get("/nosotros/")
+        self.assertContains(response, '<p class="footer-lead-title">')
+        self.assertNotContains(response, '<h2 class="footer-lead-title">')

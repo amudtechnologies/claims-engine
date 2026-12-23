@@ -608,6 +608,14 @@ deposits; we verify which ones are yours," never "this money is yours."
     con usted.» and «Conversar con Amud» to WhatsApp, message naming the
     number and that nothing was found — like the detail page's no-match
     (D32), never a promise of a finding. With a match, still none.
+  *(Amended 2026-12-23, SEO review, `docs/seo-strategy.md`:* the
+  «Monitoreo» layer ends with «y seguimiento de procesos judiciales y de
+  sus actuaciones» — the follow-up service named where it already lives,
+  no page of its own; «Análisis» reads «sobre la información judicial y
+  económica»; the landing's lede adds «también llamadas títulos
+  judiciales» and «Conozca Amud →» sits beside its «Conversar con Amud».
+  «Inteligencia patrimonial» is retired from titles, descriptions and
+  schema; the company's term is «derechos económicos».)*
   Not changed: `/resultados/` and the detail page's structure, masking,
   rate limit, consent, nothing stored. Open: the layers promise analysis
   (metrics, portfolio view) and monitoring «anticipada» — never automatic

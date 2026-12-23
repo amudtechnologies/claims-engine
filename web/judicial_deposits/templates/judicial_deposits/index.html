@@ -15,8 +15,8 @@
     <div class="jdl-crumbs">{% breadcrumbs crumbs %}</div>
     <div class="jdl-hero-copy">
       <div class="jdl-hero-top"><span class="jdl-label">Radar</span><span class="jdl-badge jdl-badge--dark"><span class="jdl-dot" aria-hidden="true"></span>Activo</span></div>
-      <h1 id="jdl-title" class="jdl-title serif">Depósitos judiciales <span class="jdl-title-sub">Susceptibles de prescripción</span></h1>
-      <p class="jdl-lede">Sumas consignadas a órdenes de un despacho judicial en el marco de un proceso. Si no se reclaman dentro del término legal, prescriben a favor de la Nación. Consulte si un número de identificación figura en algún depósito judicial.</p>
+      <h1 id="jdl-title" class="jdl-title serif">Depósitos judiciales<span class="visually-hidden">:</span> <span class="jdl-title-sub">Susceptibles de prescripción</span></h1>
+      <p class="jdl-lede">Sumas consignadas a órdenes de un despacho judicial en el marco de un proceso, también llamadas títulos judiciales. Si no se reclaman dentro del término legal, prescriben a favor de la Nación. Consulte si un número de identificación figura en algún depósito judicial.</p>
       <div class="jdl-hero-search" id="buscar">
         {% include "judicial_deposits/_landing_search.html" with field_id="jdl-nit" %}
         <ul class="jdl-search-meta">
@@ -109,7 +109,10 @@
         <h3>¿Qué aporta Amud?</h3>
         <p>Nuestro valor está en identificar y monitorear oportunidades de recuperación, anticiparnos al vencimiento de los plazos e investigar y analizar la información relacionada. También adelantamos la gestión documental, administrativa o jurídica necesaria para facilitar la recuperación de esos recursos.</p>
         {# The landing's one contact (D32). #}
-        <a class="btn jdl-contact" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><span>Conversar con Amud</span></a>
+        <div class="jdl-claim-actions">
+          <a class="btn jdl-contact" href="{{ whatsapp_url }}" target="_blank" rel="noopener"><span>Conversar con Amud</span></a>
+          <a class="services-more" href="{% url 'home:about' %}">Conozca Amud <span aria-hidden="true">&rarr;</span></a>
+        </div>
       </div>
     </div>
     <p class="jdl-claim-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</span></p>

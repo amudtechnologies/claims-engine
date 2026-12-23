@@ -1,4 +1,5 @@
-"""Indexing policy for the per-query pages (docs/seo-strategy.md §8).
+"""Indexing policy for the per-query pages (docs/seo-strategy.md, «Páginas por
+consulta»), and the redirect of every other host to the canonical one.
 
 /resultados/ and each radar's own per-query page carry a document number in
 the query string and show what is on record for it. They must never appear
@@ -12,6 +13,12 @@ meta robots tag. The paths come from the radar registry, so a new radar's
 per-query page is covered by registering it.
 """
 
+import ipaddress
+
+from django.conf import settings
+from django.core.exceptions import DisallowedHost
+from django.http import HttpResponsePermanentRedirect
+from django.http.request import split_domain_port
 from django.urls import reverse
 
 from . import radars
@@ -34,3 +41,35 @@ class PrivatePagesNoIndexMiddleware:
         if request.path in private_paths():
             response["X-Robots-Tag"] = NOINDEX
         return response
+
+
+class CanonicalHostMiddleware:
+    """301 every named host other than settings.CANONICAL_HOST to it, same
+    path and query (docs/seo-strategy.md, «Host canónico»). Without it the
+    Elastic Beanstalk CNAME served the whole site with a canonical naming
+    itself — a full duplicate of the public site. IP hosts are left alone:
+    they are the load balancer's health checks, not visitors."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        canonical = settings.CANONICAL_HOST
+        if canonical:
+            try:
+                hostname = split_domain_port(request.get_host())[0].strip("[]")
+            except DisallowedHost:
+                hostname = ""  # Django answers 400 further down, as before.
+            if hostname and hostname != canonical and not _is_ip(hostname):
+                return HttpResponsePermanentRedirect(
+                    f"https://{canonical}{request.get_full_path()}"
+                )
+        return self.get_response(request)
+
+
+def _is_ip(hostname: str) -> bool:
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        return False
+    return True

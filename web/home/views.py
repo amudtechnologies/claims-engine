@@ -14,7 +14,7 @@ from .ratelimit import limit_searches
 def robots_txt(request):
     """Only the admin is disallowed. The per-query pages (/resultados/ and
     each radar's own) stay crawlable on purpose so search engines can read
-    their noindex — see home/middleware.py and docs/seo-strategy.md §8. The
+    their noindex — see home/middleware.py and docs/seo-strategy.md («Páginas por consulta»). The
     sitemap itself is django.contrib.sitemaps (cms/sitemaps.py), wired in
     urls.py."""
     lines = [
@@ -34,11 +34,11 @@ def index(request):
         # queries, so the two don't compete for the same terms.
         # Brand + category: «a su nombre» / «sin reclamar» promised what a
         # finding cannot confirm, and the product terms belong to each radar.
-        "page_title": "Amud Technologies: inteligencia patrimonial en Colombia",
+        "page_title": "Amud Technologies - Consulta de derechos económicos por NIT o cédula",
         "page_description": (
-            "Inteligencia patrimonial en Colombia: identificamos dinero, activos y "
-            "derechos económicos para facilitar su recuperación. Consulta gratuita "
-            "por NIT o cédula."
+            "Consulte gratis y sin registro, con un NIT o una cédula, si existen "
+            "derechos económicos a su favor. Amud Technologies es una empresa "
+            "privada e independiente."
         ),
     }
     # D45: the home is the search alone; the radars are on «Nosotros».
@@ -129,11 +129,11 @@ def about(request):
         {
             "active_nav": "about",
             "radars": _active_radar_cards(),
-            "page_title": "Nosotros - Amud Technologies",
+            "page_title": "Inteligencia sobre derechos económicos - Amud Technologies",
             "page_description": (
-                "Amud Technologies monitorea, identifica, analiza y gestiona "
-                "derechos económicos: sus soluciones, los problemas que resuelve "
-                "y cómo trabaja."
+                "Empresa privada e independiente que monitorea, identifica y analiza "
+                "derechos económicos dispersos en registros, publicaciones y procesos, "
+                "y facilita que se hagan efectivos."
             ),
         },
     )

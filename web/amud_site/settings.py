@@ -90,6 +90,18 @@ if not DEBUG:
     # splitting the indexing signal between two schemes.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+    # HSTS (browsers keep to HTTPS). Starts at one day; raise it once the
+    # site has run on it without trouble. No includeSubDomains/preload.
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '86400'))
+
+# The one public host (e.g. www.amudtech.com). Any other named host that
+# reaches the app — the Elastic Beanstalk CNAME, the bare domain — is 301'd
+# to it with the same path (home.middleware.CanonicalHostMiddleware), so
+# canonical, og:url, schema.org ids, robots.txt and the sitemap, which all
+# read the request's host, only ever name this one. IP hosts (the load
+# balancer's health checks) pass through. Empty = no redirect (local dev).
+CANONICAL_HOST = os.environ.get('DJANGO_CANONICAL_HOST', '')
+
 
 # Application definition
 
@@ -108,6 +120,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'home.middleware.CanonicalHostMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',

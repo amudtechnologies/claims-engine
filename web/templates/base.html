@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# page_title / page_description are set per-view (see home/views.py) — the single source for <title>, the meta description, and the OG/Twitter tags below, so the three never drift apart. #}
   <title>{% block title %}{{ page_title|default:"Amud Technologies" }}{% endblock %}</title>
-  <meta name="description" content="{{ page_description|default:'Amud Technologies identifica dinero, activos y derechos económicos que podrían pertenecerle, con el fin de facilitar su recuperación.' }}">
+  <meta name="description" content="{{ page_description|default:'Amud Technologies es una empresa privada e independiente que monitorea, identifica y analiza derechos económicos dispersos en registros, publicaciones y procesos, y facilita que se hagan efectivos.' }}">
   {% block robots_meta %}{% endblock %}
   {% block extra_head %}{% endblock %}
   {% block canonical_link %}<link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">{% endblock %}
@@ -22,11 +22,11 @@
   <meta property="og:locale" content="es_CO">
   <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
   <meta property="og:title" content="{{ page_title|default:'Amud Technologies' }}">
-  <meta property="og:description" content="{{ page_description|default:'Amud Technologies identifica dinero, activos y derechos económicos que podrían pertenecerle, con el fin de facilitar su recuperación.' }}">
+  <meta property="og:description" content="{{ page_description|default:'Amud Technologies es una empresa privada e independiente que monitorea, identifica y analiza derechos económicos dispersos en registros, publicaciones y procesos, y facilita que se hagan efectivos.' }}">
   <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/apple-touch-icon.png' %}{% endblock %}">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{{ page_title|default:'Amud Technologies' }}">
-  <meta name="twitter:description" content="{{ page_description|default:'Amud Technologies identifica dinero, activos y derechos económicos que podrían pertenecerle, con el fin de facilitar su recuperación.' }}">
+  <meta name="twitter:description" content="{{ page_description|default:'Amud Technologies es una empresa privada e independiente que monitorea, identifica y analiza derechos económicos dispersos en registros, publicaciones y procesos, y facilita que se hagan efectivos.' }}">
 
   {% comment %}One Organization node, referenced by "@id" from every other page's
      structured data (WebSite on home, Service on radar landings, Article
@@ -40,9 +40,11 @@
     "alternateName": "AmudTech",
     "url": "{{ request.scheme }}://{{ request.get_host }}/",
     "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/favicon-192.png' %}",
-    "description": "Amud Technologies es una empresa privada e independiente de tecnología que identifica dinero, activos y derechos económicos para facilitar su recuperación.",
-    "knowsAbout": ["Inteligencia patrimonial", "Depósitos judiciales", "Prescripción de depósitos judiciales", "Recuperación de activos"],{% if company_profile.email %}
-    "email": "{{ company_profile.email }}",{% endif %}
+    "legalName": "Amud Technologies S.A.S.",
+    "description": "Amud Technologies es una empresa privada e independiente que monitorea, identifica y analiza derechos económicos dispersos en registros, publicaciones y procesos, y facilita que se hagan efectivos.",
+    "knowsAbout": ["Derechos económicos", "Depósitos judiciales", "Títulos judiciales", "Prescripción de depósitos judiciales", "Seguimiento de procesos judiciales", "Análisis de información judicial"],{% if company_profile.email %}
+    "email": "{{ company_profile.email }}",
+    "contactPoint": {"@type": "ContactPoint", "contactType": "atención al cliente", "email": "{{ company_profile.email }}", "areaServed": "CO", "availableLanguage": "es"},{% endif %}
     "areaServed": {"@type": "Country", "name": "Colombia"}
   }
   </script>
@@ -99,7 +101,7 @@
     {% block footer_lead %}
     <div class="wrap footer-lead">
       <div class="footer-lead-copy">
-        <h2 class="footer-lead-title">No deje que sus derechos económicos queden sin reclamar</h2>
+        <p class="footer-lead-title">No deje que sus derechos económicos queden sin reclamar</p>
         <p class="footer-lead-p">Hay dinero, activos y derechos que pueden pasar inadvertidos o quedar sin recuperar. En Amud le ayudamos a identificarlos y a avanzar en su recuperación.</p>
       </div>
       {% if company_profile.phone %}<a class="btn footer-contact-btn" href="{{ company_profile.whatsapp_url }}" target="_blank" rel="noopener">Conversar con Amud</a>{% endif %}

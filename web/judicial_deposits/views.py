@@ -69,7 +69,8 @@ def _service_ld(request) -> dict:
         "@context": "https://schema.org",
         "@type": "Service",
         "name": "Radar de depósitos judiciales",
-        "serviceType": "Identificación de depósitos judiciales sin reclamar",
+        "alternateName": "Consulta de títulos judiciales",
+        "serviceType": "Consulta de depósitos judiciales",
         "description": (
             "Consulta gratuita por NIT o cédula de los depósitos judiciales "
             "susceptibles de prescripción: valor, despacho, periodo, rol procesal "
@@ -104,11 +105,11 @@ def index(request):
         "active_nav": "judicial_deposits",
         # Under 60 characters so the results page shows it whole; the brand
         # is left out here (search results already show the site name).
-        "page_title": "Depósitos judiciales sin reclamar: consulta por NIT o cédula",
+        "page_title": "Consulta de depósitos judiciales por NIT o cédula - Amud Technologies",
         "page_description": (
-            "Consulte gratis por NIT o cédula si figura en depósitos judiciales "
-            "susceptibles de prescripción. Plazos de la Ley 1743 de 2014 y cómo "
-            "presentar la reclamación."
+            "Consulte gratis y sin registro si un NIT o una cédula figura en "
+            "depósitos judiciales sin reclamar, susceptibles de prescripción. "
+            "Plazos de la Ley 1743 de 2014."
         ),
         "crumbs": [
             ("Inicio", reverse("home:index")),
