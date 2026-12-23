@@ -270,7 +270,9 @@ la landing sin `noindex` y con canonical.
 
 Implementado en el código: P1, P2, P3 (incluido «Conozca Amud →» en la
 landing), P6, T1 y T2 (host canónico), T6 (HSTS, `DJANGO_HSTS_SECONDS`,
-86.400 s por defecto en producción), T7 y T8.
+86.400 s por defecto en producción), T7, T8 y T9 (imagen social
+`static/img/og-image.png`, generada desde `docs/og-image/og-image.html`,
+aprobada el 2026-12-23).
 
 Pendiente, fuera del código:
 
@@ -279,7 +281,6 @@ Pendiente, fuera del código:
 | T3 | `amudtech.com/<ruta>` → `www.amudtech.com/<ruta>` (reenvío con ruta en el registrador, o DNS en Route 53 con alias al balanceador) | Empresa |
 | T4 | Quitar `:443` de la redirección http → https (listener HTTP del balanceador) | Infraestructura, con visto bueno |
 | T5 | Search Console: propiedad de tipo dominio verificada con un registro TXT, enviar `https://www.amudtech.com/sitemap.xml`, inspeccionar `/`, `/nosotros/` y `/depositos-judiciales/` | Empresa |
-| T9 | Imagen Open Graph 1200×630 | Diseño |
 | — | Legales: completar los marcadores; después, meta description en el administrador, quitar los `<h2>` vacíos de los Términos, capítulos de la Política en `<h2>` | Empresa + abogado |
 | — | `sameAs` del schema cuando existan perfiles oficiales | Empresa |
 | — | Artículos (`/guias/`): plan editorial aparte, sin «inteligencia patrimonial» | Pendiente de decisión |

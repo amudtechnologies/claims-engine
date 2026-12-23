@@ -601,6 +601,12 @@ class SeoCopyTests(TestCase):
             html=True,
         )
 
+    def test_social_card_is_the_large_image(self):
+        response = self.client.get("/nosotros/")
+        self.assertContains(response, "img/og-image")
+        self.assertContains(response, '<meta property="og:image:width" content="1200">')
+        self.assertContains(response, '<meta name="twitter:card" content="summary_large_image">')
+
     def test_footer_statement_is_not_a_heading(self):
         response = self.client.get("/nosotros/")
         self.assertContains(response, '<p class="footer-lead-title">')

@@ -23,8 +23,12 @@
   <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
   <meta property="og:title" content="{{ page_title|default:'Amud Technologies' }}">
   <meta property="og:description" content="{{ page_description|default:'Amud Technologies es una empresa privada e independiente que monitorea, identifica y analiza derechos económicos dispersos en registros, publicaciones y procesos, y facilita que se hagan efectivos.' }}">
-  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/apple-touch-icon.png' %}{% endblock %}">
-  <meta name="twitter:card" content="summary">
+  {# Social card, 1200×630: docs/og-image/og-image.html renders it (headless Chrome screenshot at that size). An article's own image replaces it. #}
+  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-image.png' %}{% endblock %}">
+  {% block og_image_meta %}<meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Amud Technologies: inteligencia sobre derechos económicos. Consulta gratuita por NIT o cédula.">{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ page_title|default:'Amud Technologies' }}">
   <meta name="twitter:description" content="{{ page_description|default:'Amud Technologies es una empresa privada e independiente que monitorea, identifica y analiza derechos económicos dispersos en registros, publicaciones y procesos, y facilita que se hagan efectivos.' }}">
 

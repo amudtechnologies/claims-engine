@@ -5,6 +5,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/cms.css' %}">{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_image %}{% if article.featured_image %}{{ request.scheme }}://{{ request.get_host }}{{ article.featured_image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image_meta %}{% if not article.featured_image %}{{ block.super }}{% endif %}{% endblock %}
 {% block extra_head %}{% if not is_preview %}{% ld_json article_ld %}{% endif %}{% endblock %}
 
 {% block content %}
