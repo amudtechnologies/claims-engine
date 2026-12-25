@@ -9,6 +9,7 @@
   var GAP = 21; // between lines
   var STEP = 20; // between a line's points
   var FRAME = 1000 / 30;
+  var SPEED = 0.5; // of the speeds in height()
   var DOTS = [[7, 1080], [12, 1290], [17, 990], [24, 1170], [29, 1350]];
 
   // Two swells travelling at different speeds, so the shape never repeats
@@ -71,7 +72,7 @@
     function tick(now) {
       request = requestAnimationFrame(tick);
       if (now - last < FRAME - 2) return;
-      time += Math.min(now - last, 100) / 1000;
+      time += (SPEED * Math.min(now - last, 100)) / 1000;
       last = now;
       draw();
     }
