@@ -53,21 +53,21 @@ class LandingTests(TestCase):
         claim = html[html.index('id="reclamar"') : html.index('id="preguntas"')]
         # Claiming directly comes first, then what Amud adds (D45).
         self.assertLess(
-            claim.index("Puede reclamar sus derechos directamente y sin costo"),
+            claim.index("Siempre puede reclamar directamente y sin costo"),
             claim.index("¿Qué aporta Amud?"),
         )
-        self.assertIn("sin necesidad de contratar a Amud ni a ningún intermediario", claim)
+        self.assertIn("sin recurrir a los servicios de Amud ni de ningún tercero", claim)
+        self.assertIn(
+            'href="https://www.ramajudicial.gov.co/web/unidad-de-presupuesto/'
+            'depositos-judiciales-ley-1743"',
+            claim,
+        )
         self.assertIn(
             "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.", claim
         )
-        # The page's one contact, naming the radar (nobody searched a number).
-        self.assertEqual(html.count("wa.me/"), 1)
-        self.assertIn(
-            "text=Hola%2C%20quiero%20conocer%20los%20servicios%20de%20Amud%20sobre%20"
-            "dep%C3%B3sitos%20judiciales.",
-            claim,
-        )
-        self.assertIn(">Conversar con Amud</span>", claim)
+        # The section's one contact goes to the contact page (D47).
+        self.assertNotIn("wa.me/", html)
+        self.assertIn('href="/contacto/"><span>Conversar con Amud</span>', claim)
 
     def test_latest_publication_panel(self):
         latest = corpus_stats.LatestPublication("2026-2", 65618, 35_784_171_853, 1463)
@@ -183,10 +183,10 @@ class DetailTests(TestCase):
         # The same scoped closing search as a result page.
         self.assertContains(response, 'data-search-scope="search-again-form"')
         self.assertContains(response, 'method="get" action="/depositos-judiciales/resultado/"')
-        # One contact, under the «no descarta» note (D32), naming the number.
-        self.assertContains(response, "wa.me/", count=1)
+        # One contact, under the «no descarta» note (D32), to the contact page (D47).
+        self.assertNotContains(response, "wa.me/")
+        self.assertContains(response, 'class="btn btn-primary" href="/contacto/?nit=', count=1)
         self.assertContains(response, "quiere investigarlo más a fondo")
-        self.assertContains(response, "consult%C3%A9%20el%20n%C3%BAmero%20900123456")
         self.assertNotContains(response, 'id="servicios"')
 
 
@@ -489,20 +489,16 @@ class DetailPageTests(TestCase):
         self.assertLess(html.index('id="jdr-scope-current"'), html.index('id="jdr-scope-history"'))
         self.assertContains(response=self._request(), text="detail_tabs.js")
 
-    def test_nothing_to_claim_puts_the_history_first(self):
+    def test_the_latest_publication_opens_first_whatever_its_window(self):
         for kwargs in (
             {"today": date(2026, 11, 18)},
             {"today": date(2026, 11, 18), "latest": "2027-1"},
         ):
             html = self._request(**kwargs).content.decode()
-            tabs = self._between(html, 'class="jdr-scope-tabs"', 'id="jdr-scope-')
-            self.assertLess(
-                tabs.index('id="jdr-tab-scope-history"'), tabs.index('id="jdr-tab-scope-current"')
-            )
-            self.assertLess(
-                html.index('id="jdr-scope-history"'), html.index('id="jdr-scope-current"')
-            )
-            # The leading tab, history, opens first.
+            for prefix in ("jdr-tab-scope-", "jdr-scope-"):
+                self.assertLess(
+                    html.index(f'id="{prefix}current"'), html.index(f'id="{prefix}history"')
+                )
             self.assertNotIn("data-jdr-initial", html)
 
     def test_opening_a_publication_starts_on_the_history_scope(self):
@@ -611,8 +607,8 @@ class DetailPageTests(TestCase):
         # Three deposits, all shown: no placeholder row, nothing left to announce.
         self.assertNotContains(response, "más por")
         self.assertNotIn('class="jdr-ghost"', html)
-        # A button down to the services' contact: an anchor, not a second link out.
-        self.assertContains(response, 'href="#servicios">Verificar estos depósitos', count=1)
+        # The full report is asked for on the contact page (D50).
+        self.assertContains(response, 'informe=1">Solicitar informe completo', count=1)
         self.assertContains(response, 'id="servicios"', count=1)
 
     def test_more_deposits_fade_into_a_placeholder_row(self):
@@ -645,16 +641,36 @@ class DetailPageTests(TestCase):
         self.assertIn("Bu••••••••••••", table)
         self.assertIn("46001••••••••••", table)
         self.assertIn("••/••/2023", table)
-        self.assertIn("consult%C3%A9%20la%20c%C3%A9dula%20890300279", html)
 
-    def test_closed_window_has_no_preview(self):
-        self._with_preview_deposits()
+    def test_claiming_directly_comes_before_the_services(self):
+        html = self._request().content.decode()
+        claim = html[html.index('id="reclamar"') : html.index('id="servicios"')]
+        self.assertIn("Siempre puede reclamar directamente y sin costo", claim)
+        self.assertIn("https://www.ramajudicial.gov.co/", claim)
+        # Its contact is the services', right below (D51).
+        self.assertNotIn("/contacto/", claim)
+
+    def test_closed_window_keeps_the_masked_preview_and_its_button(self):
+        self._with_preview_deposits(extra=2)
+        open_html = self._request().content.decode()
         response = self._request(today=date(2026, 11, 18))
-        self.assertNotContains(response, 'id="jdr-preview-title"')
+        html = response.content.decode()
+        # The same rows, masked by the same rules (D49)...
+        def rows(page):
+            start = page.index("<tbody>", page.index("jdr-preview-title"))
+            return page[start : page.index("</tbody>", start)]
+
+        self.assertEqual(rows(html), rows(open_html))
+        # ...marked as closed, with the same button (D50).
+        title = html[html.index('id="jdr-preview-title"') :].split("</h2>")[0]
+        self.assertIn("Plazo vencido", title)
+        self.assertNotIn("Vigente", title)
+        for page in (open_html, html):
+            self.assertEqual(page.count("Solicitar informe completo"), 1)
+        self.assertIn("No hay depósitos que se puedan reclamar hoy", html)
         self.assertNotContains(response, "Solicitar detalle y verificación")
-        # First appearance: no history; only the services' own contact.
-        self.assertContains(response, "wa.me/", count=1)
-        self.assertContains(response, "dep%C3%B3sitos%20encontrados")
+        # First appearance: no history; the report and the services' contact.
+        self.assertContains(response, 'class="btn btn-primary" href="/contacto/?nit=', count=2)
 
     # The one call to action, the reading guide and the services
 
@@ -666,8 +682,8 @@ class DetailPageTests(TestCase):
         # (no history here): the separate verification band was removed (D31).
         self.assertNotContains(response, "Solicitar detalle y verificación")
         self.assertNotContains(response, "¿Cuáles de estos depósitos le corresponden?")
-        self.assertContains(response, 'href="https://wa.me/573054381677?text=', count=1)
-        self.assertContains(response, "consult%C3%A9%20el%20NIT%20890300279")
+        self.assertContains(response, 'hallazgos=1"><svg', count=1)
+        self.assertNotContains(response, "wa.me/")
         guide = html.index('id="jdr-guide-title"')
         services = html.index('id="services-title"')
         self.assertLess(html.index('id="jdr-scope-current"'), guide)
@@ -722,13 +738,12 @@ class DetailPageTests(TestCase):
         # Monitoring is never sold as automated or real-time (no such system).
         for overclaim in ("automátic", "tiempo real", "alertas"):
             self.assertNotIn(overclaim, section)
-        # One discreet contact, naming the number consulted.
+        # One contact, to the contact page (D47).
         self.assertContains(response, ">Conversar con Amud</span>", count=1)
-        self.assertContains(
-            response,
-            "consult%C3%A9%20el%20NIT%20890300279%20en%20Amud%20Technologies%20y%20quiero"
-            "%20conocer%20m%C3%A1s%20detalles%20sobre%20los%20dep%C3%B3sitos%20encontrados"
-            "%20y%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20servicios.",
+        self.assertIn(
+            'href="/contacto/?nit=890300279&amp;tipo=nit&amp;radar=depositos-judiciales'
+            '&amp;hallazgos=1"',
+            section,
         )
         # Shown whoever was searched (the search serves everyone for now).
         self.result = dataclasses.replace(self.result, document_type="natural_person")
@@ -791,15 +806,15 @@ class DetailPageTests(TestCase):
         self.assertIn('class="jdr-ghost"', history_html)
         self.assertIn("20 depósitos más</strong> por $ 200.190", history_html)
         self.assertIn("3 de 23", history_html)
-        # «Consultar el histórico», once, scrolls down to the services'
-        # contact: no WhatsApp link of its own, no promise of what it delivers.
+        # «Consultar el histórico», once, goes to the contact page (D47); no
+        # promise of what it delivers.
         self.assertEqual(history_html.count("Consultar el histórico"), 1)
-        self.assertIn('href="#servicios">Consultar el histórico', history_html)
+        self.assertIn('hallazgos=1">Consultar el histórico', history_html)
         # Each scope tab says it opens: «Ver …» on the other one, «Detalles» on the selected one.
         self.assertIn('jdr-scope-go-off">Ver publicaciones anteriores', html)
         self.assertEqual(html.count('jdr-scope-go-on">Detalles'), 2)
         self.assertNotIn("publicaciones%20anteriores", html)
-        self.assertEqual(html.count("wa.me/"), 1)
+        self.assertNotIn("wa.me/", html)
         self.assertNotIn("de mayor valor", history_html)
         self.assertNotIn("análisis de su evolución", html)
         self.assertNotIn("Le enviamos", html)
@@ -1417,9 +1432,11 @@ class HistoryListTests(TestCase):
     def test_publication_sample_is_the_three_largest(self):
         deposits = [_deposit("2025-1", amount) for amount in range(1, 26)]
         sample = history.publication_sample(deposits, "2025-1")
-        self.assertEqual([row.amount_cop for row in sample], [25, 24, 23])
+        # Exactly what the first scope's preview shows of them (D50).
+        self.assertEqual(sample, preview.build_preview(deposits))
+        self.assertEqual((sample.shown_count, sample.remaining_count), (3, 22))
         small = history.publication_sample(deposits[:2], "2025-1")
-        self.assertEqual(len(small), 2)
+        self.assertEqual((small.shown_count, small.remaining_count), (2, 0))
 
     def test_court_code_followed_by_court_number(self):
         self.assertEqual(

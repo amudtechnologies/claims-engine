@@ -17,32 +17,36 @@
 {% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/home.css' %}">
   <link rel="stylesheet" href="{% static 'css/about.css' %}">
   {% for spec, stats in radars %}{% if spec.stylesheet %}<link rel="stylesheet" href="{% static spec.stylesheet %}">{% endif %}{% endfor %}
 {% endblock %}
 
 {% block content %}
 
-<section class="about-intro" aria-labelledby="about-title">
+<section class="cover about-intro" aria-labelledby="about-title">
   <div class="wrap">
     <div class="eyebrow">Quiénes somos</div>
     <h1 id="about-title" class="about-title serif">Inteligencia sobre derechos económicos</h1>
     <p class="about-lede">Existen activos, acreencias y derechos económicos a favor de personas y organizaciones que permanecen sin identificar porque están dispersos en registros, publicaciones y procesos. Amud los encuentra, los hace visibles y facilita que se hagan efectivos, integrando capacidad tecnológica, analítica y operativa.</p>
+  </div>
+</section>
+
+<div class="about-notice-band">
+  <div class="wrap">
     <div class="about-notice">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
       <div><p class="about-notice-t">Empresa privada e independiente</p><p>No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</p></div>
     </div>
   </div>
-</section>
+</div>
 
 {% if radars %}
-<section class="home-sec home-sec--panel radars-index" id="soluciones" aria-labelledby="about-radars-title">
+<section class="band band--mist" id="soluciones" aria-labelledby="about-radars-title">
   <div class="wrap">
-    <div class="home-sec-head">
+    <div class="band-head">
       <div class="eyebrow">Nuestras soluciones</div>
-      <h2 id="about-radars-title" class="home-h2 serif">Radares</h2>
-      <p class="home-sec-p">Un radar es una solución de Amud dedicada a un tipo específico de derecho económico: lo monitorea, lo identifica y permite consultarlo por NIT o cédula.</p>
+      <h2 id="about-radars-title" class="band-title serif">Radares</h2>
+      <p class="band-p">Un radar es una solución de Amud dedicada a un tipo específico de derecho económico: lo monitorea, lo identifica y permite consultarlo por NIT o cédula.</p>
     </div>
     <div class="radar-list">
       {% for spec, stats in radars %}
@@ -64,11 +68,11 @@
 </section>
 {% endif %}
 
-<section class="home-sec" aria-labelledby="about-problems-title">
-  <div class="wrap">
-    <div class="home-sec-head">
+<section class="band" aria-labelledby="about-problems-title">
+  <div class="wrap split split--top">
+    <div>
       <div class="eyebrow">Problemas que resolvemos</div>
-      <h2 id="about-problems-title" class="home-h2 serif">Derechos económicos que se pierden por falta de información y de gestión</h2>
+      <h2 id="about-problems-title" class="band-title serif">Derechos económicos que se pierden por falta de información y de gestión</h2>
     </div>
     <ul class="about-problems">
       <li><h3>Información dispersa</h3><p>Los derechos económicos quedan repartidos entre publicaciones, registros y procesos que nadie revisa en conjunto.</p></li>
@@ -79,22 +83,16 @@
   </div>
 </section>
 
-<section class="home-sec home-sec--panel" aria-labelledby="about-layers-title">
+<section class="band band--mist" aria-labelledby="about-layers-title">
   <div class="wrap">
-    <div class="home-sec-head">
+    <div class="band-head">
       <div class="eyebrow">Operación</div>
-      <h2 id="about-layers-title" class="home-h2 serif">Cuatro capas de una misma operación</h2>
+      <h2 id="about-layers-title" class="band-title serif">Cuatro capas de una misma operación</h2>
     </div>
     {% include "home/_layers.html" %}
   </div>
 </section>
 
-<section class="hero home-search about-search" aria-labelledby="about-search-title">
-  <div class="wrap home-search-inner">
-    <h2 id="about-search-title" class="home-title serif">Identifique&nbsp;recursos que&nbsp;podrían pertenecerle</h2>
-    <p class="home-lede">Explore las posibilidades de recuperarlos.</p>
-    <div class="hero-search">{% include "home/_search_form.html" with field_id="about-number" %}</div>
-  </div>
-</section>
+{% include "home/_search_again.html" with title="Identifique recursos que podrían pertenecerle" lead="Explore las posibilidades de recuperarlos." on_white=True %}
 
 {% endblock %}

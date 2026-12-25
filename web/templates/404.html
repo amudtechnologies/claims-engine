@@ -1,15 +1,13 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block title %}Página no encontrada - Amud Technologies{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/results.css' %}">{% endblock %}
 {% block robots_meta %}<meta name="robots" content="noindex,follow">{% endblock %}
 {% block canonical_link %}{% endblock %}
 
 {% block content %}
-<section class="results-empty">
+<section class="cover cover--low"><div class="wrap"><h1 class="cover-title serif">No encontramos esta página</h1></div></section>
+<section class="message-page">
   <div class="wrap">
-    <h1 class="serif">No encontramos esta página</h1>
     <p>Es posible que la dirección haya cambiado o que la página ya no exista.</p>
     <div class="hero-search">{% include "home/_search_form.html" %}</div>
     <p>

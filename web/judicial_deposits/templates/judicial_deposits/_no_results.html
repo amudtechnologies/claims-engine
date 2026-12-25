@@ -5,13 +5,11 @@
     <h2 id="jdr-none-title" class="jdr-none-title">Este número no aparece en las publicaciones revisadas</h2>
     <p>Revisamos los depósitos susceptibles de prescripción que ha publicado la Rama Judicial{% if latest_period %}, incluida la publicación vigente{% endif %}.</p>
     <p class="jdr-none-note">Eso no descarta que existan depósitos a su nombre: solo indica que no aparecen en estas publicaciones.</p>
-    {% if whatsapp_none_url %}
     {# The page's one contact (D32): right where the doubt is raised. #}
     <div class="jdr-none-help">
       <p>Si cree que tiene depósitos judiciales o quiere investigarlo más a fondo, escríbanos y lo revisamos con usted.</p>
-      <a class="btn jdr-btn-outline" href="{{ whatsapp_none_url }}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>Conversar con Amud</span></a>
+      <a class="btn btn-primary" href="{{ contact_url }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg><span>Conversar con Amud</span></a>
     </div>
-    {% endif %}
     {% if coverage_first or latest_period %}
     <dl class="jdr-none-facts mono">
       {% if coverage_first %}<div><dt>Publicaciones revisadas</dt><dd>{{ coverage_first }}{% if coverage_last != coverage_first %} a {{ coverage_last }}{% endif %}</dd></div>{% endif %}
@@ -22,7 +20,7 @@
 </section>
 
 <section class="jdr-guide" aria-labelledby="jdr-checks-title">
-  <h2 id="jdr-checks-title" class="jdr-label">Antes de descartarlo</h2>
+  <h2 id="jdr-checks-title" class="band-title serif">Antes de descartarlo</h2>
   <div class="jdr-guide-grid jdr-guide-grid--3">
     <div><h3>Revise el número</h3><p>Puede escribirlo con o sin puntos, guiones o el dígito de verificación del NIT.</p></div>
     <div><h3>Consulte la otra identificación</h3><p>Si es comerciante, su cédula y su NIT pueden aparecer por separado.</p></div>

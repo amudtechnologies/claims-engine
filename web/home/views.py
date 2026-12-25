@@ -1,12 +1,11 @@
-from urllib.parse import quote
 
-from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
 from . import radars
+from .contact import contact_url, read_message
 from .models import LegalDocument
 from .ratelimit import limit_searches
 
@@ -100,17 +99,7 @@ def results(request):
                 matches.append((spec, match))
         context["matches"] = matches
         if not matches:
-            # The no-match page's one contact: nothing was found, so the
-            # message names the number and asks to look into it — never a
-            # promise of a finding, and never one radar's wording.
-            message = (
-                f"Hola, consulté el número {normalized_document_number} en Amud "
-                "Technologies, no aparecieron hallazgos y quiero revisar si tengo "
-                "recursos a mi favor."
-            )
-            context["whatsapp_none_url"] = (
-                f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
-            )
+            context["contact_url"] = contact_url(normalized_document_number)
         if matches:
             # Identity (name, document type, RUES status) is core/party data,
             # the same whichever radar reports it.
@@ -137,6 +126,34 @@ def about(request):
             ),
         },
     )
+
+
+def contact(request):
+    """The contact page (D46): email and WhatsApp, read from CompanyProfile
+    (home/context_processors.py). No form, nothing stored. Coming from a
+    consulted number (home/contact.py), both open with the message written."""
+    number, message = read_message(request.GET)
+    response = render(
+        request,
+        "home/contact.html",
+        {
+            "contact_number": number,
+            "contact_message": message,
+            "contact_subject": f"Consulta del número {number}",
+            "active_nav": "contact",
+            "page_title": "Contacto - Amud Technologies",
+            "page_description": (
+                "Escriba a Amud Technologies por correo electrónico o por WhatsApp "
+                "sobre su consulta, la recuperación de derechos económicos o el "
+                "monitoreo de procesos judiciales."
+            ),
+        },
+    )
+    if number:
+        # Carries a document number, like the per-query pages.
+        response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        response["Cache-Control"] = "private, no-store"
+    return response
 
 
 def legal_document(request, slug):

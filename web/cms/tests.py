@@ -82,7 +82,7 @@ class FooterTests(TestCase):
         )
         self.assertNotIn("Compañía", nav)
 
-    def test_footer_contact_from_company_profile(self):
+    def test_footer_links_to_the_contact_page(self):
         CompanyProfile.objects.all().delete()
         CompanyProfile.objects.create(
             name="Amud", nit="1", phone="300 123 4567", email="a@b.co",
@@ -90,12 +90,10 @@ class FooterTests(TestCase):
         )
         html = self.client.get("/nosotros/").content.decode()
         footer = html[html.index('<footer class="footer">'):]
-        self.assertIn('href="mailto:a@b.co"', footer)
-        self.assertIn(
-            'href="https://wa.me/573001234567?text=Hola%2C%20quiero%20conocer%20los%20servicios'
-            '%20de%20Amud." target="_blank"',
-            footer,
-        )
+        # D47: the contact page holds the email and WhatsApp; the footer only links to it.
+        self.assertIn('href="/contacto/">Conversar con Amud</a>', footer)
+        self.assertNotIn("mailto:", footer)
+        self.assertNotIn("wa.me/", footer)
 
     def test_no_contact_without_contact_data(self):
         CompanyProfile.objects.all().delete()

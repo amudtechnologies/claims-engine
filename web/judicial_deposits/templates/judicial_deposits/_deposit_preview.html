@@ -1,9 +1,9 @@
 {% load home_extras %}
-{# The open-window deposit preview (preview.py, D29, D30, D31): the three largest deposits — the first readable, the next two fading, with court and city masked and the amount cut to two digits — then, when there are more, a placeholder row that fades out and what is left, and a button down to the services' contact. Every masked value arrives masked from the server; the placeholder row carries no data at all. #}
+{# The first scope's deposit preview (preview.py, D29, D30, D31), window open or closed (D49): the three largest deposits — the first readable, the next two fading, with court and city masked and the amount cut to two digits — then, when there are more, a placeholder row that fades out and what is left, and «Solicitar informe completo», the same in both cases, to the contact page (D50). Every masked value arrives masked from the server; the placeholder row carries no data at all. #}
 <section class="jdr-box" aria-labelledby="jdr-preview-title">
   <div class="jdr-box-head">
     <div>
-      <h2 id="jdr-preview-title" class="jdr-h3">{% if preview.faded %}Depósitos publicados{% else %}Depósito publicado{% endif %} en {{ hero.period }} <span class="jdr-tag jdr-tag--open"><span class="jdr-dot" aria-hidden="true"></span>Vigente</span></h2>
+      <h2 id="jdr-preview-title" class="jdr-h3">{% if preview.faded %}Depósitos publicados{% else %}Depósito publicado{% endif %} en {{ hero.period }} {% if claimable %}<span class="jdr-tag jdr-tag--open"><span class="jdr-dot" aria-hidden="true"></span>Vigente</span>{% else %}{% include "judicial_deposits/_status_tag.html" %}{% endif %}</h2>
     </div>
   </div>
   <div class="jdr-tablewrap">
@@ -30,7 +30,6 @@
   </div>
   <div class="jdr-box-foot jdr-preview-foot">
     <span class="mono">{% if preview.remaining_count %}<strong>{{ preview.remaining_count|es_co_number }} depósito{{ preview.remaining_count|pluralize }} más</strong> por {{ preview.remaining_amount_cop|cop_for:mask_amounts }}{% endif %}</span>
-    {# Only scrolls to the services' contact (D31): no second WhatsApp link. #}
-    <a class="btn jdr-btn-outline jdr-to-services" href="#servicios">{% if preview.faded %}Verificar estos depósitos{% else %}Verificar este depósito{% endif %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    <a class="btn btn-primary" href="{{ report_url }}">Solicitar informe completo</a>
   </div>
 </section>

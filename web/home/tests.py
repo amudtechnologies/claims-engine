@@ -2,6 +2,7 @@ import dataclasses
 import re
 from datetime import date
 from unittest import mock
+from urllib.parse import unquote
 
 from django.db import DatabaseError
 from django.test import TestCase, override_settings
@@ -99,7 +100,7 @@ class HomeTests(TestCase):
         about_footer = about[about.index('<footer class="footer">') : about.index("</footer>")]
         self.assertIn("No deje que sus derechos económicos queden sin reclamar", about_footer)
         self.assertIn(
-            'class="btn footer-contact-btn" href="https://wa.me/573001234567', about_footer
+            'class="btn btn-primary" href="/contacto/">Conversar con Amud', about_footer
         )
         self.assertIn(
             "Empresa privada e independiente. No pertenece al Estado ni está vinculada "
@@ -107,7 +108,7 @@ class HomeTests(TestCase):
             footer,
         )
         self.assertIn('<a href="/guias/">Artículos</a>', footer)
-        self.assertIn('href="mailto:a@b.co"', footer)
+        self.assertNotIn("mailto:", footer)  # it lives on the contact page (D47)
 
 
 class AboutPageTests(TestCase):
@@ -271,10 +272,12 @@ class ResultsTests(TestCase):
         self.assertContains(response, "Consultar otro número")
         self.assertContains(response, 'content="noindex,nofollow"')
         # A per-query page: no nav item is active, and no contact in the
-        # page itself (D29/D31); the site footer's WhatsApp (D36) is not part of it.
+        # page itself (D29/D31).
         self.assertNotContains(response, 'class="is-active"')
         html = response.content.decode()
-        self.assertNotIn("wa.me/", html[html.index("<main>") : html.index("</main>")])
+        main = html[html.index("<main>") : html.index("</main>")]
+        self.assertNotIn("wa.me/", main)
+        self.assertNotIn("/contacto/", main)
         # The shared page never explains one radar (D34).
         self.assertNotContains(response, "Cómo leer")
 
@@ -331,9 +334,9 @@ class ResultsTests(TestCase):
         self.assertContains(response, "Consultar otro número")
         # No inert alerts button (never built, D30) and no «fuentes».
         self.assertNotContains(response, "Avisarme")
-        # One contact, naming the number, under the «no descarta» note.
+        # One contact, under the «no descarta» note, to the contact page (D47).
         self.assertContains(response, ">Conversar con Amud</span>", count=1)
-        self.assertContains(response, "consult%C3%A9%20el%20n%C3%BAmero%20")
+        self.assertContains(response, 'class="btn btn-primary" href="/contacto/?nit=', count=1)
         self.assertNotContains(response, "monitoreamos")
 
 
@@ -406,7 +409,7 @@ class LegalDocumentTests(TestCase):
             kind=LegalDocument.Kind.TERMS, body="<p>Condiciones.</p><script>x()</script>"
         )
         response = self.client.get("/terminos-y-condiciones/")
-        self.assertContains(response, '<h1 class="serif">Términos y condiciones</h1>')
+        self.assertContains(response, '<h1 class="cover-title serif">Términos y condiciones</h1>')
         self.assertContains(response, "Condiciones.")
         self.assertNotContains(response, "<script>x()")
 
@@ -611,3 +614,82 @@ class SeoCopyTests(TestCase):
         response = self.client.get("/nosotros/")
         self.assertContains(response, '<p class="footer-lead-title">')
         self.assertNotContains(response, '<h2 class="footer-lead-title">')
+
+
+class ContactPageTests(TestCase):
+    """The contact page (D46): two channels, no form."""
+
+    def test_channels_come_from_the_company_profile(self):
+        CompanyProfile.objects.update_or_create(
+            pk=1, defaults={"email": "contacto@example.com", "phone": "300 123 4567"}
+        )
+        html = self.client.get("/contacto/").content.decode()
+        main = html[html.index("<main>") : html.index("</main>")]
+        self.assertIn('href="mailto:contacto@example.com"', main)
+        self.assertIn('href="https://wa.me/573001234567"', main)  # nothing prefilled
+        self.assertLess(main.index("mailto:"), main.index("wa.me/"))
+        self.assertNotIn("<form", main)
+        self.assertNotIn("300 123 4567", main)
+        self.assertNotIn("footer-lead", html)
+
+    def test_channel_left_out_when_the_profile_has_none(self):
+        CompanyProfile.objects.update_or_create(pk=1, defaults={"email": "", "phone": ""})
+        response = self.client.get("/contacto/")
+        self.assertNotContains(response, "mailto:")
+        self.assertNotContains(response, "wa.me/")
+
+    def test_linked_from_nav_footer_and_sitemap(self):
+        html = self.client.get("/contacto/").content.decode()
+        self.assertIn('href="/contacto/" class="is-active" aria-current="page">Contacto</a>', html)
+        footer = html[html.index("<footer") :]
+        self.assertIn('<a href="/contacto/">Contacto</a>', footer)
+        self.assertContains(self.client.get("/sitemap.xml"), "/contacto/")
+
+    def _message(self, query):
+        """The contact page's WhatsApp message and email body for `query`."""
+        CompanyProfile.objects.update_or_create(
+            pk=1, defaults={"email": "contacto@example.com", "phone": "300 123 4567"}
+        )
+        html = self.client.get("/contacto/" + query).content.decode().replace("&amp;", "&")
+        whatsapp = re.search(r'href="https://wa\.me/573001234567(?:\?text=([^"]*))?"', html)
+        email = re.search(r'href="mailto:contacto@example\.com(?:\?[^"]*body=([^"]*))?"', html)
+        self.assertEqual(whatsapp[1], email[1])
+        return unquote(whatsapp[1] or "")
+
+    def test_message_names_the_number_consulted(self):
+        self.assertEqual(
+            self._message("?nit=890300279&tipo=nit&radar=depositos-judiciales&hallazgos=1"),
+            "Hola, consulté el NIT 890300279 en Amud Technologies y quiero conocer más "
+            "detalles sobre los depósitos encontrados y recibir más información sobre "
+            "sus servicios.",
+        )
+        self.assertEqual(
+            self._message(
+                "?nit=890300279&tipo=nit&radar=depositos-judiciales&hallazgos=1&informe=1"
+            ),
+            "Hola, consulté el NIT 890300279 en Amud Technologies y quiero solicitar el "
+            "informe completo de los depósitos encontrados.",
+        )
+        self.assertIn(
+            "consulté la cédula 52255017 en",
+            self._message("?nit=52255017&tipo=cedula&radar=depositos-judiciales&hallazgos=1"),
+        )
+        self.assertIn(
+            "no aparecieron depósitos judiciales",
+            self._message("?nit=900123456&radar=depositos-judiciales"),
+        )
+        self.assertIn(
+            "consulté el número 900123456 en Amud Technologies, no aparecieron hallazgos",
+            self._message("?nit=900123456"),
+        )
+
+    def test_message_ignores_anything_that_is_not_a_number(self):
+        for query in ("", "?nit=", "?nit=12", "?nit=hola", "?nit=" + "9" * 40):
+            self.assertEqual(self._message(query), "")
+        self.assertNotIn("<b>", self._message("?nit=900123456<b>&tipo=<b>&radar=<b>"))
+
+    def test_a_page_with_a_number_is_not_indexed_or_cached(self):
+        response = self.client.get("/contacto/?nit=900123456")
+        self.assertIn("noindex", response["X-Robots-Tag"])
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertNotIn("X-Robots-Tag", self.client.get("/contacto/"))

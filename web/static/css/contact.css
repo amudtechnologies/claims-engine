@@ -1,0 +1,7 @@
+/* Contact page (home/contact.html, D46): what site.css's cover, band and panel don't already cover. */
+
+.contact-cover { display: flex; align-items: center; min-height: 340px; padding: 40px 0; }
+.contact-cover .wrap { width: 100%; }
+.contact-channels { display: flex; flex-direction: column; gap: 14px; margin-top: 26px; }
+.contact-channels .btn { height: 58px; font-size: 1.05rem; }
+@media (max-width: 760px) { .contact-cover { min-height: 220px; } }

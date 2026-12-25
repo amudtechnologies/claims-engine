@@ -9,14 +9,18 @@
 {% block extra_head %}{% if not is_preview %}{% ld_json article_ld %}{% endif %}{% endblock %}
 
 {% block content %}
-<article class="prose-page">
-  <div class="wrap prose-wrap">
+<article>
+  <header class="cover cover--low">
+  <div class="wrap">
     {% if is_preview %}<p class="cms-preview-note">Vista previa de borrador — no es pública.</p>{% endif %}
     {% breadcrumbs crumbs %}
-    <h1 class="serif">{{ article.title }}</h1>
+    <h1 class="cover-title serif">{{ article.title }}</h1>
     <p class="article-meta mono">
       {% if article.published_at %}<time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"j \d\e F \d\e Y" }}</time> · {% endif %}{% if was_updated %}Actualizado el <time datetime="{{ article.updated_at|date:'c' }}">{{ article.updated_at|date:"j \d\e F \d\e Y" }}</time> · {% endif %}{{ article.author_display }}
     </p>
+  </div>
+  </header>
+  <div class="wrap prose-wrap prose-page">
     {% if categories %}
     <ul class="chips article-cats" aria-label="Categorías">{% for c in categories %}<li><a class="chip" href="{{ c.get_absolute_url }}">{{ c.name }}</a></li>{% endfor %}</ul>
     {% endif %}

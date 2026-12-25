@@ -72,7 +72,7 @@
       </a>
       <input type="checkbox" id="nav-toggle" class="nav-toggle-input">
       <nav class="nav-links" aria-label="Principal">
-        {# D45: Consultar · Nosotros · Soluciones. The logo is also the way home. #}
+        {# D46: Consultar · Nosotros · Soluciones · Contacto. The logo is also the way home. #}
         {% url 'home:about' as about_url %}
         <a href="{% url 'home:index' %}"{% if active_nav == 'home' or active_nav == 'results' %} class="is-active" aria-current="page"{% endif %}>Consultar</a>
         <a href="{{ about_url }}"{% if active_nav == 'about' %} class="is-active" aria-current="page"{% endif %}>Nosotros</a>
@@ -87,6 +87,7 @@
             <a class="nav-dd-all" href="{{ about_url }}#soluciones">Ver todas las soluciones <span aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
+        <a href="{% url 'home:contact' %}"{% if active_nav == 'contact' %} class="is-active" aria-current="page"{% endif %}>Contacto</a>
       </nav>
       <div class="nav-right">
         <label for="nav-toggle" class="nav-toggle" aria-label="Abrir menú">
@@ -101,14 +102,14 @@
   </main>
 
   <footer class="footer">
-    {# D45: a closing statement with the site's one contact (D36's WhatsApp), except on per-query pages, which already end in their own search. #}
+    {# D45: a closing statement with a link to the contact page (D47), except on per-query pages, which already end in their own search. #}
     {% block footer_lead %}
     <div class="wrap footer-lead">
       <div class="footer-lead-copy">
         <p class="footer-lead-title">No deje que sus derechos económicos queden sin reclamar</p>
         <p class="footer-lead-p">Hay dinero, activos y derechos que pueden pasar inadvertidos o quedar sin recuperar. En Amud le ayudamos a identificarlos y a avanzar en su recuperación.</p>
       </div>
-      {% if company_profile.phone %}<a class="btn footer-contact-btn" href="{{ company_profile.whatsapp_url }}" target="_blank" rel="noopener">Conversar con Amud</a>{% endif %}
+      <a class="btn btn-primary" href="{% url 'home:contact' %}">Conversar con Amud</a>
     </div>
     {% endblock %}
     <div class="wrap footer-bottom">
@@ -116,9 +117,9 @@
         <a href="{% url 'home:index' %}">Consultar</a>
         <a href="{% url 'home:about' %}">Nosotros</a>
         <a href="{% url 'home:about' %}#soluciones">Soluciones</a>
+        <a href="{% url 'home:contact' %}">Contacto</a>
         {% if show_articles %}<a href="{% url 'cms:article_list' %}">Artículos</a>{% endif %}
       </nav>
-      {% if company_profile.email %}<a class="footer-email" href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>{% endif %}
     </div>
     <div class="wrap footer-base">
       <p class="footer-company"><span class="footer-copy">© {% now "Y" %} Amud Technologies.</span> <span class="footer-independence">Empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</span></p>
@@ -130,6 +131,7 @@
 
   <script src="{% static 'js/search.js' %}" defer></script>
   <script src="{% static 'js/section_nav.js' %}" defer></script>
+  <script src="{% static 'js/cover_waves.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

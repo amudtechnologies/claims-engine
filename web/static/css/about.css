@@ -1,25 +1,23 @@
-/* «Nosotros» (home/about.html, D45): what home.css's sections don't already cover. */
+/* «Nosotros» (home/about.html, D45, D46): what site.css's cover and bands don't already cover. */
 
-.about-intro { padding-top: clamp(48px, 7vw, 80px); padding-bottom: clamp(48px, 7vw, 88px); }
-.about-title { margin: 18px 0 0; max-width: 15em; font-size: clamp(2rem, 3vw + 0.9rem, 3.1rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
-.about-lede { margin: 28px 0 0; max-width: 42em; font-size: clamp(1.02rem, 0.4vw + 0.95rem, 1.15rem); line-height: 1.65; color: var(--ink-soft); }
-.about-notice { display: flex; gap: 16px; align-items: flex-start; max-width: 42em; margin-top: 32px; padding: 18px 22px; background: rgba(255, 255, 255, 0.7); border: 1px solid var(--hair); border-radius: 14px; }
-.about-notice svg { flex: none; margin-top: 1px; color: var(--teal-ink); }
-.about-notice p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--ink-soft); }
-.about-notice .about-notice-t { margin-bottom: 2px; font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+.about-intro { padding: clamp(56px, 6vw, 84px) 0; }
+.about-intro .wrap > * { max-width: 680px; }
+.about-title { margin: 0; font-size: clamp(2.1rem, 3vw + 1rem, 3.4rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; }
+.about-lede { margin: 22px 0 0; font-size: 1.08rem; line-height: 1.65; color: var(--cover-soft); }
 
-.about-problems, .about-layers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
-.about-problems li { padding-top: 22px; border-top: 2px solid var(--teal); }
-.about-problems h3, .about-layers h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
-.about-problems p, .about-layers p { margin: 0; font-size: 0.93rem; line-height: 1.6; color: var(--ink-soft); }
+.about-notice-band { padding: 32px 0; background: var(--white); }
+.about-notice { display: flex; align-items: center; gap: 18px; }
+.about-notice svg { box-sizing: border-box; flex: none; width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: var(--mint); color: var(--teal-ink); }
+.about-notice p { margin: 0; line-height: 1.55; color: var(--ink-soft); }
+.about-notice .about-notice-t { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; color: var(--ink); }
 
+.about-problems { list-style: none; margin: 0; padding: 0; }
+.about-problems li { position: relative; padding: 22px 0 22px 30px; border-bottom: 1px solid var(--hair); }
+.about-problems li:first-child { padding-top: 0; }
+.about-problems li:last-child { padding-bottom: 0; border-bottom: 0; }
+.about-problems li::before { content: ""; position: absolute; left: 0; top: 28px; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); }
+.about-problems li:first-child::before { top: 6px; }
+.about-problems h3 { margin: 0; font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; line-height: 1.35; }
+.about-problems p { margin: 4px 0 0; line-height: 1.6; color: var(--ink-soft); }
 
-.about-search { min-height: 0; padding-top: clamp(64px, 8vw, 96px); padding-bottom: clamp(64px, 8vw, 96px); }
-.about-search .home-title { font-size: clamp(1.7rem, 2.2vw + 0.9rem, 2.5rem); }
-
-@media (max-width: 1024px) {
-  .about-problems, .about-layers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-}
-@media (max-width: 760px) {
-  .about-problems, .about-layers { grid-template-columns: minmax(0, 1fr); }
-}
+.radar-list { margin: 0; }

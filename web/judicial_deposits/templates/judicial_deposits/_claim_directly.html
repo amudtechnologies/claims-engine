@@ -1,0 +1,25 @@
+{# Claiming needs neither Amud nor any intermediary (D45, D47), and what Amud adds: on the landing with its one contact (`with_actions`), and on the detail page (D51) without it, since the services right below carry the same two links. #}
+<section class="band{% if on_mist %} band--mist{% endif %} jdl-claim" id="reclamar" aria-labelledby="jdl-claim-title">
+  <div class="wrap">
+    <div class="split">
+      <div class="jdl-claim-copy">
+        <p class="eyebrow">Reclamación</p>
+        <h2 id="jdl-claim-title" class="band-title serif">Siempre puede reclamar directamente y sin costo</h2>
+        <p>Creemos en la transparencia. Usted tiene derecho a buscar y reclamar sus depósitos judiciales directamente ante la Rama Judicial, sin costo y sin recurrir a los servicios de Amud ni de ningún tercero.</p>
+        <p>Los inventarios de depósitos y la información del trámite están en la <a href="https://www.ramajudicial.gov.co/web/unidad-de-presupuesto/depositos-judiciales-ley-1743" target="_blank" rel="noopener">página de depósitos judiciales de la Rama Judicial</a>. La reclamación se presenta ante el despacho que conoció el proceso.</p>
+      </div>
+      <div class="jdl-claim-amud panel">
+        <h3>¿Qué aporta Amud?</h3>
+        <p>El valor de Amud radica en la identificación y el monitoreo de depósitos judiciales, la detección anticipada de aquellos en riesgo de prescripción, el estudio de inteligencia y análisis de información para determinar su origen y posibles titulares, y el apoyo en la gestión documental, administrativa y jurídica necesaria para facilitar su recuperación.</p>
+        {% if with_actions %}
+        {# The landing's one contact (D32), to the contact page (D47). #}
+        <div class="jdl-claim-actions">
+          <a class="btn btn-primary" href="{% url 'home:contact' %}"><span>Conversar con Amud</span></a>
+          <a class="services-more" href="{% url 'home:about' %}">Conozca Amud <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <p class="jdl-claim-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Esta aclaración refleja nuestro compromiso con prácticas claras y honestas. Amud es una empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</span></p>
+  </div>
+</section>

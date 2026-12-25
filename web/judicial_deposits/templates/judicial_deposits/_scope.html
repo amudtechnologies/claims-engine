@@ -1,29 +1,17 @@
 {% load home_extras %}
-{# The two scopes (D31): the latest publication (`hero`: the latest one, or the last one this number appears in) and the previous publications. Each tab already shows its figure, so "vigente" and "plazos vencidos" never read as one total. Each tab ends in a line that says it opens — «Detalles ↓» on the selected one — since a card alone did not read as clickable. Without JavaScript both panels show, one under the other, each under its own heading; static/js/detail_tabs.js turns them into tabs. While the latest publication has money to claim it goes first; otherwise (window closed, or the number is not in it) the previous publications lead, on the left and open (`history_lead`). #}
+{# The two scopes (D31): the latest publication (`hero`: the latest one, or the last one this number appears in) and the previous publications. Each tab already shows its figure, so "vigente" and "plazos vencidos" never read as one total. Each tab ends in a line that says it opens — «Detalles ↓» on the selected one — since a card alone did not read as clickable. Without JavaScript both panels show, one under the other, each under its own heading; static/js/detail_tabs.js turns them into tabs. The latest publication goes first and opens first whatever its claim window (D50); opening or closing a previous publication (`pub`) starts on the other tab. #}
 {% if hero and has_history %}
-<div class="jdr-scope" data-jdr-tabs{% if history_first and not history_lead %} data-jdr-initial="1"{% endif %}>
+<div class="jdr-scope" data-jdr-tabs{% if history_first %} data-jdr-initial="1"{% endif %}>
   <div class="jdr-scope-tabs" role="tablist" aria-label="Publicaciones consultadas" hidden data-jdr-tablist>
-    {% if history_lead %}
-      {% include "judicial_deposits/_scope_tab_history.html" %}
-      {% include "judicial_deposits/_scope_tab_current.html" %}
-    {% else %}
-      {% include "judicial_deposits/_scope_tab_current.html" %}
-      {% include "judicial_deposits/_scope_tab_history.html" %}
-    {% endif %}
+    {% include "judicial_deposits/_scope_tab_current.html" %}
+    {% include "judicial_deposits/_scope_tab_history.html" %}
   </div>
-  {% if history_lead %}
-  <section id="jdr-scope-history" class="jdr-scope-panel" role="tabpanel" aria-labelledby="jdr-tab-scope-history" data-jdr-panel>
-    {% include "judicial_deposits/_history.html" %}
-  </section>
-  {% endif %}
   <section id="jdr-scope-current" class="jdr-scope-panel" role="tabpanel" aria-labelledby="jdr-tab-scope-current" data-jdr-panel>
     {% include "judicial_deposits/_current.html" %}
   </section>
-  {% if not history_lead %}
   <section id="jdr-scope-history" class="jdr-scope-panel" role="tabpanel" aria-labelledby="jdr-tab-scope-history" data-jdr-panel>
     {% include "judicial_deposits/_history.html" %}
   </section>
-  {% endif %}
 </div>
 {% elif hero %}
   <section class="jdr-scope-panel">{% include "judicial_deposits/_current.html" %}</section>

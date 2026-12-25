@@ -1,51 +1,12 @@
-/* HOME (D45) — the search, centred, and nothing else. */
+/* HOME (D45, D46) — the search on a tall cover, and nothing else. */
 
-.home-search { position: relative; overflow: hidden; display: flex; align-items: center; min-height: calc(100vh - 190px); min-height: calc(100svh - 190px); padding-top: clamp(48px, 8vh, 96px); padding-bottom: clamp(96px, 14vh, 160px); }
-.home-search-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
-.home-title { margin: 0; max-width: 16em; font-size: clamp(2rem, 3.2vw + 0.8rem, 3.3rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
-.home-lede { margin: 16px 0 0; font-size: clamp(1.02rem, 0.4vw + 0.95rem, 1.2rem); line-height: 1.55; color: var(--ink-soft); }
-.home-search .hero-search { width: 100%; max-width: 640px; margin: 36px 0 0; }
-.home-search .search-form { max-width: none; padding: 8px; border-radius: 16px; }
-.home-search .search-form-input { border: 0; height: 54px; font-size: 1.1rem; background: transparent; }
-.home-search .search-form-input:focus-visible { box-shadow: none; }
-.home-search .search-form:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(41, 174, 157, 0.14), 0 8px 24px rgba(23, 43, 66, 0.08); }
-.home-search .search-form-btn { height: 54px; padding: 0 28px; border-radius: 10px; font-size: 1rem; }
-.home-search .search-progress { bottom: -14px; }
-.home-search .search-form-meta, .home-search .search-consent { justify-content: center; }
-.home-search .search-form-meta li { padding: 4px 11px; border-radius: 999px; background: var(--mint); color: var(--teal-ink); font-weight: 500; }
-.home-search .search-form-meta li:last-child { padding: 4px 0; background: none; color: var(--ink-soft); font-weight: 400; }
-.home-search .search-form-meta svg { display: none; }
-.home-more { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 640px; margin-top: 44px; font-size: 0.92rem; font-weight: 600; }
-.home-more > span { flex: 1; height: 1px; background: var(--hair); }
-.home-more a { color: var(--teal-ink); }
-.home-more a:hover { color: var(--ink); }
-.home-ring { position: absolute; left: 50%; top: 50%; width: 980px; height: 980px; transform: translate(-50%, -54%); color: rgba(23, 43, 66, 0.07); pointer-events: none; }
-.home-ring-dot { fill: var(--teal); opacity: 0.55; }
-.home-lines { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 220px; pointer-events: none; }
+.home-search { display: flex; align-items: center; min-height: calc(100vh - 170px); min-height: calc(100svh - 170px); padding: 64px 0; }
+.home-search .wrap { width: 100%; }
+.home-search-inner > * { max-width: 660px; }
+.home-title { margin: 0; font-size: clamp(2.2rem, 3.4vw + 0.9rem, 3.7rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; }
+.home-lede { margin: 20px 0 0; font-size: 1.15rem; line-height: 1.55; color: var(--cover-soft); }
+.home-search .hero-search { margin: 36px 0 0; }
+.home-more { margin: 36px 0 0; }
 
-@media (max-width: 760px) {
-  .home-search { min-height: 0; }
-  .home-ring { width: 640px; height: 640px; }
-  .home-search .search-form { padding: 6px; }
-  .home-search .search-form-input, .home-search .search-form-btn { height: 50px; }
-  .home-search .search-form-meta { justify-content: flex-start; }
-  .home-search .search-consent { justify-content: flex-start; text-align: left; }
-}
-
-/* Sections shared with «Nosotros» (about.css builds on these). */
-.home-sec { padding: clamp(56px, 7vw, 88px) 0; }
-.home-sec--panel { background: var(--white); border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
-.home-sec-head { max-width: 46em; margin-bottom: 36px; }
-.home-sec-head .eyebrow { margin-bottom: 14px; }
-.home-h2 { margin: 0; font-size: clamp(1.5rem, 1.6vw + 0.95rem, 2.1rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
-.home-sec-p { margin: 12px 0 0; font-size: 1.02rem; line-height: 1.6; color: var(--ink-soft); }
-
-/* Phones: the field and the button stay on one row inside the white bar. */
-@media (max-width: 900px) {
-  .home-search .search-form:not(.search-form--compact) { flex-direction: row; }
-  .home-search .search-form:not(.search-form--compact) .search-form-input { width: auto; min-width: 0; padding: 0 12px; }
-  .home-search .search-form:not(.search-form--compact) .search-form-btn { width: auto; padding: 0 18px; }
-}
-@media (max-width: 420px) {
-  .home-title { font-size: 1.8rem; }
-}
+@media (max-width: 760px) { .home-search { min-height: 0; padding: 48px 0 64px; } }
+@media (max-width: 420px) { .home-title { font-size: 2rem; } }

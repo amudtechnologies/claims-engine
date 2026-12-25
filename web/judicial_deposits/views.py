@@ -1,64 +1,18 @@
 import dataclasses
 from urllib.parse import quote, urlencode
 
-from django.conf import settings
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from home.contact import contact_url
 from home.ratelimit import limit_searches
 from home.templatetags.home_extras import cop, cop_for, es_co_number, masks_party
 
 from . import core_cache, corpus_stats, history, insights, party_search, preview, radar
 
-# How the WhatsApp message names the number, by `party.document_type`.
-_DOCUMENT_REFERENCE = {"legal_entity": "el NIT", "natural_person": "la cédula"}
-
-
-def _wa_me(message: str) -> str:
-    """wa.me link to Amud's WhatsApp number with `message` prefilled."""
-    return f"https://wa.me/{settings.CONTACT_WHATSAPP_NUMBER}?text={quote(message)}"
-
-
-def _whatsapp(party_result, request_text: str) -> str:
-    """wa.me link with a message that already names the number consulted,
-    so whoever answers knows the case without asking."""
-    reference = _DOCUMENT_REFERENCE.get(party_result.document_type, "el número")
-    message = (
-        f"Hola, consulté {reference} {party_result.document_number} en Amud "
-        f"Technologies y quiero {request_text}."
-    )
-    return _wa_me(message)
-
 
 def _millions(count: int) -> str:
     """1.270.000 → "1,27 M"."""
     return f"{es_co_number(count / 1_000_000, 2)}\u00a0M"
-
-
-def _whatsapp_no_match_url(document_number: str) -> str:
-    """The no-match page's contact (D32): nothing was found, so the message
-    names the number and asks to look into it — never a promise of a finding."""
-    message = (
-        f"Hola, consulté el número {document_number} en Amud Technologies, no "
-        "aparecieron depósitos judiciales y quiero revisar si tengo alguno."
-    )
-    return _wa_me(message)
-
-
-def _whatsapp_landing_url() -> str:
-    """The landing's contact (D32), in its «Con Amud» column. Nobody has
-    searched a number yet, so the message names the radar, not a number."""
-    message = "Hola, quiero conocer los servicios de Amud sobre depósitos judiciales."
-    return _wa_me(message)
-
-
-def _whatsapp_services_url(party_result) -> str:
-    """The services section's contact (D31), on every result — the page's only
-    WhatsApp link, so it asks about both the deposits found and the services."""
-    return _whatsapp(
-        party_result,
-        "conocer más detalles sobre los depósitos encontrados y recibir más "
-        "información sobre sus servicios",
-    )
 
 
 def _service_ld(request) -> dict:
@@ -119,7 +73,6 @@ def index(request):
         "service_ld": _service_ld(request),
         "radar_slug": radar.spec.slug,
     }
-    context["whatsapp_url"] = _whatsapp_landing_url()
     if not core_cache.is_synced():
         return render(request, "judicial_deposits/index.html", context)
 
@@ -193,7 +146,9 @@ def detail(request):
     if not party_result:
         context["searched_number"] = party_search.normalize_document_number(raw_document_number)
         context["latest_window"] = latest_window
-        context["whatsapp_none_url"] = _whatsapp_no_match_url(context["searched_number"])
+        context["contact_url"] = contact_url(
+            context["searched_number"], radar=radar.spec.slug
+        )
         return render(request, "judicial_deposits/detail.html", context)
     # A masked party's amounts show only their first two digits.
     masked = _is_masked(party_result)
@@ -224,23 +179,30 @@ def detail(request):
         if days_left and days_left <= CLAIM_WINDOW_DAYS:
             context["window_segments"] = _window_segments(days_left)
         context["window_days"] = CLAIM_WINDOW_DAYS
-        if context["claimable"]:
-            context["deposit_preview"] = preview.build_preview(summary.deposits, masked=masked)
+        # Whatever the window's state (D49).
+        context["deposit_preview"] = preview.build_preview(summary.deposits, masked=masked)
         context["hero_change"] = insights.period_change(party_result.deposits, periods, hero.period)
         context["hero_top_department"] = insights.top_department(summary.deposits)
         context["hero_tabs"] = insights.distribution_tabs(
             summary.deposits, "publicado", money, masked=masked
         )
-    context["whatsapp_services_url"] = _whatsapp_services_url(party_result)
+    context["contact_url"] = contact_url(
+        party_result.document_number,
+        radar=radar.spec.slug,
+        document_type=party_result.document_type,
+        found=True,
+    )
+    context["report_url"] = contact_url(
+        party_result.document_number,
+        radar=radar.spec.slug,
+        document_type=party_result.document_type,
+        found=True,
+        report=True,
+    )
     _add_history(request, context, party_result, periods, latest_period, money)
     # The history scope opens first when the visitor just opened or closed
     # one of its publications (the list is driven by the query string).
     context["history_first"] = "pub" in request.GET or not hero
-    # With nothing to claim in the latest publication, the previous ones lead:
-    # their tab goes left and opens first.
-    context["history_lead"] = not context.get("claimable") and bool(
-        context["history_summary"].deposits
-    )
     context["has_history"] = (
         bool(context["history_summary"].deposits) or context["first_appearance"]
     )
@@ -359,9 +321,9 @@ def _add_history(request, context, party_result, periods, latest_period, money) 
         for group in visible
     ]
     if opened:
-        rows = history.publication_sample(previous, opened, masked=masked)
+        sample = history.publication_sample(previous, opened, masked=masked)
         group = next(group for group in groups if group.period == opened)
-        context["history_rows"] = rows
+        context["history_rows"] = [sample.visible, *sample.faded]
         context["history_total"] = group.deposit_count
-        context["history_remaining_count"] = group.deposit_count - len(rows)
-        context["history_remaining_amount"] = group.amount_cop - sum(r.amount_cop for r in rows)
+        context["history_remaining_count"] = sample.remaining_count
+        context["history_remaining_amount"] = sample.remaining_amount_cop

@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-12-20.
+Last updated: 2026-12-25.
 
 ---
 
@@ -621,6 +621,77 @@ deposits; we verify which ones are yours," never "this money is yours."
   (metrics, portfolio view) and monitoring «anticipada» — never automatic
   or with alerts (D30/D31); «sin costo» means no fee for claiming directly,
   not that the procedure has no expenses.
+
+- **D46.** (2026-12-25) Contact page and a site-wide visual language,
+  iterated on design canvases and approved by the user before any code.
+  Supersedes D45's light theme (its structure and copy stand). What changed:
+  - **`/contacto/`** (`home/contact.html`): «Cuéntenos su caso y lo revisamos
+    con usted», four subjects (result of a consultation, verification and
+    recovery, monitoring of judicial processes, other) and a panel with two
+    buttons, email first and WhatsApp second, that open the visitor's own
+    app. The address and the number are not shown in the page's body (the
+    user removed them): the button is the action. Both come from
+    CompanyProfile, each shown only when filled; WhatsApp opens with no
+    message written. No form, nothing stored, no footer closing statement.
+    «Contacto» is the last entry of the nav and is in the footer links.
+  - **The cover.** Every page opens on navy with one drawing of lines and
+    points (`static/img/cover-lines.svg`), faded behind the text: tall on the
+    home, medium on «Nosotros», contact and the landing, low on results,
+    detail, articles, legal texts, 404 and the search limit. On phones the
+    lines are fainter and the points out of view. Below it, pale blue and
+    white bands alternate; a section's action sits in a deeper blue panel
+    beside its text; cards are white without borders; eyebrows are plain teal
+    text, not pills; WhatsApp contacts are filled teal buttons.
+  - `/resultados/` no longer repeats the search in its header: «Volver al
+    inicio» there and the closing «Consultar otro número», now also shown
+    when the number looks invalid.
+  Not changed: page structure and copy otherwise, masking, rate limit,
+  consent, and how many contacts each page has.
+
+- **D47.** (2026-12-25) Every contact leads to `/contacto/`, at the user's
+  request. «Conversar con Amud» (footer statement, landing, detail page and
+  both no-match pages) and the history's «Consultar el histórico» are links
+  to the contact page; no page but that one opens WhatsApp or email. This
+  replaces the wa.me links of D29–D46 and their messages naming the number
+  consulted (restored by D48). `CONTACT_WHATSAPP_NUMBER`
+  is gone — the number is CompanyProfile's alone. The footer no longer shows
+  the email. Also: the home's «Conozca Amud» is an outlined button; the
+  landing's claim section is a disclosure («Siempre puede reclamar
+  directamente y sin costo») linking to the Rama Judicial's own deposits
+  page; the cover's lines move like waves (`js/cover_waves.js`, a canvas),
+  still when the visitor prefers reduced motion.
+
+- **D48.** (2026-12-25) The messages naming the number are kept, at the
+  user's request: contacts on a per-query page (results without a match, the
+  detail page with or without one, «Consultar el histórico») link to
+  `/contacto/?nit=…`, and the contact page opens WhatsApp and the email with
+  the message written, saying so on the page. The link carries the number,
+  its type and the radar, never the text (`home/contact.py`); each radar
+  words its own (`RadarSpec.contact_message`). With a number the page is
+  noindex and not cached. Contacts on other pages open without a message.
+
+- **D49.** (2026-12-25) The first scope's deposit preview shows whatever the
+  state of its claim window, at the user's request (D29 had it only while
+  open): same three rows, same server-side masking. With the window closed
+  it is tagged «Plazo vencido» and has no «Verificar estos depósitos»
+  *(button superseded by D50)*.
+
+- **D50.** (2026-12-25) The first scope reads the same with the window open or
+  closed, at the user's request: its tab always goes first and opens first,
+  and the preview ends in «Solicitar informe completo», to `/contacto/` with
+  a message naming the number and asking for the report. It replaces
+  «Verificar estos depósitos ↓» and reverses D31's rule of not offering the
+  full detail; nothing is delivered on the site, no form, nothing stored. The
+  history's samples are now built and masked by `preview.py` too: they showed
+  in clear what the preview of the same publication hides. Open: what the
+  report contains, and how the requester's identity is checked before sending
+  one about a natural person (D24, Law 1581).
+
+- **D51.** (2026-12-25) The detail page, when there is a match, also carries
+  the landing's «Siempre puede reclamar directamente y sin costo» section,
+  after «Cómo leer este resultado» and before the four layers, at the user's
+  request: one template (`_claim_directly.html`) for both pages. There it has
+  no buttons of its own; the services right below have the same two.
 
 ### Architecture
 

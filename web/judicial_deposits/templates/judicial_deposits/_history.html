@@ -91,8 +91,8 @@
                       </thead>
                       <tbody>
                         {% for row in history_rows %}
-                          {# Rows 2 and 3 fade only when the publication has more deposits than shown. #}
-                          {% if history_remaining_count and not forloop.first %}
+                          {# The same rows as the first scope's preview: the first readable, the next two masked and fading (D50). #}
+                          {% if not forloop.first %}
                             {% include "judicial_deposits/_deposit_row.html" with fade=forloop.counter0 %}
                           {% else %}
                             {% include "judicial_deposits/_deposit_row.html" with fade="" %}
@@ -117,8 +117,8 @@
       </div>
       <div class="jdr-box-foot jdr-hist-foot">
         <span>{% if no_court_account_periods %}Despachos «s. d.»: {% if no_court_account_periods|length == 1 %}la publicación {{ no_court_account_periods.0 }} no incluye{% else %}las publicaciones {{ no_court_account_periods|join:" y " }} no incluyen{% endif %} la cuenta judicial.{% endif %}</span>
-        {# Only scrolls to the services' contact: the page has one WhatsApp link. #}
-        <a class="btn jdr-btn-outline jdr-to-services" href="#servicios">Consultar el histórico<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        {# To the contact page (D47). #}
+        <a class="btn jdr-btn-outline" href="{{ contact_url }}">Consultar el histórico<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </section>
     {% endif %}

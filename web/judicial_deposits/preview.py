@@ -6,7 +6,7 @@ rows reach the browser already as placeholders ("46001••••••••�
 since anyone can read them from the page source. The readable row still
 masks its deposit number, judicial account and the day and month of the
 constitution date: the full detail is what the
-"Solicitar detalle y verificación" call to action offers (D29, D30).
+"Solicitar informe completo" button asks for (D29, D50).
 
 Never shows the counterparty: a deposit's other party (often a cédula) is
 not this visitor's data.

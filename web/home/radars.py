@@ -52,6 +52,10 @@ class RadarSpec:
     # in the query string): like /resultados/, they are sent with
     # X-Robots-Tag: noindex (home/middleware.py) and carry no canonical.
     private_url_names: tuple[str, ...] = ()
+    # The message the contact page writes for someone coming from this radar's
+    # pages: (how to name the number, whether something was found,
+    # whether they asked for the full report) -> text.
+    contact_message: Callable[[str, bool, bool], str] | None = None
     status: str = "active"  # "active" | "in_development"
 
     @property
@@ -70,6 +74,10 @@ def register(spec: RadarSpec) -> None:
     if spec.slug != slugify(spec.slug):
         raise ValueError(f"Radar slug {spec.slug!r} is not a valid slug")
     _REGISTRY[spec.slug] = spec
+
+
+def get_radar(slug: str) -> RadarSpec | None:
+    return _REGISTRY.get(slug)
 
 
 def all_radars() -> list[RadarSpec]:

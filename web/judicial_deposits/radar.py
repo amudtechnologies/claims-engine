@@ -68,6 +68,26 @@ def card_stats() -> list[tuple[str, str]]:
     ]
 
 
+def contact_message(reference: str, found: bool, report: bool) -> str:
+    """What the contact page writes for someone coming from the detail page,
+    so whoever answers knows the case. Never a promise of a finding."""
+    if found and report:
+        return (
+            f"Hola, consulté {reference} en Amud Technologies y quiero solicitar el "
+            "informe completo de los depósitos encontrados."
+        )
+    if found:
+        return (
+            f"Hola, consulté {reference} en Amud Technologies y quiero conocer más "
+            "detalles sobre los depósitos encontrados y recibir más información "
+            "sobre sus servicios."
+        )
+    return (
+        f"Hola, consulté {reference} en Amud Technologies, no aparecieron depósitos "
+        "judiciales y quiero revisar si tengo alguno."
+    )
+
+
 spec = RadarSpec(
     slug="depositos-judiciales",
     name="Depósitos judiciales",
@@ -87,5 +107,6 @@ spec = RadarSpec(
     card_stats=card_stats,
     card_template="judicial_deposits/_card.html",
     stylesheet="css/judicial_deposits.css",
+    contact_message=contact_message,
     private_url_names=("judicial_deposits:detail",),
 )

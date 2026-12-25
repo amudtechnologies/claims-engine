@@ -39,28 +39,27 @@ query, measured); the same query against a local copy is sub-100ms.
 The detail page is a consultation tool, not a landing (D31, which redesigns
 D30). Two scopes behind tabs — the latest publication and the previous ones —
 each with its indicators, procedural-role split and cards. The latest one
-shows a masked deposit preview (`judicial_deposits/preview.py`) while its
-claim window is open: the three largest deposits, the first readable, the
+shows a masked deposit preview (`judicial_deposits/preview.py`), whatever its
+claim window (D49, D50), which always opens first: the three largest deposits, the first readable, the
 next two fading with court and city masked and amounts cut to two digits, a
 data-free placeholder row when there are more, all masked server-side, never
 the counterparty. The history lists only the three most recent previous
-publications, each opening to its three largest deposits, then a
+publications, each opening to its three largest deposits (same masking), then a
 placeholder row when older ones exist.
-Then «Cómo leer este resultado», then Amud's four layers
+Then «Cómo leer este resultado», then «Siempre puede reclamar directamente y
+sin costo» (`_claim_directly.html`, shared with the landing, D51), then Amud's four layers
 (`home/_services.html`, the same `home/_layers.html` as «Nosotros», D45):
 institutional copy, no cards or prices, «Conozca Amud →» and the
-page's one contact, an outlined «Conversar con Amud» link to WhatsApp
-(`settings.CONTACT_WHATSAPP_NUMBER`). The preview's «Verificar estos
-depósitos ↓» and the history's «Consultar el histórico ↓» only scroll down to
-it (`#servicios`). There is no separate verification call to action any more
-(D31 removed «Solicitar detalle y verificación»). Last, before the footer,
+page's «Conversar con Amud», which like every contact on the site goes to
+`/contacto/` (D47). The preview's «Solicitar informe
+completo» (D50) and the history's «Consultar el histórico →» go there too. Last, before the footer,
 a «Consultar otro número» search (`home/_search_again.html`) with a scope
 selector: «Depósitos judiciales» (default, back to this page) or «Todo en
 Amud» (`/resultados/`). With no match the page keeps the same frame (D32):
 who was searched, a card saying what was reviewed, «Antes de descartarlo»,
 the link to the landing and the same search — no services; one «Conversar
 con Amud» under the «no descarta» note, offering to look into it.
-The page never promises to deliver the full list of deposits, never counts
+The full report is only requested, through contact (D50); the page never counts
 the publications reviewed. No form, nothing stored: the visitor starts the
 conversation. `/resultados/` has no such button, except one «Conversar con Amud» when nothing
 was found (D45).
@@ -207,7 +206,14 @@ Adding a radar means adding an app and registering it; the shell is not edited.
 - Legal texts (D38): terms and conditions and the data policy are
   `home.LegalDocument`, edited beside the company profile, not CMS pages.
 - «Nosotros» (D41, D45): `/nosotros/` is `home/about.html`, copy in the
-  template, not a CMS page. Nav: Consultar · Nosotros · Soluciones.
+  template, not a CMS page. Nav: Consultar · Nosotros · Soluciones · Contacto.
+- Contact (D46, D47): `/contacto/` is `home/contact.html` — two buttons, email
+  then WhatsApp, from CompanyProfile; no form, nothing stored. Every «Conversar
+  con Amud» links there; no other page opens WhatsApp or email.
+  From a per-query page the link carries the number and the message comes
+  written (`home/contact.py`, `RadarSpec.contact_message`, D48).
+- Visual language (D46): `.cover` (navy, `img/cover-lines.svg`, animated by `js/cover_waves.js`) opens every
+  page; `.band`, `.split` and `.panel` in `site.css` build the sections.
 - `cms` — articles («Artículos», `/guias/`) and the sitemap. No pages (D42):
   institutional pages are `home` templates.
 
