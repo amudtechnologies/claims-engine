@@ -33,20 +33,20 @@ class HomeTests(TestCase):
         self.assertContains(response, 'action="/resultados/"')
         self.assertContains(
             response,
-            '<h1 id="home-title" class="home-title serif">'
-            "Identifique&nbsp;recursos que&nbsp;podrían pertenecerle</h1>",
+            '<h1 id="home-title">Identifique recursos que podrían pertenecerle</h1>',
         )
         self.assertContains(response, "Explore las posibilidades de recuperarlos.")
         self.assertNotContains(response, "Radar de acreencias")
 
     def test_home_is_only_the_search(self):
-        """D45: the home is the search and a link to «Nosotros»; solutions,
-        problems and who Amud is live there. No contact in the page body."""
+        """D45, D55: the home is the search and two buttons, «Nosotros» and the
+        contact page; solutions, problems and who Amud is live elsewhere."""
         html = self.client.get("/").content.decode()
         main = html[html.index("<main>") : html.index("</main>")]
         self.assertEqual(main.count("<form"), 1)
         self.assertEqual(main.count('id="document-number"'), 1)
         self.assertIn('href="/nosotros/">Conozca Amud', main)
+        self.assertRegex(main, r'href="/contacto/"><svg.*</svg> Conversar con Amud</a>')
         for gone in ("Nuestras soluciones", 'id="radares"', "Privacidad y confianza", "wa.me/"):
             self.assertNotIn(gone, main)
         self.assertNotIn("data-search-scope", main)
@@ -66,9 +66,9 @@ class HomeTests(TestCase):
         self.assertNotContains(response, "atrimonial")  # «inteligencia patrimonial» retired
 
     def test_nav_and_footer(self):
-        """D45: Consultar · Nosotros · Soluciones (the active radars); the
-        footer closes with a statement and the WhatsApp contact (D36), then
-        the independence line and the site's links."""
+        """D55: Nosotros · Soluciones (the active radars) · Contacto and the
+        «Consultar» button; the footer has the site's links, the radars, the
+        legal texts and the independence line, with no statement of its own."""
         from cms.models import Article
 
         Article.objects.create(slug="guia", title="Guía", status="published")
@@ -83,25 +83,20 @@ class HomeTests(TestCase):
             )
         )
         html = self.client.get("/").content.decode()
-        nav = html[html.index('<header class="nav">') : html.index("</header>")]
+        nav = html[html.index('<header class="nav"') : html.index("</header>")]
         self.assertNotIn("masthead", html)
         self.assertNotIn(">Inicio<", nav)
-        self.assertLess(nav.index(">Consultar<"), nav.index(">Nosotros<"))
         self.assertLess(nav.index(">Nosotros<"), nav.index("Soluciones"))
-        self.assertIn('<a href="/" class="is-active" aria-current="page">Consultar</a>', nav)
+        self.assertLess(nav.index("Soluciones"), nav.index(">Contacto<"))
+        # To the page's own search when it opens with one, else the home's.
+        self.assertIn('<a class="btn btn--small" href="#buscar">Consultar</a>', nav)
+        self.assertContains(self.client.get("/nosotros/"), 'href="/#buscar">Consultar</a>')
         self.assertIn('class="nav-dd-item" href="/depositos-judiciales/"', nav)
-        self.assertIn('href="/nosotros/#soluciones"', nav)
         for gone in ("Compañía", "Recursos", "Consultar gratis"):
             self.assertNotIn(gone, nav)
         footer = html[html.index('<footer class="footer">') : html.index("</footer>")]
-        # The home is only the search: no closing statement there; other pages have it.
-        self.assertNotIn("No deje que sus derechos económicos queden sin reclamar", footer)
-        about = self.client.get("/nosotros/").content.decode()
-        about_footer = about[about.index('<footer class="footer">') : about.index("</footer>")]
-        self.assertIn("No deje que sus derechos económicos queden sin reclamar", about_footer)
-        self.assertIn(
-            'class="btn btn-primary" href="/contacto/">Conversar con Amud', about_footer
-        )
+        self.assertIn('<a href="/contacto/">Contacto</a>', footer)
+        self.assertIn('<a href="/depositos-judiciales/">Depósitos judiciales</a>', footer)
         self.assertIn(
             "Empresa privada e independiente. No pertenece al Estado ni está vinculada "
             "a ninguna entidad gubernamental.",
@@ -122,13 +117,13 @@ class AboutPageTests(TestCase):
         self.assertContains(response, '<h1 id="about-title"')
         html = response.content.decode()
         main = html[html.index("<main>") : html.index("</main>")]
-        # D45: who Amud is, its solutions, the problems, the four layers, a search.
+        # D55: who Amud is, the problems, the four layers, its solutions, a search.
         markers = [
             "Inteligencia sobre derechos económicos",
             "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.",
-            'id="soluciones"',
-            "Derechos económicos que se pierden por falta de información y de gestión",
+            "Derechos que se pierden por falta de información y de gestión",
             "Cuatro capas de una misma operación",
+            'id="soluciones"',
             'action="/resultados/"',
         ]
         positions = [main.index(m) for m in markers]
@@ -149,21 +144,15 @@ class RadarRegistryTests(TestCase):
     def test_about_radars_section_lists_active_radars(self):
         response = self.client.get("/nosotros/")
         self.assertContains(response, 'id="soluciones"')
-        # The radar draws its own card (D33): title, what the money is, the
-        # legal terms and its figures, with its own stylesheet.
-        self.assertContains(response, "Depósitos judiciales")
-        self.assertContains(response, "Susceptibles de prescripción")
-        self.assertContains(response, "20 días hábiles")
-        self.assertContains(response, "Ley 1743 de 2014")
-        self.assertContains(
-            response, 'href="/depositos-judiciales/" class="radar-list-item radar-card"'
-        )
+        # The radar writes its own card (D33, D55): title and what the money is.
+        self.assertContains(response, "Depósitos judiciales susceptibles de prescripción")
+        self.assertContains(response, "Dinero consignado a órdenes de un despacho judicial")
+        self.assertContains(response, 'href="/depositos-judiciales/" class="card radar-card"')
         # A card, not the landing block.
         self.assertNotContains(response, "Consultar mi NIT o cédula")
         self.assertNotContains(response, "Compact version")  # template comment never leaks
-        self.assertContains(response, "css/judicial_deposits.css")
-        # The nav's «Soluciones» and «Ver todas las soluciones» open the section.
-        self.assertContains(response, 'href="/nosotros/#soluciones"', count=3)
+        # The phone menu's «Soluciones» opens the section.
+        self.assertContains(response, 'href="/nosotros/#soluciones"', count=1)
 
     def test_radares_url_redirects_to_the_solutions_section(self):
         response = self.client.get("/radares/")
@@ -251,17 +240,16 @@ class ResultsTests(TestCase):
         self.assertNotContains(response, "registro mercantil")
         # D34: one card per radar — what can still be claimed first, the
         # history beside it.
-        self.assertContains(response, "Lo que encontramos para este número")
+        self.assertContains(response, "Hallazgos por radar")
         self.assertContains(response, "En plazo de reclamo · publicación 2026-2")
         self.assertContains(response, "$ 232.457.445")
         self.assertContains(response, '<strong class="mono">320</strong> depósitos')
         self.assertContains(
             response, 'hasta el <strong class="mono">17/11/2026</strong>, quedan 6 días hábiles'
         )
-        self.assertContains(response, "7.980 depósitos")
+        self.assertContains(response, '<dd class="mono">7.980</dd>')
         self.assertContains(response, "$ 3.701.871.805")
         self.assertContains(response, "Plazo abierto")
-        self.assertContains(response, "Susceptibles de prescripción")
         self.assertContains(response, 'aria-label="Ver detalle de Depósitos judiciales"')
         self.assertContains(
             response,
@@ -296,15 +284,15 @@ class ResultsTests(TestCase):
         )
         response = self._render_results(match)
         html = response.content.decode()
-        self.assertContains(response, 'jd-tag--first">Primera vez<')
+        self.assertContains(response, "<dd>Primera vez</dd>")
         # The figures show once, in "En plazo de reclamo", not twice.
         self.assertEqual(html.count("141.653.377"), 1)
 
     def test_first_appearance_keeps_figures_once_the_window_closes(self):
         match = self._match(claim_status="no_reclamable", first_appearance=True)
         response = self._render_results(match)
-        self.assertContains(response, "7.980 depósitos")
-        self.assertContains(response, 'jd-tag--first">Primera vez<')
+        self.assertContains(response, '<dd class="mono">7.980</dd>')
+        self.assertContains(response, "histórico · Primera vez</dt>")
 
     def test_returning_party_shows_history_figures(self):
         claimable = {
@@ -316,11 +304,11 @@ class ResultsTests(TestCase):
         }
         response = self._render_results(self._match(claimable))
         self.assertNotContains(response, "Primera vez")
-        self.assertContains(response, "7.980 depósitos")
+        self.assertContains(response, '<dd class="mono">7.980</dd>')
 
     def test_results_without_open_window_show_nothing_current(self):
         response = self._render_results(self._match(claim_status="no_reclamable"))
-        self.assertContains(response, "7.980 depósitos")
+        self.assertContains(response, '<dd class="mono">7.980</dd>')
         self.assertContains(response, "Ninguno en plazo")
         self.assertContains(response, "Plazos vencidos")
         self.assertNotContains(response, "Plazo abierto")
@@ -329,14 +317,14 @@ class ResultsTests(TestCase):
         response = self._render_results(None)
         self.assertContains(response, "Sin hallazgos para este número")
         self.assertContains(response, "Este número no aparece en los radares activos")
-        self.assertContains(response, "Depósitos judiciales · sin hallazgos")
+        self.assertContains(response, "Radares revisados: <strong>Depósitos judiciales</strong>")
         self.assertContains(response, "Antes de descartarlo")
         self.assertContains(response, "Consultar otro número")
         # No inert alerts button (never built, D30) and no «fuentes».
         self.assertNotContains(response, "Avisarme")
         # One contact, under the «no descarta» note, to the contact page (D47).
         self.assertContains(response, ">Conversar con Amud</span>", count=1)
-        self.assertContains(response, 'class="btn btn-primary" href="/contacto/?nit=', count=1)
+        self.assertContains(response, 'class="btn" href="/contacto/?nit=', count=1)
         self.assertNotContains(response, "monitoreamos")
 
 
@@ -409,7 +397,7 @@ class LegalDocumentTests(TestCase):
             kind=LegalDocument.Kind.TERMS, body="<p>Condiciones.</p><script>x()</script>"
         )
         response = self.client.get("/terminos-y-condiciones/")
-        self.assertContains(response, '<h1 class="cover-title serif">Términos y condiciones</h1>')
+        self.assertContains(response, '<h1>Términos y condiciones</h1>')
         self.assertContains(response, "Condiciones.")
         self.assertNotContains(response, "<script>x()")
 
@@ -594,8 +582,7 @@ class SeoCopyTests(TestCase):
         response = self.client.get("/depositos-judiciales/")
         self.assertContains(
             response,
-            'Depósitos judiciales<span class="visually-hidden">:</span> '
-            '<span class="jdl-title-sub">',
+            '<h1 id="jdl-title">Depósitos judiciales susceptibles de prescripción</h1>',
         )
         self.assertContains(response, "también llamadas títulos judiciales")
         self.assertContains(
@@ -610,10 +597,23 @@ class SeoCopyTests(TestCase):
         self.assertContains(response, '<meta property="og:image:width" content="1200">')
         self.assertContains(response, '<meta name="twitter:card" content="summary_large_image">')
 
-    def test_footer_statement_is_not_a_heading(self):
-        response = self.client.get("/nosotros/")
-        self.assertContains(response, '<p class="footer-lead-title">')
-        self.assertNotContains(response, '<h2 class="footer-lead-title">')
+
+class SearchFormTests(TestCase):
+    """Every search is one box (home/_search_form.html, D55)."""
+
+    def test_only_the_number_is_sent(self):
+        for path in ("/", "/nosotros/", "/depositos-judiciales/"):
+            html = self.client.get(path).content.decode()
+            for form in re.findall(r"<form.*?</form>", html, re.S):
+                named = [f for f in re.findall(r"<input[^>]*>", form) if "name=" in f]
+                sent = [f for f in named if 'form=""' not in f]
+                self.assertEqual(len(sent), 1)
+                self.assertIn('name="nit"', sent[0])
+                # Both acceptances are required, script or no script.
+                self.assertEqual(form.count('type="checkbox" required'), 2)
+
+    def test_no_example_number(self):
+        self.assertNotContains(self.client.get("/depositos-judiciales/"), "de ejemplo")
 
 
 class ContactPageTests(TestCase):
@@ -630,7 +630,6 @@ class ContactPageTests(TestCase):
         self.assertLess(main.index("mailto:"), main.index("wa.me/"))
         self.assertNotIn("<form", main)
         self.assertNotIn("300 123 4567", main)
-        self.assertNotIn("footer-lead", html)
 
     def test_channel_left_out_when_the_profile_has_none(self):
         CompanyProfile.objects.update_or_create(pk=1, defaults={"email": "", "phone": ""})

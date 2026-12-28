@@ -1,63 +1,18 @@
-/* /resultados/ (D34, D46) — who was searched on a low cover, then one card
-   per radar with a finding. */
-
-/* HEADER */
-.rhead { padding: 36px 0 44px; }
-.rhead-back { display: inline-block; margin-bottom: 22px; font-size: 0.92rem; font-weight: 600; color: var(--cover-link); }
-.rhead-back:hover { color: var(--white); }
-.rhead .eyebrow { margin-bottom: 8px; }
-.rhead-title { margin: 0; font-size: clamp(1.8rem, 2.2vw + 0.9rem, 2.7rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.025em; overflow-wrap: anywhere; }
-.rhead-meta { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--cover-soft); }
-.rhead-meta strong { font-weight: 600; color: var(--white); }
-.rhead-lede { margin: 14px 0 0; max-width: 42em; line-height: 1.6; color: var(--cover-soft); }
-.rcards { display: flex; flex-direction: column; gap: 20px; }
-
-/* RADAR CARD — the layout every radar's card shares (its template fills it) */
-.rcard { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "main side" "foot side"; grid-template-rows: auto 1fr; overflow: hidden; color: var(--ink); background: var(--surface); border-radius: 20px; transition: box-shadow 0.15s ease; }
-.rcard:hover, .rcard:focus-visible { color: var(--ink); box-shadow: 0 10px 30px rgba(23, 43, 66, 0.1); }
-.rcard:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-.rcard-main { grid-area: main; display: flex; flex-direction: column; gap: 16px; padding: 28px 32px 0; }
-.rcard-foot { grid-area: foot; display: flex; align-items: flex-start; padding: 16px 32px 28px; }
-.rcard-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.rcard-title { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.01em; }
-.rcard-title small { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 0.82rem; font-weight: 500; letter-spacing: 0; color: var(--ink-softer); }
-.rcard-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #e3f5f2; color: var(--teal-ink); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
-.rcard-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
-.rcard-badge--closed { background: #e9eef3; color: var(--ink-soft); }
-.rcard-badge--closed .dot { background: #8a97a6; }
-.rcard-now { padding: 18px 20px; border-radius: 12px; background: #e3f5f2; color: #0c4f47; }
-.rcard-now-k { display: block; font-size: 0.75rem; font-weight: 600; }
-.rcard-now-v { display: block; margin-top: 6px; font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
-.rcard-now p { margin: 6px 0 0; font-size: 0.88rem; }
-.rcard-now--closed { padding: 0; background: none; color: var(--ink-soft); }
-.rcard-now--closed .rcard-now-v { font-size: 1.2rem; color: var(--ink); }
-.rcard-foot { padding-top: 24px; }
-.rcard-side { grid-area: side; display: flex; flex-direction: column; gap: 16px; margin: 28px; padding: 26px; border-radius: 16px; background: var(--panel-blue); }
-.rcard-figs { display: flex; flex-direction: column; margin: 0; }
-.rcard-figs div { padding: 14px 0; border-top: 1px solid var(--hair); }
-.rcard-figs div:first-child { padding-top: 0; border-top: 0; }
-.rcard-figs dt { font-size: 0.8rem; color: #3d4e62; }
-.rcard-figs dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; white-space: nowrap; }
-.rcard-side-p { margin: 0; font-size: 0.88rem; color: #3d4e62; }
-.rcard-note { margin: auto 0 0; padding-top: 16px; border-top: 1px solid #b6cddd; font-size: 0.88rem; line-height: 1.55; color: #3d4e62; }
-
-/* NO MATCH */
-.rnone-list { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
-.rnone-list li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
-.rnone-list svg { flex: none; color: var(--teal-ink); }
-.rnone-help p { margin: 0; font-size: 1.05rem; line-height: 1.6; }
-.rnone-help .btn { width: 100%; margin-top: 22px; }
-.rcheck { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin: 0; }
-.rcheck h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; }
-.rcheck p { margin: 0; line-height: 1.6; color: var(--ink-soft); }
-
-@media (max-width: 760px) {
-  .rhead-meta { flex-direction: column; gap: 4px; }
-  .rcard { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "side" "foot"; grid-template-rows: auto; }
-  .rcard-main { padding: 20px 20px 0; }
-  .rcard-foot { padding: 0 20px 20px; }
-  .rcard-foot .rcard-go { flex: 1; }
-  .rcard-side { margin: 20px; padding: 20px; }
-  .rcard-now-v { font-size: 1.45rem; }
-  .rcheck { grid-template-columns: minmax(0, 1fr); }
+/* /resultados/ (D34, D55): one card per radar with a finding, the layout
+   every radar's card shares (its template fills it). */
+.findings { display: grid; gap: 20px; }
+.finding { display: grid; grid-template-columns: 7fr 5fr; overflow: hidden; border-radius: var(--r-xl); background: var(--white); box-shadow: var(--shadow-md); }
+.finding-main { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(24px, 3.4vw, 48px); }
+.finding-main h3 { font-size: clamp(1.75rem, 2.7vw, 2.375rem); letter-spacing: -0.03em; line-height: 1.08; }
+.finding-main p { color: var(--ink-soft); }
+.finding-main p strong { color: var(--ink); }
+.finding-value { font: 700 clamp(2rem, 4vw, 3.25rem)/1.05 var(--font-display); letter-spacing: -0.035em; }
+.finding-main .btn { margin-top: 20px; }
+.finding-side { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(24px, 3.4vw, 48px); border-left: 1px solid var(--line); color: var(--ink-soft); }
+.finding-side div + div { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.finding-side dd { font: 700 1.75rem/1.2 var(--font-display); letter-spacing: -0.03em; color: var(--ink); }
+@media (max-width: 1080px) {
+  .finding { grid-template-columns: minmax(0, 1fr); }
+  .finding-side { border-left: 0; border-top: 1px solid var(--line); }
 }
+@media (max-width: 600px) { .finding-main .btn { width: 100%; } .finding-side dd { font-size: 1.5rem; } }

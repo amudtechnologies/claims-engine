@@ -92,7 +92,12 @@ def chart_layout(chart) -> dict:
     count = len(values)
     return {
         "bars": [
-            {"bar": bar, "pct": _pct(value, top), "tip": _tip_side(index, count)}
+            {
+                "bar": bar,
+                "pct": _pct(value, top),
+                "tip": _tip_side(index, count),
+                "peak": value > 0 and value == max(values),
+            }
             for index, (bar, value) in enumerate(zip(chart.bars, values, strict=True))
         ],
         "ticks": [

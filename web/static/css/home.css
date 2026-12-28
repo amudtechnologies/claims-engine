@@ -1,12 +1,6 @@
-/* HOME (D45, D46) — the search on a tall cover, and nothing else. */
-
-.home-search { display: flex; align-items: center; min-height: calc(100vh - 170px); min-height: calc(100svh - 170px); padding: 64px 0; }
-.home-search .wrap { width: 100%; }
-.home-search-inner > * { max-width: 660px; }
-.home-title { margin: 0; font-size: clamp(2.2rem, 3.4vw + 0.9rem, 3.7rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; }
-.home-lede { margin: 20px 0 0; font-size: 1.15rem; line-height: 1.55; color: var(--cover-soft); }
-.home-search .hero-search { margin: 36px 0 0; }
-.home-more { margin: 36px 0 0; }
-
-@media (max-width: 760px) { .home-search { min-height: 0; padding: 48px 0 64px; } }
-@media (max-width: 420px) { .home-title { font-size: 2rem; } }
+/* Home (D45, D55): the search is the only task; below it, two quiet ways out
+   on the same left edge. */
+.hero { padding-block: clamp(36px, 4.4vw, 64px) clamp(72px, 7vw, 104px); }
+.hero .lede { margin: clamp(18px, 2.2vw, 28px) 0 clamp(24px, 2.8vw, 36px); }
+.hero .actions { margin-top: 24px; }
+@media (max-width: 600px) { .hero { padding-block: 32px 72px; } }

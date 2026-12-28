@@ -91,7 +91,7 @@ class FooterTests(TestCase):
         html = self.client.get("/nosotros/").content.decode()
         footer = html[html.index('<footer class="footer">'):]
         # D47: the contact page holds the email and WhatsApp; the footer only links to it.
-        self.assertIn('href="/contacto/">Conversar con Amud</a>', footer)
+        self.assertIn('<a href="/contacto/">Contacto</a>', footer)
         self.assertNotIn("mailto:", footer)
         self.assertNotIn("wa.me/", footer)
 

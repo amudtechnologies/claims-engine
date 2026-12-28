@@ -61,13 +61,9 @@ def index(request):
 
 
 def _active_radar_cards():
-    """One card per active radar, with its figures — no "En desarrollo"
-    placeholders. Shown in «Nosotros»'s «Nuestras soluciones» (D45)."""
-    return [
-        (spec, spec.card_stats() if spec.card_stats else [])
-        for spec in radars.all_radars()
-        if spec.is_active
-    ]
+    """One card per active radar — no "En desarrollo" placeholders. Shown in
+    «Nosotros»'s «Nuestras soluciones» (D45)."""
+    return [spec for spec in radars.all_radars() if spec.is_active]
 
 
 def radares(request):

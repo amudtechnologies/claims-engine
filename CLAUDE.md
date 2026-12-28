@@ -181,12 +181,12 @@ styles, admin, tests. Radars are *not* rows in a table. A radar plugs into the
 shell by registering a `RadarSpec` (`web/home/radars.py`) from its
 `AppConfig.ready()` — name, problem it solves, what it identifies, audience,
 status, landing URL name, a `search(document_number) -> RadarMatch | None`, an
-`is_available()` check, optional card figures, and its own results-row template.
+`is_available()` check, optional card copy, and its own results-row template.
 Adding a radar means adding an app and registering it; the shell is not edited.
 
 - `home` — the shell. The home is the document-number search alone (D45):
-  NIT or cédula (`home/_search_form.html`) to `/resultados/` and a link to
-  «Nosotros», which carries the company — who Amud is, «Nuestras
+  NIT or cédula (`home/_search_form.html`) to `/resultados/`, and two buttons
+  (D55), to «Nosotros» and to the contact page. «Nosotros» carries the company — who Amud is, «Nuestras
   soluciones» (`#soluciones`, one card per active registered radar; the old
   `/radares/` URL redirects there), the problems, the four layers and a
   search. `home` only *aggregates* radars: «Nosotros» lists them and
@@ -206,14 +206,18 @@ Adding a radar means adding an app and registering it; the shell is not edited.
 - Legal texts (D38): terms and conditions and the data policy are
   `home.LegalDocument`, edited beside the company profile, not CMS pages.
 - «Nosotros» (D41, D45): `/nosotros/` is `home/about.html`, copy in the
-  template, not a CMS page. Nav: Consultar · Nosotros · Soluciones · Contacto.
+  template, not a CMS page. Nav (D55): Nosotros · Soluciones · Contacto and a
+  «Consultar» button to the page's own search or the home's.
 - Contact (D46, D47): `/contacto/` is `home/contact.html` — two buttons, email
   then WhatsApp, from CompanyProfile; no form, nothing stored. Every «Conversar
   con Amud» links there; no other page opens WhatsApp or email.
   From a per-query page the link carries the number and the message comes
   written (`home/contact.py`, `RadarSpec.contact_message`, D48).
-- Visual language (D46): `.cover` (navy, `img/cover-lines.svg`, animated by `js/cover_waves.js`) opens every
-  page; `.band`, `.split` and `.panel` in `site.css` build the sections.
+- Visual language (D55): white ground, navy type, teal actions. `.hero` /
+  `.page-hero` open a page over the waves (`js/cover_waves.js`), `.page-head`
+  where there are none; `.section`, `.halves`, `.points` and `.card` in
+  `site.css` build the rest, `.closing` is the last search. Every search is
+  `home/_search_form.html`; icons are `{% icon "name" %}` (`templatetags/icons.py`).
 - `cms` — articles («Artículos», `/guias/`) and the sitemap. No pages (D42):
   institutional pages are `home` templates.
 

@@ -1,9 +1,8 @@
 {% load cms_extras %}
 {% if articles %}
-<section class="related-guides" aria-labelledby="related-guides-title">
+<section class="section" aria-labelledby="related-guides-title">
   <div class="wrap">
-    <div class="eyebrow mono"><span class="dot"></span>Artículos</div>
-    <h2 id="related-guides-title" class="serif related-guides-title">Guías relacionadas</h2>
+    <h2 id="related-guides-title">Guías relacionadas</h2>
     <ul class="related-guides-list">
       {% for a in articles %}<li><a href="{{ a.get_absolute_url }}">{{ a.title }}</a>{% if a.body_text %}<p>{{ a.body_text|clip:150 }}</p>{% endif %}</li>{% endfor %}
     </ul>

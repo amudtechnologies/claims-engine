@@ -1,7 +1,7 @@
 # Claims engine — project context
 
 Background, definitions and decision log. Referenced from `CLAUDE.md`.
-Last updated: 2026-12-25.
+Last updated: 2026-12-27.
 
 ---
 
@@ -719,6 +719,37 @@ deposits; we verify which ones are yours," never "this money is yours."
   never `raw/`. Site: WAF `amud-web` on the load balancer (IP reputation, a
   rate limit on the per-query pages and one on the admin login), in count
   mode for a week before blocking; CAA records for Amazon and GoDaddy.
+
+- **D55.** (2026-12-27) Site redesign, iterated on a design canvas
+  («Rediseño conceptual de Amud») and applied to every page at the user's
+  request. Supersedes D46's visual language and D45's nav, footer and order
+  of «Nosotros». What changed:
+  - **Look.** White ground instead of the navy cover; the waves are drawn on
+    white behind a page's opening and on navy behind its closing search, and
+    keep clear of the text. Schibsted Grotesk for headings (served from the
+    site), Inter for text, no eyebrows. `site.css` was rewritten, not
+    layered on; icons are Lucide, inline (`{% icon %}`).
+  - **Search.** One navy box everywhere (`home/_search_form.html`): number,
+    button, both acceptances and, on a radar, the scope selector. What is
+    missing is said inside the box. It accepts 5 to 15 digits (the canvas
+    drew 6 to 10; the data has thousands of 5 and 11 digits). The number is
+    grouped while typing and sent as digits only. No example number.
+  - **Home.** The search, and under it «Conozca Amud» and «Conversar con
+    Amud», to the contact page: the home had no contact of its own (D45).
+  - **Nav:** Nosotros · Soluciones · Contacto and a «Consultar» button, to
+    the page's own search or the home's. **Footer:** columns Amud, Soluciones
+    and Legal, and the independence line; the closing statement «No deje que
+    sus derechos económicos queden sin reclamar» is gone.
+  - **«Nosotros»:** problems, the four layers, then the solutions, whose card
+    no longer carries the legal terms or the corpus figures (they are on the
+    landing), and the search. **Contact:** one screen.
+  - **Landing, results and detail:** same content and rules in the new
+    layout; the no-match pages put the contact beside the «no descarta» note.
+    The claim section no longer repeats the independence line (the footer
+    has it). Kept although the canvas did not draw them: the distribution
+    charts, «Ver datos», the landing's breadcrumbs and related articles.
+  Not changed: masking, rate limit, what is sent or stored, that every
+  contact leads to `/contacto/`.
 
 ### Architecture
 

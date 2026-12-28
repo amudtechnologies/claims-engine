@@ -94,7 +94,7 @@ def index(request):
     charts = corpus_stats.corpus_charts()
     if charts:
         latest_year = latest.period.split("-")[0] if latest else None
-        evolution, distribution = corpus_stats.landing_tabs(charts, latest_year, cop)
+        evolution, distribution = corpus_stats.landing_tabs(charts, cop)
         context.update(
             corpus_charts=charts,
             evolution_tabs=evolution,

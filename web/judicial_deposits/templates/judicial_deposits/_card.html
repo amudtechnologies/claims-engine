@@ -1,22 +1,6 @@
-{% comment %}This radar's card in the «Nosotros»'s «Nuestras soluciones» (D33, D45): what the money is, the legal terms, and the figures of everything identified to date (`stats`, the landing's four). The shell wraps it in a link to the landing, so it contains no links.{% endcomment %}
-<div class="jdc-main">
-  <div class="jdc-head">
-    <h3 class="jdc-title">Depósitos judiciales <small>Susceptibles de prescripción</small></h3>
-    <span class="jdc-badge"><span class="dot"></span>{{ spec.status_label }}</span>
-  </div>
-  <p class="jdc-desc">Dinero consignado a órdenes de un despacho judicial dentro de un proceso. Si nadie lo reclama a tiempo, prescribe a favor de la Nación.</p>
-  <span class="btn btn-primary jdc-go">Ver el radar</span>
+{% comment %}This radar's card in «Nosotros»'s «Nuestras soluciones» (D33, D55): what the money is. The shell wraps it in a link to the landing and adds the button, so it contains no links.{% endcomment %}
+<div>
+  <span class="tag">Radar {{ spec.status_label|lower }}</span>
+  <h3>Depósitos judiciales susceptibles de prescripción</h3>
+  <p>Dinero consignado a órdenes de un despacho judicial dentro de un proceso. Si nadie lo reclama a tiempo, prescribe a favor de la Nación.</p>
 </div>
-<div class="jdc-side">
-  <dl class="jdc-rules">
-    <div><dt>2 años</dt><dd>desde que termina el proceso</dd></div>
-    <div><dt>3 años</dt><dd>en procesos laborales</dd></div>
-    <div><dt>20 días hábiles</dt><dd>para reclamar desde la publicación</dd></div>
-  </dl>
-  <p class="jdc-src">Ley 1743 de 2014</p>
-</div>
-{% if stats %}
-<dl class="jdc-stats">
-  {% for value, label in stats %}<div><dd class="mono">{{ value }}</dd><dt>{{ label }}</dt></div>{% endfor %}
-</dl>
-{% endif %}

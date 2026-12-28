@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static icons %}<!doctype html>
 <html lang="es-CO">
 <head>
   <meta charset="utf-8">
@@ -58,79 +58,75 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body>
-
-
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a href="{% url 'home:index' %}" class="wordmark">
-        <svg class="wordmark-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="2.8"/>
-          <circle class="wm-halo" cx="35" cy="15" r="7.5"/>
-          <circle class="wm-dot" cx="35" cy="15" r="6"/>
-        </svg>
-        <span class="wordmark-text"><span>amud</span><span>technologies</span></span>
-      </a>
-      <input type="checkbox" id="nav-toggle" class="nav-toggle-input">
+  {# D55: Nosotros · Soluciones · Contacto, and «Consultar»: to the page's own opening search when it has one (`search_href`), else the home's. The logo is the way home. static/js/nav.js opens the dropdown and the phone menu. #}
+  {% url 'home:about' as about_url %}
+  {% url 'home:index' as home_url %}
+  <header class="nav" data-nav>
+    <div class="wrap">
+      <a href="{{ home_url }}" class="logo" aria-label="Amud Technologies, inicio">{% include "_logo.html" %}</a>
       <nav class="nav-links" aria-label="Principal">
-        {# D46: Consultar · Nosotros · Soluciones · Contacto. The logo is also the way home. #}
-        {% url 'home:about' as about_url %}
-        <a href="{% url 'home:index' %}"{% if active_nav == 'home' or active_nav == 'results' %} class="is-active" aria-current="page"{% endif %}>Consultar</a>
         <a href="{{ about_url }}"{% if active_nav == 'about' %} class="is-active" aria-current="page"{% endif %}>Nosotros</a>
-        {# «Soluciones» lists every active radar (D35). #}
-        <div class="nav-dd">
-          <a href="{{ about_url }}#soluciones" class="nav-dd-trigger{% if active_nav == 'judicial_deposits' %} is-active{% endif %}" aria-haspopup="true">Soluciones <svg class="nav-dd-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
-          <div class="nav-dd-panel">
-            <p class="nav-dd-k">Radares</p>
+        <div class="nav-dd" data-dropdown>
+          <button type="button" aria-expanded="false" aria-controls="nav-solutions"{% if active_nav == 'judicial_deposits' %} class="is-active"{% endif %}>Soluciones {% icon "chevron-down" %}</button>
+          <div class="nav-panel" id="nav-solutions">
             {% for radar in site_radars %}
-            <a class="nav-dd-item" href="{% url radar.landing_url_name %}"><span class="nav-dd-dot" aria-hidden="true"></span><span><strong>{{ radar.name }}</strong><small>{{ radar.problem }}</small></span><span class="nav-dd-badge">{{ radar.status_label }}</span></a>
+            <a class="nav-dd-item" href="{% url radar.landing_url_name %}"><strong>{{ radar.name }} <span class="tag">{{ radar.status_label }}</span></strong><span>{{ radar.problem }}</span></a>
             {% endfor %}
-            <a class="nav-dd-all" href="{{ about_url }}#soluciones">Ver todas las soluciones <span aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
         <a href="{% url 'home:contact' %}"{% if active_nav == 'contact' %} class="is-active" aria-current="page"{% endif %}>Contacto</a>
       </nav>
-      <div class="nav-right">
-        <label for="nav-toggle" class="nav-toggle" aria-label="Abrir menú">
-          <span></span><span></span><span></span>
-        </label>
-      </div>
+      <a class="btn btn--small" href="{% block search_href %}{{ home_url }}#buscar{% endblock %}">Consultar</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Abrir el menú" data-burger>{% icon "menu" "burger-open" %}{% icon "x" "burger-close" %}</button>
     </div>
   </header>
+  <nav class="drawer" id="nav-drawer" aria-label="Menú">
+    <a href="{{ about_url }}">Nosotros {% icon "arrow-right" %}</a>
+    <a href="{{ about_url }}#soluciones">Soluciones {% icon "arrow-right" %}</a>
+    <a href="{% url 'home:contact' %}">Contacto {% icon "arrow-right" %}</a>
+    {% for radar in site_radars %}
+    <a class="drawer-radar" href="{% url radar.landing_url_name %}"><strong>{{ radar.name }} <span class="tag">{{ radar.status_label }}</span></strong><span>{{ radar.problem }}</span></a>
+    {% endfor %}
+  </nav>
 
   <main>
     {% block content %}{% endblock %}
   </main>
 
   <footer class="footer">
-    {# D45: a closing statement with a link to the contact page (D47), except on per-query pages, which already end in their own search. #}
-    {% block footer_lead %}
-    <div class="wrap footer-lead">
-      <div class="footer-lead-copy">
-        <p class="footer-lead-title">No deje que sus derechos económicos queden sin reclamar</p>
-        <p class="footer-lead-p">Hay dinero, activos y derechos que pueden pasar inadvertidos o quedar sin recuperar. En Amud le ayudamos a identificarlos y a avanzar en su recuperación.</p>
+    <div class="wrap">
+      <div class="footer-cols">
+        <div>
+          <a href="{{ home_url }}" class="logo" aria-label="Amud Technologies, inicio">{% include "_logo.html" %}</a>
+          <p>Inteligencia sobre derechos económicos.</p>
+        </div>
+        <nav aria-labelledby="footer-site">
+          <h2 id="footer-site">Amud</h2>
+          <ul>
+            <li><a href="{{ home_url }}">Consultar</a></li>
+            <li><a href="{{ about_url }}">Nosotros</a></li>
+            <li><a href="{% url 'home:contact' %}">Contacto</a></li>
+            {% if show_articles %}<li><a href="{% url 'cms:article_list' %}">Artículos</a></li>{% endif %}
+          </ul>
+        </nav>
+        <nav aria-labelledby="footer-solutions">
+          <h2 id="footer-solutions">Soluciones</h2>
+          <ul>{% for radar in site_radars %}<li><a href="{% url radar.landing_url_name %}">{{ radar.name }}</a></li>{% endfor %}</ul>
+        </nav>
+        {% if legal_documents %}<nav class="footer-legal" aria-labelledby="footer-legal">
+          <h2 id="footer-legal">Legal</h2>
+          <ul>{% for document in legal_documents %}<li><a href="{{ document.get_absolute_url }}">{{ document.display_title }}</a></li>{% endfor %}</ul>
+        </nav>{% endif %}
       </div>
-      <a class="btn btn-primary" href="{% url 'home:contact' %}">Conversar con Amud</a>
-    </div>
-    {% endblock %}
-    <div class="wrap footer-bottom">
-      <nav class="footer-nav" aria-label="Enlaces del sitio">
-        <a href="{% url 'home:index' %}">Consultar</a>
-        <a href="{% url 'home:about' %}">Nosotros</a>
-        <a href="{% url 'home:about' %}#soluciones">Soluciones</a>
-        <a href="{% url 'home:contact' %}">Contacto</a>
-        {% if show_articles %}<a href="{% url 'cms:article_list' %}">Artículos</a>{% endif %}
-      </nav>
-    </div>
-    <div class="wrap footer-base">
-      <p class="footer-company"><span class="footer-copy">© {% now "Y" %} Amud Technologies.</span> <span class="footer-independence">Empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</span></p>
-      {% if legal_documents %}<nav class="footer-legal" aria-label="Documentos legales">
-        {% for document in legal_documents %}<a href="{{ document.get_absolute_url }}">{{ document.display_title }}</a>{% endfor %}
-      </nav>{% endif %}
+      <div class="footer-base">
+        <p>© {% now "Y" %} Amud Technologies.</p>
+        <p>Empresa privada e independiente. No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.</p>
+      </div>
     </div>
   </footer>
 
   <script src="{% static 'js/search.js' %}" defer></script>
-  <script src="{% static 'js/section_nav.js' %}" defer></script>
+  <script src="{% static 'js/nav.js' %}" defer></script>
   <script src="{% static 'js/cover_waves.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>

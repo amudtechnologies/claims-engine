@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static home_extras %}
+{% load static home_extras icons %}
 
 {% block robots_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
 {# Per-query page: no canonical — it is noindex, and its bare URL only redirects (docs/seo-strategy.md, «Páginas por consulta»). #}
@@ -8,80 +8,52 @@
   <link rel="stylesheet" href="{% static 'css/judicial_deposits.css' %}">
 {% endblock %}
 
-{# D45: per-query pages end in their own search, without the footer's closing statement. #}
-{% block footer_lead %}{% endblock %}
+{% block search_href %}{% if cache_unavailable %}{{ block.super }}{% else %}#buscar{% endif %}{% endblock %}
 
 {% block content %}
 {# The detail page (D29, D30, D31): who was searched; the two scopes — the latest publication (or the last one this number appears in) and the previous publications — behind tabs; how to read the result; Amud's services, with its one contact; a search for another number. #}
-<section class="cover jdr-idt">
+<section class="page-head">
   <div class="wrap">
-    <nav class="jdr-crumbs" aria-label="Ruta de navegación">
-      <a href="{{ results_url }}">&larr; Resumen de la consulta</a>
-      <span aria-hidden="true">/</span>
-      <a href="{% url 'judicial_deposits:index' %}">Depósitos judiciales</a>
-    </nav>
-
+    <a class="back" href="{{ results_url }}">{% icon "arrow-left" %}Resumen de la consulta</a>
     {% if cache_unavailable %}
-      <p class="jdr-unavailable"><strong>La consulta no está disponible en este momento.</strong> Inténtelo de nuevo en unos minutos.</p>
-    {% elif party_result %}
-      <div class="jdr-idt-row">
-        <header class="jdr-party">
-          <p class="eyebrow">Depósitos judiciales susceptibles de prescripción</p>
-          {% if party_result.party_name %}
-            <h1 class="jdr-party-name serif">{{ party_result.party_name|party_display_name:party_result }}</h1>
-          {% elif party_result.source_declared_name %}
-            <h1 class="jdr-party-name serif">{{ party_result.source_declared_name|party_display_name:party_result }}</h1>
-          {% else %}
-            <h1 class="jdr-party-name serif">Resultados de su consulta</h1>
-          {% endif %}
-          <p class="jdr-party-meta">
-            {{ party_result.document_type|document_number_label }} <strong class="mono">{{ party_result.document_number }}</strong>{% if party_result.document_type %} · {{ party_result.document_type|document_type_label }}{% endif %}
-          </p>
-        </header>
-        <dl class="jdr-src">
-          <div><dt>Fuente</dt><dd>Rama Judicial</dd></div>
-          {% if coverage_first %}<div><dt>Cobertura</dt><dd>{{ coverage_first }}{% if coverage_last != coverage_first %} a {{ coverage_last }}{% endif %}</dd></div>{% endif %}
-        </dl>
-      </div>
+      <h1>La consulta no está disponible en este momento</h1>
+      <p class="lede">Inténtelo de nuevo en unos minutos.</p>
     {% else %}
-      <div class="jdr-idt-row">
-        <header class="jdr-party">
-          <p class="eyebrow">Depósitos judiciales susceptibles de prescripción</p>
-          <h1 class="jdr-party-name serif">Sin depósitos asociados</h1>
-          <p class="jdr-party-meta">Identificación <strong class="mono">{{ searched_number|default:raw_document_number }}</strong></p>
-        </header>
-        <dl class="jdr-src">
-          <div><dt>Fuente</dt><dd>Rama Judicial</dd></div>
-          {% if coverage_first %}<div><dt>Cobertura</dt><dd>{{ coverage_first }}{% if coverage_last != coverage_first %} a {{ coverage_last }}{% endif %}</dd></div>{% endif %}
-        </dl>
-      </div>
+      <h1>{% if not party_result %}Sin depósitos asociados{% elif party_result.party_name %}{{ party_result.party_name|party_display_name:party_result }}{% elif party_result.source_declared_name %}{{ party_result.source_declared_name|party_display_name:party_result }}{% else %}Resultados de su consulta{% endif %}</h1>
+      <ul class="page-head-meta">
+        {% if party_result %}
+          <li>{{ party_result.document_type|document_number_label }} <strong class="mono">{{ party_result.document_number }}</strong></li>
+          {% if party_result.document_type %}<li>{{ party_result.document_type|document_type_label }}</li>{% endif %}
+        {% else %}
+          <li>Identificación <strong class="mono">{{ searched_number|default:raw_document_number }}</strong></li>
+        {% endif %}
+        <li>Depósitos judiciales susceptibles de prescripción</li>
+        <li>Fuente: <strong>Rama Judicial</strong></li>
+        {% if coverage_first %}<li>Cobertura: <strong>{{ coverage_first }}{% if coverage_last != coverage_first %} a {{ coverage_last }}{% endif %}</strong></li>{% endif %}
+      </ul>
     {% endif %}
   </div>
 </section>
 
 {% if party_result %}
-<div class="jdr-ground">
-<div class="wrap jdr-body">
-  {% if hero and not current %}
-    <p class="jdr-absent"><span class="jdr-tag jdr-tag--pub">Última publicación · {{ latest_period }}</span> <strong>No aparece en la {% if latest_claimable %}publicación vigente{% else %}última publicación{% endif %} ({{ latest_period }})</strong></p>
-  {% endif %}
-  {% include "judicial_deposits/_scope.html" %}
+<div class="section section--mist section--short">
+  <div class="wrap">
+    {% if hero and not current %}
+      <p class="jdr-banner jdr-absent">{% icon "circle-alert" %}<strong>No aparece en la {% if latest_claimable %}publicación vigente{% else %}última publicación{% endif %} ({{ latest_period }})</strong></p>
+    {% endif %}
+    {% include "judicial_deposits/_scope.html" %}
+  </div>
 </div>
-</div>
-<div class="band"><div class="wrap">{% include "judicial_deposits/_reading_guide.html" %}</div></div>
-{% include "judicial_deposits/_claim_directly.html" with on_mist=True %}
+{% include "judicial_deposits/_reading_guide.html" %}
+{% include "judicial_deposits/_claim_directly.html" %}
 {% include "home/_services.html" %}
 {% elif not cache_unavailable %}
-<div class="jdr-ground">
-<div class="wrap jdr-body">
-  {% include "judicial_deposits/_no_results.html" %}
-</div>
-</div>
+{% include "judicial_deposits/_no_results.html" %}
 {% endif %}
 {% if not cache_unavailable %}
 {# Another number, on this same radar (D32): back to this page, like the landing's hero search — with or without a match. #}
 {% url 'judicial_deposits:detail' as detail_url %}
-{% include "home/_search_again.html" with action_url=detail_url scope_label="Depósitos judiciales" lead="Ingrese otro NIT o cédula para verificar si figura en algún depósito judicial." on_white=party_result|yesno:",1" %}
+<div id="buscar">{% include "home/_search_again.html" with action_url=detail_url scope_label="Depósitos judiciales" lead="Ingrese otro NIT o cédula para verificar si figura en algún depósito judicial." %}</div>
 {% endif %}
 {% endblock %}
 

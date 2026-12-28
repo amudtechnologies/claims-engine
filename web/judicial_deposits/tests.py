@@ -19,7 +19,7 @@ from .templatetags.jd_charts import axis_ticks, cop_short
 class LandingTests(TestCase):
     def test_landing_renders_without_a_party_search(self):
         response = self.client.get("/depositos-judiciales/")
-        self.assertContains(response, '<h1 id="jdl-title" class="jdl-title serif">')
+        self.assertContains(response, '<h1 id="jdl-title">')
         for section_id in ("buscar", "plazo", "reclamar", "preguntas"):
             self.assertContains(response, f'id="{section_id}"')
         # Its own search in the hero, straight to this radar's detail page;
@@ -33,7 +33,7 @@ class LandingTests(TestCase):
         self.assertContains(response, 'name="nit"', count=2)
         self.assertContains(response, ">Consultar un número</h2>")
         self.assertNotContains(response, "otro número")
-        self.assertContains(response, "Susceptibles de prescripción")
+        self.assertContains(response, "susceptibles de prescripción")
         self.assertContains(response, "figura en algún depósito judicial")
         self.assertNotContains(response, "según la publicación")
         # The chart cards are tabs: the script that drives them is loaded.
@@ -61,9 +61,6 @@ class LandingTests(TestCase):
             'href="https://www.ramajudicial.gov.co/web/unidad-de-presupuesto/'
             'depositos-judiciales-ley-1743"',
             claim,
-        )
-        self.assertIn(
-            "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.", claim
         )
         # The section's one contact goes to the contact page (D47).
         self.assertNotIn("wa.me/", html)
@@ -160,16 +157,12 @@ class DetailTests(TestCase):
             response = self.client.get("/depositos-judiciales/resultado/?nit=900.123.456")
         html = response.content.decode()
         # The result frame (D32): who was searched, source and coverage.
-        self.assertContains(
-            response, '<h1 class="jdr-party-name serif">Sin depósitos asociados</h1>'
-        )
+        self.assertContains(response, "<h1>Sin depósitos asociados</h1>")
         self.assertContains(response, 'Identificación <strong class="mono">900123456</strong>')
-        self.assertContains(response, "<dt>Cobertura</dt><dd>2026-1 a 2026-2</dd>")
+        self.assertContains(response, "Cobertura: <strong>2026-1 a 2026-2</strong>")
         self.assertContains(response, "Este número no aparece en las publicaciones revisadas")
         self.assertContains(response, "incluida la publicación vigente")
-        self.assertContains(
-            response, "<dt>Publicación vigente</dt><dd>2026-2 · plazo hasta el 17/12/2026</dd>"
-        )
+        self.assertContains(response, "(2026-2, con plazo hasta el 17/12/2026)")
         # Never a count of publications or deposits reviewed, nor semesters (D31).
         for removed in (
             "publicaciones</strong>",
@@ -185,7 +178,7 @@ class DetailTests(TestCase):
         self.assertContains(response, 'method="get" action="/depositos-judiciales/resultado/"')
         # One contact, under the «no descarta» note (D32), to the contact page (D47).
         self.assertNotContains(response, "wa.me/")
-        self.assertContains(response, 'class="btn btn-primary" href="/contacto/?nit=', count=1)
+        self.assertContains(response, 'class="btn" href="/contacto/?nit=', count=1)
         self.assertContains(response, "quiere investigarlo más a fondo")
         self.assertNotContains(response, 'id="servicios"')
 
@@ -199,40 +192,14 @@ class RadarContractTests(TestCase):
         self.assertEqual(radar.spec.results_row_template, "judicial_deposits/_results_row.html")
         self.assertEqual(radar.spec.landing_url_name, "judicial_deposits:index")
 
-    def test_card_stats_empty_when_unsynced(self):
-        with mock.patch("judicial_deposits.radar.core_cache.is_synced", return_value=False):
-            self.assertEqual(radar.card_stats(), [])
-
-    def test_card_stats_match_the_landing_figures(self):
-        with (
-            mock.patch("judicial_deposits.radar.core_cache.is_synced", return_value=True),
-            mock.patch("judicial_deposits.radar.party_search") as ps,
-        ):
-            ps.latest_published_period.return_value = "2026-2"
-            ps.total_court_count.return_value = 4598
-            ps.total_party_count.return_value = 1_270_000
-            ps.total_claim_amount_cop.return_value = 970_428_695_188
-            stats = radar.card_stats()
-        self.assertEqual(
-            stats,
-            [
-                ("2017–2026", "Historial de datos públicos"),
-                ("4.598", "Despachos judiciales analizados"),
-                ("1,27M+", "Partes identificadas"),
-                ("$ 970.428.695.188", "Valor total de los depósitos identificados a la fecha"),
-            ],
-        )
-
-    def test_card_shows_corpus_figures_not_the_latest_publication(self):
+    def test_card_says_what_the_money_is_without_figures(self):
         from django.template.loader import render_to_string
 
-        stats = [("$ 970.428.695.188", "Valor total de los depósitos identificados a la fecha")]
-        html = render_to_string(
-            "judicial_deposits/_card.html", {"spec": radar.spec, "stats": stats}
-        )
-        self.assertIn("$ 970.428.695.188", html)
-        self.assertIn("Ley 1743 de 2014", html)
-        self.assertNotIn("Publicación", html)
+        html = render_to_string("judicial_deposits/_card.html", {"spec": radar.spec})
+        self.assertIn("Radar activo", html)
+        self.assertIn("prescribe a favor de la Nación", html)
+        for absent in ("$", "Publicación", "<a "):
+            self.assertNotIn(absent, html)
 
 
 def _deposit(period, amount_cop, court_office="Juzgado 1", court_account=None, name=None):
@@ -333,7 +300,7 @@ class ClaimableNowTests(TestCase):
         ):
             results = self.client.get("/resultados/?nit=890300279").content.decode()
             detail = self.client.get("/depositos-judiciales/resultado/?nit=890300279")
-        self.assertIn('<span class="rcard-now-v mono">$ 500</span>', results)
+        self.assertIn('<strong class="finding-value mono">$ 500</strong>', results)
         self.assertIn('<strong class="mono">2</strong> depósitos', results)
         self.assertIn('hasta el <strong class="mono">17/11/2026</strong>', results)
         self.assertContains(detail, "Publicación vigente · 2026-2")
@@ -484,7 +451,7 @@ class DetailPageTests(TestCase):
         self.assertIn("Plazos vencidos", tabs)
         self.assertIn("$ 1.000.000", tabs)
         # Without JavaScript both panels show, each under its own heading.
-        self.assertIn('class="jdr-scope-heading serif"', html)
+        self.assertIn('class="jdr-scope-heading"', html)
         self.assertNotIn("data-jdr-initial", html)
         self.assertLess(html.index('id="jdr-scope-current"'), html.index('id="jdr-scope-history"'))
         self.assertContains(response=self._request(), text="detail_tabs.js")
@@ -670,7 +637,7 @@ class DetailPageTests(TestCase):
         self.assertIn("No hay depósitos que se puedan reclamar hoy", html)
         self.assertNotContains(response, "Solicitar detalle y verificación")
         # First appearance: no history; the report and the services' contact.
-        self.assertContains(response, 'class="btn btn-primary" href="/contacto/?nit=', count=2)
+        self.assertContains(response, 'class="btn" href="/contacto/?nit=', count=2)
 
     # The one call to action, the reading guide and the services
 
@@ -682,7 +649,7 @@ class DetailPageTests(TestCase):
         # (no history here): the separate verification band was removed (D31).
         self.assertNotContains(response, "Solicitar detalle y verificación")
         self.assertNotContains(response, "¿Cuáles de estos depósitos le corresponden?")
-        self.assertContains(response, 'hallazgos=1"><svg', count=1)
+        self.assertContains(response, 'hallazgos=1"><span>', count=1)
         self.assertNotContains(response, "wa.me/")
         guide = html.index('id="jdr-guide-title"')
         services = html.index('id="services-title"')
@@ -1002,15 +969,15 @@ class DetailPageTests(TestCase):
         self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow, noarchive")
         self.assertNotContains(response, 'rel="canonical"')
         self.assertContains(
-            response, 'href="/resultados/?nit=890300279">&larr; Resumen de la consulta'
+            response, '<a class="back" href="/resultados/?nit=890300279">'
         )
         self.assertNotContains(response, 'class="masthead"')  # removed (D35)
         self.assertContains(response, "ACME SAS</h1>")
-        self.assertContains(response, "<dd>Rama Judicial</dd>")
-        self.assertContains(response, "<dd>2017-1 a 2026-2</dd>")
-        # No search in its header: the nav's «Consultar» goes to the home (D45).
-        self.assertNotContains(response, "jdr-search")
-        self.assertContains(response, '<a href="/">Consultar</a>')
+        self.assertContains(response, "Fuente: <strong>Rama Judicial</strong>")
+        self.assertContains(response, "Cobertura: <strong>2017-1 a 2026-2</strong>")
+        # No search in its header: the nav's «Consultar» goes to the closing one (D55).
+        self.assertContains(response, 'href="#buscar">Consultar</a>')
+        self.assertContains(response, 'id="buscar"', count=1)
         # No publication counts, no "semiannual listings".
         for removed in ("semestral", "publicaciones revisadas", " de 4 publicaciones"):
             self.assertNotContains(response, removed)
@@ -1315,7 +1282,7 @@ class RealCacheTests(TestCase):
         self.assertEqual(html.count('class="jdr-box jdr-chartbox'), 2)
         total = cop(party_search.total_claim_amount_cop())
         self.assertEqual(html.count(f'<td class="mono">{total}</td>'), 4)
-        self.assertIn(f'<span class="jdl-kpi-v">{total}</span>', html)
+        self.assertIn(f"<dd>{total}</dd>", html)
         self.assertIn("fue el año de mayor valor identificado", html)
         self.assertIn("del valor identificado.", html)
         # Amounts never wrap away from their "$"; no empty "Sin dato" range.
@@ -1329,7 +1296,7 @@ class RealCacheTests(TestCase):
         )
         with mock.patch("django.utils.timezone.localdate", return_value=date(2026, 11, 8)):
             response = self.client.get("/resultados/?nit=890300279")
-        self.assertContains(response, "7.980 depósitos")
+        self.assertContains(response, '<dd class="mono">7.980</dd>')
         self.assertContains(response, "$ 3.701.871.805")
         self.assertContains(response, "$ 232.457.445")
         self.assertContains(

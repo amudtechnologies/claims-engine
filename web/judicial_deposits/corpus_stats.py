@@ -268,12 +268,9 @@ _RANGE_PHRASES = {
 }
 
 
-def landing_tabs(
-    charts: list[Chart], latest_year: str | None, money
-) -> tuple[list[ChartTab], list[ChartTab]]:
+def landing_tabs(charts: list[Chart], money) -> tuple[list[ChartTab], list[ChartTab]]:
     """The landing's two cards (D32), from `charts`: «Evolución por año»
-    (value, deposits; the latest publication's year highlighted) and
-    «Distribución» (department, amount range). Each tab opens with one
+    (value, deposits) and «Distribución» (department, amount range). Each tab opens with one
     sentence read off its own bars."""
     year_count, year_amount, department, amount_range = charts
     # A figure never wraps away from its "$" inside a sentence.
@@ -287,23 +284,19 @@ def landing_tabs(
         amount_range, bars=[bar for bar in amount_range.bars if bar.label != NO_DATA]
     )
 
-    def highlight(chart: Chart) -> Chart:
-        bars = [replace(bar, highlight=bar.label == latest_year) for bar in chart.bars]
-        return replace(chart, bars=bars)
-
     years = [bar for bar in year_count.bars if bar.label != NO_DATA]
     top_value = max(years, key=lambda bar: bar.amount_cop)
     top_count = max(years, key=lambda bar: bar.count)
     count_text = f"{top_count.count:,}".replace(",", ".")
     evolution = [
         ChartTab(
-            highlight(year_amount),
+            year_amount,
             "Valor",
             f"{top_value.label} fue el año de mayor valor identificado: "
             f"{money(top_value.amount_cop)}.",
         ),
         ChartTab(
-            highlight(year_count),
+            year_count,
             "Depósitos",
             f"{top_count.label} fue el año con más depósitos identificados: {count_text}.",
         ),

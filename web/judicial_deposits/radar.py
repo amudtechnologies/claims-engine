@@ -4,7 +4,6 @@ from urllib.parse import quote
 
 from django.urls import reverse
 from home.radars import RadarMatch, RadarSpec
-from home.templatetags.home_extras import cop, es_co_number
 
 from . import core_cache, party_search
 
@@ -47,27 +46,6 @@ def search(raw_document_number: str) -> RadarMatch | None:
     )
 
 
-def card_stats() -> list[tuple[str, str]]:
-    """The same four figures as this radar's landing page ("en cifras")."""
-    if not core_cache.is_synced():
-        return []
-    latest_period = party_search.latest_published_period()
-    latest_year = latest_period.split("-")[0] if latest_period else "2026"
-    party_count = party_search.total_party_count()
-    return [
-        (f"2017–{latest_year}", "Historial de datos públicos"),
-        (es_co_number(party_search.total_court_count()), "Despachos judiciales analizados"),
-        (
-            f"{es_co_number(party_count / 1_000_000, 2)}M+" if party_count else "—",
-            "Partes identificadas",
-        ),
-        (
-            cop(party_search.total_claim_amount_cop()),
-            "Valor total de los depósitos identificados a la fecha",
-        ),
-    ]
-
-
 def contact_message(reference: str, found: bool, report: bool) -> str:
     """What the contact page writes for someone coming from the detail page,
     so whoever answers knows the case. Never a promise of a finding."""
@@ -104,9 +82,7 @@ spec = RadarSpec(
     results_row_template="judicial_deposits/_results_row.html",
     search=search,
     is_available=core_cache.is_synced,
-    card_stats=card_stats,
     card_template="judicial_deposits/_card.html",
-    stylesheet="css/judicial_deposits.css",
     contact_message=contact_message,
     private_url_names=("judicial_deposits:detail",),
 )

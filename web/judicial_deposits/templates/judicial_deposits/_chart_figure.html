@@ -12,7 +12,7 @@
         <div class="jd-vbody">
           {% for tick in layout.ticks %}<span class="jd-vgrid" style="bottom: {{ tick.pct }}%" aria-hidden="true"></span>{% endfor %}
           {% for item in layout.bars %}
-            <div class="jd-vslot{% if item.bar.highlight %} is-current{% endif %}">
+            <div class="jd-vslot{% if item.bar.highlight %} is-current{% elif item.peak %} is-peak{% endif %}">
               <span class="jd-vbar" style="height: {{ item.pct }}%"></span>
               <span class="jd-tip jd-tip--{{ item.tip }}">{{ item.bar.label }}<br>{{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop_for:chart.amounts_masked }}</span>
               <span class="jd-vlabel">{{ item.bar.label }}</span>
@@ -23,7 +23,7 @@
     {% else %}
       <div class="jd-hplot">
         {% for item in layout.bars %}
-          <div class="jd-hrow{% if item.bar.highlight %} is-current{% endif %}">
+          <div class="jd-hrow{% if item.bar.highlight %} is-current{% elif item.peak %} is-peak{% endif %}">
             <span class="jd-hlabel">{{ item.bar.label }}</span>
             <span class="jd-htrack" title="{{ item.bar.label }}: {{ item.bar.count|es_co_number }} depósito{{ item.bar.count|pluralize }} · {{ item.bar.amount_cop|cop_for:chart.amounts_masked }}"><span class="jd-hbar" style="width: {{ item.pct }}%"></span></span>
             <span class="jd-hvalue mono">{% if chart.measure == "amount" %}{{ item.bar.amount_cop|chart_amount:chart }} · {{ item.bar.count|es_co_number }}{% else %}{{ item.bar.count|es_co_number }} · {{ item.bar.amount_cop|chart_amount:chart }}{% endif %}</span>

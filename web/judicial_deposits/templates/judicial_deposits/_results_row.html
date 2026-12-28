@@ -1,40 +1,32 @@
-{% comment %}This radar's card on /resultados/ (D34): what can still be claimed first, the history beside it, then «Ver detalle». Everything specific to judicial deposits lives here, never in the shared page. Masked parties (home_extras.masks_party): amounts masked server-side (cop_for_party).{% endcomment %}
-{% load home_extras %}
+{% comment %}This radar's card on /resultados/ (D34, D55): what can still be claimed first, then «Ver detalle», the history beside it. Everything specific to judicial deposits lives here, never in the shared page. Masked parties (home_extras.masks_party): amounts masked server-side (cop_for_party).{% endcomment %}
+{% load home_extras icons %}
 {% with claimable=match.extra.claimable %}
-<a class="rcard" href="{{ match.detail_url }}" aria-label="Ver detalle de {{ spec.name }}">
-  <div class="rcard-main">
-    <div class="rcard-head">
-      <h3 class="rcard-title serif">{{ spec.name }} <small>Susceptibles de prescripción</small></h3>
-      {% if claimable %}<span class="rcard-badge"><span class="dot"></span>Plazo abierto</span>{% else %}<span class="rcard-badge rcard-badge--closed"><span class="dot"></span>Plazos vencidos</span>{% endif %}
-    </div>
+<article class="finding">
+  <div class="finding-main">
+    {% if claimable %}<span class="tag">Plazo abierto</span>{% else %}<span class="tag tag--off">Plazos vencidos</span>{% endif %}
+    <h3>{{ spec.name }}</h3>
     {% if claimable %}
-      <div class="rcard-now">
-        <span class="rcard-now-k">En plazo de reclamo · publicación {{ claimable.period }}</span>
-        <span class="rcard-now-v mono">{{ claimable.amount_cop|cop_for_party:match }}</span>
-        <p><strong class="mono">{{ claimable.count|es_co_number }}</strong> depósito{{ claimable.count|pluralize }} · hasta el <strong class="mono">{{ claimable.closes_on|date:"d/m/Y" }}</strong>, queda{{ claimable.business_days_left|pluralize:",n" }} {{ claimable.business_days_left }} día{{ claimable.business_days_left|pluralize }} hábil{{ claimable.business_days_left|pluralize:"es" }}</p>
-      </div>
+      <p>En plazo de reclamo · publicación {{ claimable.period }}</p>
+      <strong class="finding-value mono">{{ claimable.amount_cop|cop_for_party:match }}</strong>
+      <p><strong class="mono">{{ claimable.count|es_co_number }}</strong> depósito{{ claimable.count|pluralize }} · hasta el <strong class="mono">{{ claimable.closes_on|date:"d/m/Y" }}</strong>, queda{{ claimable.business_days_left|pluralize:",n" }} {{ claimable.business_days_left }} día{{ claimable.business_days_left|pluralize }} hábil{{ claimable.business_days_left|pluralize:"es" }}</p>
     {% else %}
-      <div class="rcard-now rcard-now--closed">
-        <span class="rcard-now-k">En plazo de reclamo</span>
-        <span class="rcard-now-v">Ninguno en plazo</span>
-        <p>Las publicaciones donde aparece ya cerraron su plazo de reclamo.</p>
-      </div>
+      <p>En plazo de reclamo</p>
+      <strong class="finding-value">Ninguno en plazo</strong>
+      <p>Las publicaciones donde aparece ya cerraron su plazo de reclamo.</p>
     {% endif %}
+    <a class="btn" href="{{ match.detail_url }}" aria-label="Ver detalle de {{ spec.name }}">Ver detalle {% icon "arrow-right" "go" %}</a>
   </div>
-  {# Its own grid area: under the claimable block on wide screens, last on phones. #}
-  <div class="rcard-foot"><span class="btn btn-primary rcard-go">Ver detalle</span></div>
-  <div class="rcard-side">
+  <div class="finding-side">
+    <dl>
     {% if match.extra.first_appearance and claimable %}
       {# Same figures as the claimable block: say what's new instead of repeating them. #}
-      <dl class="rcard-figs"><div><dt>Histórico</dt><dd><span class="jd-tag jd-tag--first">Primera vez</span></dd></div></dl>
-      <p class="rcard-side-p">Es la primera publicación en la que aparece este número.</p>
+      <div><dt>Histórico</dt><dd>Primera vez</dd></div>
     {% else %}
-      <dl class="rcard-figs">
-        <div><dt>Histórico desde 2017</dt><dd class="mono">{{ match.finding_count|es_co_number }} depósito{{ match.finding_count|pluralize }}{% if match.extra.first_appearance %} <span class="jd-tag jd-tag--first">Primera vez</span>{% endif %}</dd></div>
-        <div><dt>Valor histórico publicado</dt><dd class="mono">{{ match.total_amount_cop|cop_for_party:match }}</dd></div>
-      </dl>
+      <div><dt>Depósitos en el histórico{% if match.extra.first_appearance %} · Primera vez{% endif %}</dt><dd class="mono">{{ match.finding_count|es_co_number }}</dd></div>
+      <div><dt>Valor histórico publicado</dt><dd class="mono">{{ match.total_amount_cop|cop_for_party:match }}</dd></div>
     {% endif %}
-    <p class="rcard-note">Aparecer en una publicación no confirma que el dinero le corresponda ni que siga sin entregarse. Eso se verifica.</p>
+    </dl>
+    <p>{% if match.extra.first_appearance and claimable %}Es la primera publicación en la que aparece este número. {% endif %}Aparecer en una publicación no confirma que el dinero le corresponda ni que siga sin entregarse. Eso se verifica.</p>
   </div>
-</a>
+</article>
 {% endwith %}

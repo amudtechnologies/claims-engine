@@ -1,9 +1,8 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static icons %}
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/home.css' %}">
-  {% for spec, stats in radars %}{% if spec.stylesheet %}<link rel="stylesheet" href="{% static spec.stylesheet %}">{% endif %}{% endfor %}
 {% endblock %}
 
 {% block structured_data %}
@@ -22,17 +21,20 @@
   </script>
 {% endblock %}
 
-{# The home is only the search: no closing statement in its footer either. #}
-{% block footer_lead %}{% endblock %}
+{% block search_href %}#buscar{% endblock %}
 
 {% block content %}
-{# D45: the home is the search and nothing else. Who Amud is, its solutions and the problems it solves are on «Nosotros». #}
-<section class="cover home-search" aria-labelledby="home-title">
-  <div class="wrap home-search-inner">
-    <h1 id="home-title" class="home-title serif">Identifique&nbsp;recursos que&nbsp;podrían pertenecerle</h1>
-    <p class="home-lede">Explore las posibilidades de recuperarlos.</p>
-    <div class="hero-search" id="buscar">{% include "home/_search_form.html" %}</div>
-    <p class="home-more"><a class="btn btn-on-navy" href="{% url 'home:about' %}">Conozca Amud <span aria-hidden="true">&rarr;</span></a></p>
+{# D45, D55: the search is the home's only task; who Amud is and how to reach it are two buttons under it. Its solutions and the problems it solves are on «Nosotros». #}
+<section class="hero" aria-labelledby="home-title">
+  <canvas class="field" data-field="light" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1 id="home-title">Identifique recursos que podrían pertenecerle</h1>
+    <p class="lede">Consulte si un NIT o una cédula figura en derechos económicos dispersos en registros, publicaciones y procesos. Explore las posibilidades de recuperarlos.</p>
+    <div id="buscar">{% include "home/_search_form.html" %}</div>
+    <div class="actions">
+      <a class="btn btn--line" href="{% url 'home:about' %}">Conozca Amud {% icon "arrow-right" "go" %}</a>
+      <a class="btn btn--line" href="{% url 'home:contact' %}">{% icon "message-circle" %} Conversar con Amud</a>
+    </div>
   </div>
 </section>
 {% endblock %}

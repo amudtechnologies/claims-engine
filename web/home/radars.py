@@ -3,8 +3,8 @@
 Each radar is its own Django app and owns everything about itself — landing
 page, detail pages, search implementation, templates, styles, admin, tests.
 It plugs into the shell by registering a `RadarSpec` from its
-`AppConfig.ready()`. The shell only aggregates: the home page's `#radares` section and the
-consolidated `/resultados/` page, which asks every available radar to search
+`AppConfig.ready()`. The shell only aggregates: «Nosotros»'s `#soluciones` section and
+the consolidated `/resultados/` page, which asks every available radar to search
 the document number and renders each radar's own results row.
 """
 
@@ -42,12 +42,9 @@ class RadarSpec:
     results_row_template: str
     search: Callable[[str], RadarMatch | None]
     is_available: Callable[[], bool] = lambda: True
-    # Optional real figures for the home #radares card: [(value, label), ...].
-    card_stats: Callable[[], list[tuple[str, str]]] | None = None
-    # Optional partial rendered inside the radar's home #radares card, and the
-    # stylesheet (static path) the shell loads on that page to style it.
+    # Optional partial with the copy of the radar's card in «Nosotros»; without
+    # it the card shows `name` and `problem`.
     card_template: str | None = None
-    stylesheet: str | None = None
     # URL names of the radar's per-query pages (they carry a document number
     # in the query string): like /resultados/, they are sent with
     # X-Robots-Tag: noindex (home/middleware.py) and carry no canonical.

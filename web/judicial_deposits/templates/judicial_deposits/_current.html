@@ -1,11 +1,11 @@
-{% load home_extras %}
+{% load home_extras icons %}
 {# The first scope (D31): `hero`'s indicators — value, deposits, courts, claim window —, its procedural-role split, the masked preview of its largest deposits (whatever the window, D49) and its distribution card. With no window open, a neutral notice leads instead of any call to action. #}
 {% with summary=hero.summary %}
-<h2 class="jdr-scope-heading serif">{% if current %}{% if latest_claimable %}Publicación vigente{% else %}Última publicación{% endif %}{% else %}Última publicación en la que aparece{% endif %} · {{ hero.period }} {% include "judicial_deposits/_status_tag.html" %}</h2>
+<h2 class="jdr-scope-heading">{% if current %}{% if latest_claimable %}Publicación vigente{% else %}Última publicación{% endif %}{% else %}Última publicación en la que aparece{% endif %} · {{ hero.period }} {% include "judicial_deposits/_status_tag.html" %}</h2>
 
 {% if not claimable %}
   <p class="jdr-banner">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg>
+    {% icon "circle-alert" %}
     <span><strong>No hay depósitos que se puedan reclamar hoy.</strong> {% if hero.status == "no_reclamable" %}El plazo de reclamo de {{ hero.period }} ya venció y no podemos confirmar si {% if hero_many %}sus depósitos se reclamaron{% else %}su depósito se reclamó{% endif %} a tiempo.{% else %}Esta publicación no tiene un plazo de reclamo abierto.{% endif %}</span>
   </p>
 {% endif %}
@@ -44,14 +44,14 @@
 {% include "judicial_deposits/_roles.html" with plaintiff_count=summary.plaintiff_count plaintiff_amount=summary.plaintiff_amount_cop defendant_count=summary.defendant_count defendant_amount=summary.defendant_amount_cop plaintiff_pct=plaintiff_pct defendant_pct=defendant_pct plaintiff_share=plaintiff_share defendant_share=defendant_share %}
 
 <p class="jdr-note">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+  {% icon "circle-alert" %}
   <span>{% if claimable %}Valores publicados por la Rama Judicial porque nadie {% if hero_many %}reclamó estos depósitos{% else %}reclamó este depósito{% endif %}. Aparecer como parte del proceso no indica a quién pertenece el dinero ni confirma que siga disponible.{% else %}{% if hero_many %}Estos depósitos aparecen porque no se habían reclamado.{% else %}Este depósito aparece porque no se había reclamado.{% endif %} Aparecer como parte del proceso no indica a quién pertenece el dinero.{% endif %}</span>
 </p>
 
 <div class="jdr-cards">
   {% if deposit_preview %}{% include "judicial_deposits/_deposit_preview.html" with preview=deposit_preview %}{% endif %}
   {% if hero_tabs %}
-    {% include "judicial_deposits/_chart_tabs.html" with tabs=hero_tabs tabs_scope="current" title="Distribución · "|add:hero.period subtitle="Valor publicado y número de depósitos por grupo." tablist_label="Agrupar por" muted=claimable|yesno:",1" %}
+    {% include "judicial_deposits/_chart_tabs.html" with tabs=hero_tabs tabs_scope="current" title="Distribución · "|add:hero.period tablist_label="Agrupar por" muted=claimable|yesno:",1" %}
   {% endif %}
 </div>
 {% endwith %}

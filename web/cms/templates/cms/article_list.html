@@ -11,10 +11,10 @@
 {% endblock %}
 
 {% block content %}
-<section class="cover cover--low">
+<section class="page-head">
   <div class="wrap">
     {% breadcrumbs crumbs %}
-    <h1 class="cover-title serif">{% if category %}{{ category.name }}{% else %}Artículos sobre dinero, activos y derechos económicos{% endif %}</h1>
+    <h1>{% if category %}{{ category.name }}{% else %}Artículos sobre dinero, activos y derechos económicos{% endif %}</h1>
     <p class="lede">{% if category and category.description %}{{ category.description }}{% else %}Guías y explicaciones claras sobre depósitos judiciales, acreencias y derechos económicos en Colombia.{% endif %}</p>
   </div>
 </section>
@@ -46,7 +46,7 @@
       {% for group in groups %}
       <section class="article-group" aria-labelledby="group-{{ forloop.counter }}">
         <div class="article-group-head">
-          <h2 id="group-{{ forloop.counter }}" class="serif">{% if group.category %}<a href="{{ group.category.get_absolute_url }}">{{ group.category.name }}</a>{% else %}Más guías{% endif %}</h2>
+          <h2 id="group-{{ forloop.counter }}">{% if group.category %}<a href="{{ group.category.get_absolute_url }}">{{ group.category.name }}</a>{% else %}Más guías{% endif %}</h2>
           {% if group.category and group.total > group.articles|length %}<a class="article-group-all" href="{{ group.category.get_absolute_url }}">Ver las {{ group.total }} guías &rarr;</a>{% endif %}
         </div>
         <ul class="article-list">

@@ -1,25 +1,28 @@
-{% firstof form_id field_id|default:"document-number"|add:"-form" as search_form_id %}
-<form id="{{ search_form_id }}" class="search-form{% if compact %} search-form--compact{% endif %}" method="get" action="{% if action_url %}{{ action_url }}{% else %}{% url 'home:results' %}{% endif %}" data-search-form>
-  <label class="visually-hidden" for="{{ field_id|default:'document-number' }}">Número de identificación (NIT o cédula)</label>
-  <input
-    class="search-form-input"
-    id="{{ field_id|default:'document-number' }}"
-    type="text"
-    name="nit"
-    value="{{ raw_document_number }}"
-    placeholder="NIT o cédula"
-    inputmode="numeric"
-    autocomplete="off"
-    required
-  >
-  <button type="submit" class="btn btn-primary search-form-btn">
-    <span class="btn-label">{{ button_label|default:"Consultar" }}</span>
-    <span class="btn-spinner" aria-hidden="true"></span>
-  </button>
-  <span class="search-progress" aria-hidden="true"></span>
+{# Every document-number search: number, button and the two acceptances in one box, wired by static/js/search.js. `action_url` (default: /resultados/, every radar) is where it goes; `field_id` and `form_id` keep ids unique. With `scope_label` it opens with a selector: this radar, selected, or «Todo en Amud» — hidden until the script wires it, so without JavaScript the search simply stays on the radar. The acceptances are required and carry no `name`: nothing about them is sent or stored; the selector's radios stay out of the form (`form=""`) for the same reason. #}
+{% load icons %}
+{% url 'home:results' as all_url %}
+{% firstof field_id "document-number" as number_id %}
+{% firstof form_id number_id|add:"-form" as search_form_id %}
+<form id="{{ search_form_id }}" class="console" method="get" action="{{ action_url|default:all_url }}" data-search-form>
+  {% if scope_label %}
+  <div class="search-scope" role="radiogroup" aria-label="Dónde buscar" hidden data-search-scope="{{ search_form_id }}">
+    <label><input type="radio" name="search-scope" form="" value="radar" checked data-action="{{ action_url }}" data-lead="{{ lead }}"><span>{{ scope_label }}</span></label>
+    <label><input type="radio" name="search-scope" form="" value="all" data-action="{{ all_url }}" data-lead="Ingrese un NIT o una cédula para consultar los hallazgos de todos los radares de Amud."><span>Todo en Amud</span></label>
+  </div>
+  {% endif %}
+  <div class="console-ask">
+    <label for="{{ number_id }}">Número de identificación</label>
+    <div class="console-field"><input id="{{ number_id }}" type="text" name="nit" value="{{ raw_document_number }}" placeholder="NIT o cédula" inputmode="numeric" autocomplete="off" aria-describedby="{{ number_id }}-hint {{ number_id }}-message" required></div>
+    <button type="submit" class="btn"><span class="btn-label">Consultar</span>{% icon "arrow-right" "go" %}<span class="btn-spinner" aria-hidden="true"></span></button>
+    <div class="console-hint">
+      <span class="console-tips" id="{{ number_id }}-hint"><span>{% icon "check" %}Consulta gratuita</span> <span>{% icon "check" %}Sin registro</span></span>
+      <span class="console-message" id="{{ number_id }}-message" role="alert" data-message="number"></span>
+    </div>
+  </div>
+  <div class="console-consent">
+    <label><input type="checkbox" required> <span>Acepto los <a href="{% url 'home:terms' %}" target="_blank" rel="noopener">Términos y Condiciones</a></span></label>
+    <label><input type="checkbox" required> <span>Acepto la <a href="{% url 'home:data_policy' %}" target="_blank" rel="noopener">Política de Tratamiento de Datos</a></span></label>
+    <span class="console-message" role="alert" data-message="consent"></span>
+  </div>
   <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
 </form>
-{% if not compact %}
-  <p class="search-form-meta">Consulta gratuita, sin registro. NIT (con o sin dígito de verificación) o cédula.</p>
-{% endif %}
-{% include "home/_search_consent.html" with consent_form_id=search_form_id %}
