@@ -47,10 +47,7 @@
 {% if matches %}
 <section class="section section--mist section--short" aria-labelledby="results-found-title">
   <div class="wrap">
-    <div class="section-head">
-      <h2 id="results-found-title">Hallazgos por radar</h2>
-      <p class="lede">Abra el detalle para revisar cada hallazgo.</p>
-    </div>
+    <div class="section-head"><h2 id="results-found-title">Hallazgos por radar</h2></div>
     <div class="findings">
       {% for spec, match in matches %}{% include spec.results_row_template %}{% endfor %}
     </div>

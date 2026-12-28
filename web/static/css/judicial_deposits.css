@@ -91,7 +91,10 @@
 .jdr-segments span.is-elapsed { background: var(--line-2); }
 
 /* LANDING — the opening: what the radar covers, beside the latest period */
-.jdl-opening { display: grid; grid-template-columns: 8fr 4fr; gap: 40px; align-items: end; margin-bottom: clamp(28px, 3.6vw, 48px); }
+.jdl-opening { display: grid; grid-template: "intro latest" auto "search search" auto / 8fr 4fr; gap: clamp(28px, 3.6vw, 48px) 40px; align-items: end; }
+.jdl-intro { grid-area: intro; }
+.jdl-opening > #buscar { grid-area: search; }
+.jdl-opening > .latest { grid-area: latest; }
 .hero--radar h1 { max-width: 10.5em; margin-top: 18px; }
 .hero--radar .lede { margin-top: clamp(18px, 2.2vw, 28px); }
 .latest { padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--shadow-md); font-size: 0.9375rem; color: var(--ink-soft); }
@@ -213,8 +216,9 @@
 .jdr-guide-more:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1080px) {
-  .jdl-opening { grid-template-columns: minmax(0, 1fr); }
-  .latest { max-width: 520px; }
+  /* The search before the figures: it shows without scrolling. */
+  .jdl-opening { grid-template: "intro" auto "search" auto "latest" auto / minmax(0, 1fr); }
+  .latest { width: 100%; max-width: 520px; }
   .timeline { grid-template-columns: minmax(0, 1fr); }
   .timeline li { padding: 0 0 32px 44px; }
   .timeline li::before { left: 9px; right: auto; top: 10px; bottom: -4px; width: 2px; height: auto; }
@@ -255,7 +259,17 @@
 }
 @media (max-width: 600px) {
   .latest { max-width: none; }
-  .hero--radar h1 { font-size: clamp(2.3rem, 10.4vw, 2.9rem); }
+  /* Horizontal bars: the name and its figure above a bar of the full width. */
+  .jd-hplot { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .jd-hrow { display: grid; grid-template: "label value" auto "track track" auto / minmax(0, 1fr) auto; gap: 4px 12px; }
+  .jd-hrow > .jd-hlabel { grid-area: label; }
+  .jd-hrow > .jd-hvalue { grid-area: value; }
+  .jd-hrow > .jd-htrack { grid-area: track; height: 10px; }
+  .jd-hrow.jd-haxis { display: none; }
+  .jdl-opening { row-gap: 14px; }
+  .hero--radar h1 { margin-top: 6px; font-size: clamp(1.75rem, 8.2vw, 2.4rem); }
+  .hero--radar { padding-top: 10px; }
+  .hero--radar .lede { margin-top: 8px; font-size: 0.9375rem; line-height: 1.4; }
   .jdr-scope { margin-inline: -8px; }
   .jdr-scope-tabs { gap: 6px; }
   .jdr-scope-tab { padding: 18px 14px; font-size: var(--t-small); }
@@ -271,4 +285,10 @@
   .figures-top div { padding: 20px; }
   .figures-top div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
   .figures-charts .jdr-chartbox .jd-vaxis { min-width: 4.6em; }
+}
+/* A laptop's height: the search goes under the text, beside the figures. */
+@media (min-width: 1081px) and (max-height: 900px) {
+  .jdl-opening { grid-template: "intro latest" auto "search latest" auto / 8fr 4fr; row-gap: 24px; align-items: center; }
+  .hero--radar h1 { max-width: none; margin-top: 8px; font-size: clamp(2.4rem, 3.7vw, 3.25rem); }
+  .hero--radar .lede { margin-top: 14px; font-size: 1.0625rem; }
 }

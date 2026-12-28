@@ -12,4 +12,7 @@
 .radar-card p { max-width: 56ch; color: var(--ink-soft); }
 .radar-card .btn { flex: none; }
 @media (max-width: 860px) { .radar-card { flex-direction: column; align-items: stretch; } }
-@media (max-width: 600px) { .strip .wrap { align-items: flex-start; } }
+@media (max-width: 600px) {
+  .strip .wrap { gap: 14px; padding-block: 16px; font-size: 0.9375rem; line-height: 1.45; }
+  .strip .icon-chip { width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; }
+}

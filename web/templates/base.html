@@ -65,6 +65,7 @@
     <div class="wrap">
       <a href="{{ home_url }}" class="logo" aria-label="Amud Technologies, inicio">{% include "_logo.html" %}</a>
       <nav class="nav-links" aria-label="Principal">
+        <a href="{{ home_url }}"{% if request.path == home_url %} class="is-active" aria-current="page"{% endif %}>Inicio</a>
         <a href="{{ about_url }}"{% if active_nav == 'about' %} class="is-active" aria-current="page"{% endif %}>Nosotros</a>
         <div class="nav-dd" data-dropdown>
           <button type="button" aria-expanded="false" aria-controls="nav-solutions"{% if active_nav == 'judicial_deposits' %} class="is-active"{% endif %}>Soluciones {% icon "chevron-down" %}</button>
@@ -81,6 +82,7 @@
     </div>
   </header>
   <nav class="drawer" id="nav-drawer" aria-label="Menú">
+    <a href="{{ home_url }}">Inicio {% icon "arrow-right" %}</a>
     <a href="{{ about_url }}">Nosotros {% icon "arrow-right" %}</a>
     <a href="{{ about_url }}#soluciones">Soluciones {% icon "arrow-right" %}</a>
     <a href="{% url 'home:contact' %}">Contacto {% icon "arrow-right" %}</a>
@@ -98,12 +100,13 @@
       <div class="footer-cols">
         <div>
           <a href="{{ home_url }}" class="logo" aria-label="Amud Technologies, inicio">{% include "_logo.html" %}</a>
-          <p>Inteligencia sobre derechos económicos.</p>
+          {% if company_profile.description %}<p>{{ company_profile.description }}</p>{% endif %}
         </div>
         <nav aria-labelledby="footer-site">
           <h2 id="footer-site">Amud</h2>
           <ul>
-            <li><a href="{{ home_url }}">Consultar</a></li>
+            <li><a href="{{ home_url }}">Inicio</a></li>
+            <li><a href="{{ home_url }}#buscar">Consultar</a></li>
             <li><a href="{{ about_url }}">Nosotros</a></li>
             <li><a href="{% url 'home:contact' %}">Contacto</a></li>
             {% if show_articles %}<li><a href="{% url 'cms:article_list' %}">Artículos</a></li>{% endif %}

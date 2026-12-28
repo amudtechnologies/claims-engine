@@ -13,7 +13,7 @@
   var STEP = 20; // between a line's points
   var SPEED = 0.5; // of the speeds in height()
   var DOTS = [[7, 1080], [12, 1290], [17, 990], [24, 1170], [29, 1350]];
-  var CLEAR = "h1, h2, .lede, .topics li"; // text the lines never cross
+  var CLEAR = "h1, h2, .lede, .topics li, .radar-breadcrumb"; // text the lines never cross
 
   // Two swells at different speeds, so the shape never repeats visibly, plus
   // a slow rise and fall offset from line to line.
@@ -46,6 +46,12 @@
       clear = [];
       host.querySelectorAll(CLEAR).forEach(function (node) {
         if (node.closest(".console, .latest, .write")) return;
+        if (width <= 760) {
+          // On a phone the text takes the whole width: its block stays clear.
+          var block = node.getBoundingClientRect();
+          clear.push([0, block.top - box.top, width, block.height]);
+          return;
+        }
         var range = document.createRange();
         range.selectNodeContents(node);
         Array.prototype.forEach.call(range.getClientRects(), function (r) {
@@ -54,10 +60,10 @@
       });
       // The blurred shadow of each line of text, drawn once per size (the
       // shapes themselves stay out of the canvas).
-      var pad = width > 760 ? 34 : 16;
+      var pad = width > 760 ? 34 : 24;
       holeCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
       holeCtx.shadowColor = holeCtx.fillStyle = "#000";
-      holeCtx.shadowBlur = (width > 760 ? 80 : 44) * ratio;
+      holeCtx.shadowBlur = (width > 760 ? 80 : 24) * ratio;
       holeCtx.shadowOffsetX = 9000 * ratio;
       clear.forEach(function (r) {
         holeCtx.fillRect(r[0] - pad - 9000, r[1] - pad * 0.4, r[2] + pad * 2, r[3] + pad * 0.8);

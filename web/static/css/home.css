@@ -3,4 +3,11 @@
 .hero { padding-block: clamp(36px, 4.4vw, 64px) clamp(72px, 7vw, 104px); }
 .hero .lede { margin: clamp(18px, 2.2vw, 28px) 0 clamp(24px, 2.8vw, 36px); }
 .hero .actions { margin-top: 24px; }
-@media (max-width: 600px) { .hero { padding-block: 32px 72px; } }
+@media (max-width: 600px) {
+  .hero { padding-block: 20px 56px; }
+  .hero .lede { margin: 12px 0 18px; }
+}
+@media (min-width: 601px) and (max-height: 800px) {
+  .hero { padding-block: 32px 72px; }
+  .hero .lede { margin: 16px 0 24px; }
+}

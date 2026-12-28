@@ -9,4 +9,11 @@
 .write p { margin-bottom: 12px; color: var(--on-navy); }
 .write strong { color: var(--white); }
 .write .btn { min-height: 64px; border-radius: 16px; font-size: 1.0625rem; }
-@media (max-width: 1080px) { .contact { min-height: 0; } .contact > .wrap { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) {
+  .contact { min-height: 0; padding-bottom: 56px; }
+  .contact > .wrap { grid-template-columns: minmax(0, 1fr); }
+  /* The two channels right after the title; the subjects follow. */
+  .contact > .wrap { gap: 28px; }
+  .contact > .wrap > div:first-child { display: contents; }
+  .contact .topics { order: 1; margin-top: 0; }
+}

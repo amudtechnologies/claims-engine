@@ -6,7 +6,7 @@
     {% if claimable %}<span class="tag">Plazo abierto</span>{% else %}<span class="tag tag--off">Plazos vencidos</span>{% endif %}
     <h3>{{ spec.name }}</h3>
     {% if claimable %}
-      <p>En plazo de reclamo · publicación {{ claimable.period }}</p>
+      <p>Publicación {{ claimable.period }}</p>
       <strong class="finding-value mono">{{ claimable.amount_cop|cop_for_party:match }}</strong>
       <p><strong class="mono">{{ claimable.count|es_co_number }}</strong> depósito{{ claimable.count|pluralize }} · hasta el <strong class="mono">{{ claimable.closes_on|date:"d/m/Y" }}</strong>, queda{{ claimable.business_days_left|pluralize:",n" }} {{ claimable.business_days_left }} día{{ claimable.business_days_left|pluralize }} hábil{{ claimable.business_days_left|pluralize:"es" }}</p>
     {% else %}

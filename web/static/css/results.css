@@ -15,4 +15,12 @@
   .finding { grid-template-columns: minmax(0, 1fr); }
   .finding-side { border-left: 0; border-top: 1px solid var(--line); }
 }
-@media (max-width: 600px) { .finding-main .btn { width: 100%; } .finding-side dd { font-size: 1.5rem; } }
+@media (max-width: 600px) {
+  .finding-main, .finding-side { padding: 20px; }
+  .finding-main { gap: 8px; }
+  .finding-main h3 { font-size: 1.5rem; }
+  .finding-main .btn { width: 100%; margin-top: 10px; }
+  .finding-side { gap: 16px; }
+  .finding-side div + div { margin-top: 12px; padding-top: 12px; }
+  .finding-side dd { font-size: 1.375rem; }
+}

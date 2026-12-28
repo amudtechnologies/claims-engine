@@ -115,7 +115,7 @@ button, input { font: inherit; color: inherit; }
 /* OPENING: a page's first section, over the lines (js/cover_waves.js) */
 .hero, .page-hero { position: relative; overflow: hidden; background: var(--white); }
 .hero { padding: clamp(44px, 6.5vw, 92px) 0 clamp(110px, 13vw, 176px); }
-.page-hero { padding: clamp(48px, 7vw, 104px) 0 clamp(120px, 14vw, 200px); }
+.page-hero { padding: clamp(48px, 7vw, 104px) 0 clamp(56px, 7vw, 104px); }
 .hero > .wrap, .page-hero > .wrap, .closing > .wrap { position: relative; }
 .hero h1 { max-width: 12.6em; font-size: clamp(2.6rem, 6.3vw, 5.5rem); letter-spacing: -0.042em; line-height: 0.98; }
 .page-hero h1, .hero--radar h1 { max-width: 11em; font-size: clamp(2.4rem, 5.2vw, 4.5rem); letter-spacing: -0.04em; line-height: 1; }
@@ -264,9 +264,24 @@ button, input { font: inherit; color: inherit; }
   .search-scope span { padding: 0 8px; white-space: nowrap; }
 }
 @media (max-width: 600px) {
-  .hero { padding: 36px 0 120px; }
-  .page-hero { padding: 40px 0 130px; }
-  .hero h1 { font-size: clamp(2.5rem, 11.6vw, 3.1rem); line-height: 1; }
+  /* The whole search shows without scrolling on a phone of 360 x 640: the
+     opening's title, text and box are sized for that. */
+  html { scroll-padding-top: 80px; }
+  .hero { padding: 16px 0 56px; }
+  .hero .lede, .closing .lede { font-size: 1rem; line-height: 1.45; }
+  .page-hero { padding: 40px 0 56px; }
+  .hero h1 { font-size: clamp(1.9rem, 9.2vw, 2.7rem); line-height: 1.02; }
+  :root { --section: 56px; }
+  /* Who was searched, compact: the finding shows on the first screen. */
+  .page-head { padding: 6px 0 22px; }
+  .page-head h1 { margin: 2px 0 10px; font-size: clamp(1.75rem, 8vw, 2.2rem); }
+  .page-head-meta { gap: 2px 18px; font-size: 0.9375rem; }
+  .section--short { padding-top: 24px; }
+  .section--short > .wrap > .section-head { margin-bottom: 16px; }
+  .section--short h2 { font-size: 1.625rem; }
+  .closing { padding-block: 56px; }
+  .closing h2 { font-size: 2.1rem; }
+  .closing .lede { margin: 12px 0 18px; }
   .nav .btn { padding: 0 14px; }
   .nav .logo { gap: 5px; font-size: 1.0625rem; }
   .actions .btn { width: 100%; }
@@ -274,12 +289,14 @@ button, input { font: inherit; color: inherit; }
   .console { display: flex; flex-direction: column; margin-inline: -8px; border-radius: 24px; }
   .console-ask { display: contents; }
   .console-ask > * { width: auto; margin-inline: 20px; }
-  .console-ask > label { margin-top: 22px; }
-  .console-field { margin-top: 8px; }
-  .console-field input { font-size: 2.35rem; }
-  .console-hint { margin-block: 10px 14px; }
-  .console-consent { display: grid; order: 1; padding: 8px 20px 12px; }
-  .console .btn { order: 2; min-height: 60px; margin: 16px 20px 20px; }
+  .console-ask > label { margin-top: 16px; font-size: 0.9375rem; }
+  .console-field { margin-top: 2px; padding-bottom: 4px; }
+  .console-field input { font-size: 2rem; }
+  .console-hint { margin-block: 6px 8px; font-size: 0.875rem; }
+  .console-consent { display: grid; order: 1; padding: 4px 20px; font-size: 0.875rem; letter-spacing: -0.012em; }
+  .console-consent label { gap: 10px; min-height: 40px; }
+  .console-consent .console-message { padding-bottom: 8px; }
+  .console .btn { order: 2; min-height: 54px; margin: 12px 20px 16px; }
   .points--4 { grid-template-columns: minmax(0, 1fr); }
   .facts li { gap: 16px; padding: 22px 0; }
   .footer-cols { grid-template-columns: 1fr 1fr; }
@@ -288,6 +305,21 @@ button, input { font: inherit; color: inherit; }
 }
 @media (max-width: 374px) { .search-scope span { padding: 0 4px; font-size: 0.8125rem; } }
 @media (max-width: 360px) { .nav .btn { display: none; } .burger { margin-left: auto; } }
+/* A laptop's height: the search still shows whole on arrival. */
+@media (min-width: 601px) and (max-height: 800px) {
+  .hero { padding: 32px 0 88px; }
+  .hero h1 { font-size: clamp(2.6rem, 4.6vw, 4rem); }
+  .closing { padding-block: 64px 80px; }
+  .closing h2 { font-size: clamp(2.2rem, 3.6vw, 3rem); }
+  .closing .lede { margin: 14px 0 24px; }
+  .console-ask { gap: 4px 28px; padding-block: 20px 14px; }
+  .console-field input { font-size: 2.75rem; }
+  .console .btn { min-height: 60px; }
+  .console-consent { padding-block: 4px; }
+  .search-scope { margin-top: 20px; }
+}
+/* «Consultar» lands on the closing search's title, past the section's top space. */
+#buscar:has(> .closing) { scroll-margin-top: -40px; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

@@ -15,30 +15,28 @@
 
 <section class="hero hero--radar" aria-labelledby="jdl-title">
   <canvas class="field" data-field="light" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <div class="jdl-opening">
-      <div>
-        {% breadcrumbs crumbs %}
-        <h1 id="jdl-title">Depósitos judiciales susceptibles de prescripción</h1>
-        <p class="lede">Sumas consignadas a órdenes de un despacho judicial en el marco de un proceso, también llamadas títulos judiciales. Si no se reclaman dentro del término legal, prescriben a favor de la Nación.</p>
-      </div>
-      {% if latest %}
-      <aside class="latest" aria-labelledby="jdl-now-title">
-        <p class="latest-top">{% if latest_claimable %}Periodo vigente <span class="tag">Plazo abierto</span>{% else %}Último periodo {% if latest_window %}<span class="tag tag--off">Plazo vencido</span>{% endif %}{% endif %}</p>
-        <h2 id="jdl-now-title">{{ latest.period }}</h2>
-        <dl class="mono">
-          <div><dt>Depósitos</dt><dd>{{ latest.deposit_count|es_co_number }}</dd></div>
-          <div><dt>Despachos</dt><dd>{{ latest.court_count|es_co_number }}</dd></div>
-          <div><dt>Valor</dt><dd>{{ latest.amount_cop|cop }}</dd></div>
-          {% if latest_claimable %}<div><dt>Plazo de reclamo</dt><dd>{{ latest_days_left }} {% if window_segments %}de {{ window_days }} días hábiles{% elif latest_days_left == 1 %}día hábil{% else %}días hábiles{% endif %}</dd></div>{% endif %}
-        </dl>
-        {% if window_segments %}<span class="jdr-segments jdl-segs" aria-hidden="true">{% for elapsed in window_segments %}<span{% if elapsed %} class="is-elapsed"{% endif %}></span>{% endfor %}</span>{% endif %}
-        {% if latest_claimable %}<p class="latest-close">Hasta el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>, ante el despacho que conoció el proceso.</p>
-        {% elif latest_window %}<p class="latest-close">El término para reclamar venció el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>.</p>{% endif %}
-      </aside>
-      {% endif %}
+  <div class="wrap jdl-opening">
+    <div class="jdl-intro">
+      {% breadcrumbs crumbs %}
+      <h1 id="jdl-title">Depósitos judiciales susceptibles de prescripción</h1>
+      <p class="lede">Sumas consignadas a órdenes de un despacho judicial en el marco de un proceso, también llamadas títulos judiciales. Si no se reclaman dentro del término legal, prescriben a favor de la Nación.</p>
     </div>
     <div id="buscar">{% include "home/_search_form.html" with action_url=detail_url field_id="jdl-nit" %}</div>
+    {% if latest %}
+    <aside class="latest" aria-labelledby="jdl-now-title">
+      <p class="latest-top">{% if latest_claimable %}Periodo vigente <span class="tag">Plazo abierto</span>{% else %}Último periodo {% if latest_window %}<span class="tag tag--off">Plazo vencido</span>{% endif %}{% endif %}</p>
+      <h2 id="jdl-now-title">{{ latest.period }}</h2>
+      <dl class="mono">
+        <div><dt>Depósitos</dt><dd>{{ latest.deposit_count|es_co_number }}</dd></div>
+        <div><dt>Despachos</dt><dd>{{ latest.court_count|es_co_number }}</dd></div>
+        <div><dt>Valor</dt><dd>{{ latest.amount_cop|cop }}</dd></div>
+        {% if latest_claimable %}<div><dt>Plazo de reclamo</dt><dd>{{ latest_days_left }} {% if window_segments %}de {{ window_days }} días hábiles{% elif latest_days_left == 1 %}día hábil{% else %}días hábiles{% endif %}</dd></div>{% endif %}
+      </dl>
+      {% if window_segments %}<span class="jdr-segments jdl-segs" aria-hidden="true">{% for elapsed in window_segments %}<span{% if elapsed %} class="is-elapsed"{% endif %}></span>{% endfor %}</span>{% endif %}
+      {% if latest_claimable %}<p class="latest-close">Hasta el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>, ante el despacho que conoció el proceso.</p>
+      {% elif latest_window %}<p class="latest-close">El término para reclamar venció el <strong class="mono">{{ latest_window.closes_on|date:"d/m/Y" }}</strong>.</p>{% endif %}
+    </aside>
+    {% endif %}
   </div>
 </section>
 
@@ -46,7 +44,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2 id="jdl-tl-title">De la terminación del proceso a la prescripción</h2>
-      <p class="lede">Cuando un depósito permanece sin reclamar durante el término legal, la Rama Judicial lo incluye en el inventario de depósitos susceptibles de prescripción. Desde su publicación, el titular dispone de 20 días hábiles para reclamar.</p>
+      <p class="lede">Si un depósito no se reclama dentro del término legal, la Rama Judicial lo publica en el inventario de depósitos susceptibles de prescripción. Desde entonces hay 20 días hábiles para reclamarlo.</p>
     </div>
     <ol class="timeline">
       <li><strong>Terminación del proceso</strong><h3>El depósito permanece sin reclamar</h3><p>La suma continúa consignada a órdenes del despacho.</p></li>
@@ -93,7 +91,7 @@
   <div class="wrap aside">
     <h2 id="jdl-faq-title">Preguntas frecuentes</h2>
     <div class="faq">
-      <details open><summary>¿Qué es un depósito judicial?{% icon "chevron-down" %}</summary><p>Es una suma consignada a órdenes de un despacho judicial, por lo general en el Banco Agrario de Colombia, mientras se define su destino dentro de un proceso. Puede originarse en embargos, consignaciones, garantías o remates. También se denomina título judicial.</p></details>
+      <details open><summary>¿Qué es un depósito judicial?{% icon "chevron-down" %}</summary><p>Es una suma consignada a órdenes de un despacho judicial, por lo general en el Banco Agrario, mientras un proceso define su destino. Puede originarse en embargos, consignaciones, garantías o remates. También se denomina título judicial.</p></details>
       <details><summary>¿Cómo se consultan los depósitos judiciales por NIT o cédula?{% icon "chevron-down" %}</summary><p>Ingrese el número en el buscador de esta página, sin puntos ni guiones; el NIT puede incluir o no el dígito de verificación. La consulta es gratuita, no requiere registro y muestra los depósitos asociados al número en el periodo vigente y en los periodos anteriores.</p></details>
       <details><summary>¿Figurar en un depósito otorga derecho a reclamarlo?{% icon "chevron-down" %}</summary><p>No necesariamente. La información disponible indica quiénes son las partes del proceso, no a quién pertenecen los recursos. Es necesario revisar el expediente, el origen del depósito y las decisiones del despacho.</p></details>
       <details><summary>¿Por qué existen depósitos sin reclamar?{% icon "chevron-down" %}</summary><p>Por lo general, porque el titular desconoce su existencia, sus datos cambiaron, el proceso es antiguo o la titularidad no está definida.</p></details>

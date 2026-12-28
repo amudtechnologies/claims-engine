@@ -66,7 +66,7 @@ class HomeTests(TestCase):
         self.assertNotContains(response, "atrimonial")  # «inteligencia patrimonial» retired
 
     def test_nav_and_footer(self):
-        """D55: Nosotros · Soluciones (the active radars) · Contacto and the
+        """D55: Inicio · Nosotros · Soluciones (the active radars) · Contacto and the
         «Consultar» button; the footer has the site's links, the radars, the
         legal texts and the independence line, with no statement of its own."""
         from cms.models import Article
@@ -85,7 +85,8 @@ class HomeTests(TestCase):
         html = self.client.get("/").content.decode()
         nav = html[html.index('<header class="nav"') : html.index("</header>")]
         self.assertNotIn("masthead", html)
-        self.assertNotIn(">Inicio<", nav)
+        self.assertIn('<a href="/" class="is-active" aria-current="page">Inicio</a>', nav)
+        self.assertLess(nav.index(">Inicio<"), nav.index(">Nosotros<"))
         self.assertLess(nav.index(">Nosotros<"), nav.index("Soluciones"))
         self.assertLess(nav.index("Soluciones"), nav.index(">Contacto<"))
         # To the page's own search when it opens with one, else the home's.
@@ -95,6 +96,8 @@ class HomeTests(TestCase):
         for gone in ("Compañía", "Recursos", "Consultar gratis"):
             self.assertNotIn(gone, nav)
         footer = html[html.index('<footer class="footer">') : html.index("</footer>")]
+        self.assertIn('<a href="/">Inicio</a>', footer)
+        self.assertIn('<a href="/#buscar">Consultar</a>', footer)
         self.assertIn('<a href="/contacto/">Contacto</a>', footer)
         self.assertIn('<a href="/depositos-judiciales/">Depósitos judiciales</a>', footer)
         self.assertIn(
@@ -241,7 +244,7 @@ class ResultsTests(TestCase):
         # D34: one card per radar — what can still be claimed first, the
         # history beside it.
         self.assertContains(response, "Hallazgos por radar")
-        self.assertContains(response, "En plazo de reclamo · publicación 2026-2")
+        self.assertContains(response, "<p>Publicación 2026-2</p>")
         self.assertContains(response, "$ 232.457.445")
         self.assertContains(response, '<strong class="mono">320</strong> depósitos')
         self.assertContains(
@@ -285,7 +288,7 @@ class ResultsTests(TestCase):
         response = self._render_results(match)
         html = response.content.decode()
         self.assertContains(response, "<dd>Primera vez</dd>")
-        # The figures show once, in "En plazo de reclamo", not twice.
+        # The figures show once, in the claimable block, not twice.
         self.assertEqual(html.count("141.653.377"), 1)
 
     def test_first_appearance_keeps_figures_once_the_window_closes(self):
@@ -574,7 +577,7 @@ class SeoCopyTests(TestCase):
         response = self.client.get("/nosotros/")
         self.assertContains(
             response,
-            "sobre las fuentes que cada caso requiere, y seguimiento de procesos "
+            "y seguimiento de procesos "
             "judiciales y de sus actuaciones.",
         )
 
@@ -596,6 +599,18 @@ class SeoCopyTests(TestCase):
         self.assertContains(response, "img/og-image")
         self.assertContains(response, '<meta property="og:image:width" content="1200">')
         self.assertContains(response, '<meta name="twitter:card" content="summary_large_image">')
+
+
+class FooterDescriptionTests(TestCase):
+    def test_description_comes_from_the_company_profile(self):
+        def footer():
+            html = self.client.get("/").content.decode()
+            return html[html.index('<footer class="footer">') : html.index("</footer>")]
+
+        CompanyProfile.objects.all().delete()
+        self.assertNotIn("Inteligencia sobre", footer())
+        CompanyProfile.objects.create(name="Amud", description="Texto del perfil")
+        self.assertIn("<p>Texto del perfil</p>", footer())
 
 
 class SearchFormTests(TestCase):

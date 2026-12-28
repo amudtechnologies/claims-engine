@@ -206,7 +206,7 @@ Adding a radar means adding an app and registering it; the shell is not edited.
 - Legal texts (D38): terms and conditions and the data policy are
   `home.LegalDocument`, edited beside the company profile, not CMS pages.
 - «Nosotros» (D41, D45): `/nosotros/` is `home/about.html`, copy in the
-  template, not a CMS page. Nav (D55): Nosotros · Soluciones · Contacto and a
+  template, not a CMS page. Nav (D55): Inicio · Nosotros · Soluciones · Contacto and a
   «Consultar» button to the page's own search or the home's.
 - Contact (D46, D47): `/contacto/` is `home/contact.html` — two buttons, email
   then WhatsApp, from CompanyProfile; no form, nothing stored. Every «Conversar

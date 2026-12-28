@@ -750,6 +750,17 @@ deposits; we verify which ones are yours," never "this money is yours."
     charts, «Ver datos», the landing's breadcrumbs and related articles.
   Not changed: masking, rate limit, what is sent or stored, that every
   contact leads to `/contacto/`.
+  *(Amended 2026-12-27, at the user's request:* the whole search box shows
+  without scrolling where a page opens with it, and on arriving at a closing
+  search, from a 360 × 640 phone and a 650 px high laptop up. On the landing
+  it comes before the latest-period card on phones, and beside it on laptops.
+  The menu opens with «Inicio», and the footer's line is CompanyProfile's
+  description. On phones: the lines keep clear of whole text blocks, sections
+  share one 56 px space, contact's buttons come right after its title, and
+  chart bars take the full width. Shorter copy on «Nosotros», the landing and
+  the monitoring layer; contact's title is «Conversemos sobre sus derechos
+  económicos», which reads for companies and persons alike. On
+  phones the figure on `/resultados/` shows on the first screen.)*
 
 ### Architecture
 
