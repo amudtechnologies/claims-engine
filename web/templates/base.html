@@ -84,11 +84,13 @@
   <nav class="drawer" id="nav-drawer" aria-label="Menú">
     <a href="{{ home_url }}">Inicio {% icon "arrow-right" %}</a>
     <a href="{{ about_url }}">Nosotros {% icon "arrow-right" %}</a>
-    <a href="{{ about_url }}#soluciones">Soluciones {% icon "arrow-right" %}</a>
+    {% if site_radars %}
+    <details>
+      <summary>Soluciones {% icon "chevron-down" %}</summary>
+      {% for radar in site_radars %}<a class="drawer-radar" href="{% url radar.landing_url_name %}"><strong>{{ radar.name }} <span class="tag">{{ radar.status_label }}</span></strong><span>{{ radar.problem }}</span></a>{% endfor %}
+    </details>
+    {% endif %}
     <a href="{% url 'home:contact' %}">Contacto {% icon "arrow-right" %}</a>
-    {% for radar in site_radars %}
-    <a class="drawer-radar" href="{% url radar.landing_url_name %}"><strong>{{ radar.name }} <span class="tag">{{ radar.status_label }}</span></strong><span>{{ radar.problem }}</span></a>
-    {% endfor %}
   </nav>
 
   <main>

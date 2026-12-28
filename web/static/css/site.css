@@ -250,10 +250,16 @@ button, input { font: inherit; color: inherit; }
   .burger[aria-expanded="true"] .burger-close { display: block; }
   .drawer { display: block; position: fixed; inset: 68px 0 0; z-index: 49; overflow: auto; padding: 20px var(--gutter) 32px; background: var(--white); visibility: hidden; opacity: 0; transform: translateY(-10px); transition: 0.25s var(--ease); }
   .drawer.is-open { visibility: visible; opacity: 1; transform: none; }
-  .drawer > a { display: flex; justify-content: space-between; align-items: center; min-height: 68px; border-bottom: 1px solid var(--line); font: 700 1.625rem/1.1 var(--font-display); letter-spacing: -0.025em; text-decoration: none; }
-  .drawer > a > .ico { font-size: 1.1rem; color: var(--ink-softer); }
-  .drawer > a.drawer-radar { display: grid; gap: 6px; margin-top: 24px; padding: 20px; border: 0; border-radius: var(--r-lg); background: var(--mist); font: 400 0.9375rem/1.5 var(--font-body); letter-spacing: 0; color: var(--ink-soft); }
-  .drawer-radar strong { font-size: 1.125rem; color: var(--ink); }
+  .drawer > a, .drawer summary { display: flex; justify-content: space-between; align-items: center; min-height: 68px; border-bottom: 1px solid var(--line); font: 700 1.625rem/1.1 var(--font-display); letter-spacing: -0.025em; text-decoration: none; }
+  .drawer .ico { flex: none; font-size: 1.1rem; color: var(--ink-softer); }
+  /* «Soluciones» opens in place and lists the radars. */
+  .drawer details { border-bottom: 1px solid var(--line); }
+  .drawer summary { border: 0; cursor: pointer; list-style: none; }
+  .drawer summary::-webkit-details-marker { display: none; }
+  .drawer summary .ico { transition: transform 0.2s var(--ease); }
+  .drawer details[open] summary .ico { transform: rotate(180deg); }
+  .drawer .drawer-radar { display: grid; gap: 6px; margin-bottom: 20px; padding: 20px; border-radius: var(--r-lg); background: var(--mist); font-size: 0.9375rem; line-height: 1.5; color: var(--ink-soft); text-decoration: none; }
+  .drawer .drawer-radar strong { font-size: 1.125rem; color: var(--ink); }
   .points { grid-template-columns: minmax(0, 1fr); }
   .layers li { grid-template-columns: minmax(0, 1fr); }
 }

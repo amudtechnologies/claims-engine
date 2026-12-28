@@ -155,7 +155,7 @@ class RadarRegistryTests(TestCase):
         self.assertNotContains(response, "Consultar mi NIT o cédula")
         self.assertNotContains(response, "Compact version")  # template comment never leaks
         # The phone menu's «Soluciones» opens the section.
-        self.assertContains(response, 'href="/nosotros/#soluciones"', count=1)
+        self.assertContains(response, "<summary>Soluciones", count=1)
 
     def test_radares_url_redirects_to_the_solutions_section(self):
         response = self.client.get("/radares/")

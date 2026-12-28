@@ -761,6 +761,9 @@ deposits; we verify which ones are yours," never "this money is yours."
   the monitoring layer; contact's title is «Conversemos sobre sus derechos
   económicos», which reads for companies and persons alike. On
   phones the figure on `/resultados/` shows on the first screen.)*
+  *(Amended 2026-12-28, at the user's request:* in the phone menu «Soluciones»
+  opens in place and shows each radar's card inside it, instead of linking to
+  `/nosotros/#soluciones` with the cards loose below «Contacto».)*
 
 ### Architecture
 
