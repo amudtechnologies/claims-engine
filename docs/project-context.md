@@ -703,8 +703,7 @@ deposits; we verify which ones are yours," never "this money is yours."
   the per-query pages. `DJANGO_DEBUG` is off unless set and the app refuses
   to start without its own `DJANGO_SECRET_KEY`. `/.well-known/security.txt`
   points to `/contacto/`. CI: read-only token and actions pinned by commit.
-  Open: a second factor for the admin, WAF
-  or a bot challenge (D39), OIDC for CI (D25), and `sqlparse`, held back by
+  Open: a second factor for the admin, and `sqlparse`, held back by
   dbt-core.
 
 - **D53.** (2026-12-27) nginx's access log no longer holds the numbers people
@@ -713,6 +712,13 @@ deposits; we verify which ones are yours," never "this money is yours."
   without their query strings. It also hides the nginx version. nginx's error
   log still writes the whole request when one fails; its rotation is the
   platform's. After a platform update, compare the copy with the original.
+
+- **D54.** (2026-12-27) GitHub Actions reaches AWS through OIDC, no longer
+  with stored keys (amends D25): role `claims-engine-github-oidc`, only from
+  this repo's `main`, reads the bucket and writes `staging/` and `core/`,
+  never `raw/`. Site: WAF `amud-web` on the load balancer (IP reputation, a
+  rate limit on the per-query pages and one on the admin login), in count
+  mode for a week before blocking; CAA records for Amazon and GoDaddy.
 
 ### Architecture
 
