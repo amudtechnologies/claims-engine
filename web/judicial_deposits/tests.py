@@ -56,7 +56,10 @@ class LandingTests(TestCase):
             claim.index("Siempre puede reclamar directamente y sin costo"),
             claim.index("¿Qué aporta Amud?"),
         )
-        self.assertIn("sin recurrir a Amud ni a ningún tercero", claim)
+        self.assertIn("sin recurrir a los servicios de Amud ni de ningún tercero", claim)
+        self.assertIn(
+            "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.", claim
+        )
         self.assertIn(
             'href="https://www.ramajudicial.gov.co/web/unidad-de-presupuesto/'
             'depositos-judiciales-ley-1743"',

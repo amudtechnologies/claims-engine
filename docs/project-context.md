@@ -745,8 +745,7 @@ deposits; we verify which ones are yours," never "this money is yours."
     landing), and the search. **Contact:** one screen.
   - **Landing, results and detail:** same content and rules in the new
     layout; the no-match pages put the contact beside the «no descarta» note.
-    The claim section no longer repeats the independence line (the footer
-    has it). Kept although the canvas did not draw them: the distribution
+    Kept although the canvas did not draw them: the distribution
     charts, «Ver datos», the landing's breadcrumbs and related articles.
   Not changed: masking, rate limit, what is sent or stored, that every
   contact leads to `/contacto/`.
@@ -758,7 +757,8 @@ deposits; we verify which ones are yours," never "this money is yours."
   description. On phones: the lines keep clear of whole text blocks, sections
   share one 56 px space, contact's buttons come right after its title, and
   chart bars take the full width. Shorter copy on «Nosotros», the landing and
-  the monitoring layer; contact's title is «Conversemos sobre sus derechos
+  the monitoring layer, never on the claim section, whose wording and closing
+  note are the user's (modelled on DueBack's «You can always claim for free»); contact's title is «Conversemos sobre sus derechos
   económicos», which reads for companies and persons alike. On
   phones the figure on `/resultados/` shows on the first screen.)*
   *(Amended 2026-12-28, at the user's request:* in the phone menu «Soluciones»

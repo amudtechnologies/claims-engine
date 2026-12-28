@@ -215,6 +215,10 @@
 .jdr-guide-more strong { font-weight: 600; }
 .jdr-guide-more:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+/* The claim section's closing note. */
+.claim-note { display: flex; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line-2); font-size: 0.9375rem; color: var(--ink-soft); }
+.claim-note .ico { flex: none; margin-top: 3px; font-size: 1.1rem; color: var(--teal-ink); }
+
 @media (max-width: 1080px) {
   /* The search before the figures: it shows without scrolling. */
   .jdl-opening { grid-template: "intro" auto "search" auto "latest" auto / minmax(0, 1fr); }
