@@ -31,10 +31,10 @@ class LandingTests(TestCase):
         self.assertContains(response, '<span class="btn-label">Consultar</span>', count=2)
         self.assertContains(response, 'value="all" data-action="/resultados/"')
         self.assertContains(response, 'name="nit"', count=2)
-        self.assertContains(response, ">Consultar un número</h2>")
+        self.assertContains(response, ">¿Hay depósitos que no conoce?</h2>")
         self.assertNotContains(response, "otro número")
         self.assertContains(response, "susceptibles de prescripción")
-        self.assertContains(response, "figura en algún depósito judicial")
+        self.assertContains(response, "Busque con un NIT o una cédula.")
         self.assertNotContains(response, "según la publicación")
         # The chart cards are tabs: the script that drives them is loaded.
         self.assertContains(response, "js/detail_tabs.js")
@@ -103,7 +103,7 @@ class LandingTests(TestCase):
             html = self.client.get("/depositos-judiciales/").content.decode()
         self.assertIn("Último periodo", html)
         self.assertIn("Plazo vencido", html)
-        self.assertIn('venció el <strong class="mono">17/12/2026</strong>', html)
+        self.assertIn('cerró el <strong class="mono">17/12/2026</strong>', html)
         self.assertNotIn("jdl-segs", html)
         self.assertNotIn("· hasta el", html)
 
@@ -200,7 +200,7 @@ class RadarContractTests(TestCase):
 
         html = render_to_string("judicial_deposits/_card.html", {"spec": radar.spec})
         self.assertIn("Radar activo", html)
-        self.assertIn("prescribe a favor de la Nación", html)
+        self.assertIn("años sin que nadie las solicite", html)
         for absent in ("$", "Publicación", "<a "):
             self.assertNotIn(absent, html)
 
@@ -698,10 +698,10 @@ class DetailPageTests(TestCase):
         response = self._request()
         html = response.content.decode()
         section = html.split('id="servicios"')[1].split("</section>")[0]
-        self.assertIn("Cuatro capas de una misma operación", section)
+        self.assertIn("Del primer indicio al resultado", section)
         positions = [
             section.index(f"<h3>{layer}</h3>")
-            for layer in ("Monitoreo", "Identificación", "Análisis", "Gestión")
+            for layer in ("Monitoreo", "Identificación", "Análisis", "Resultado")
         ]
         self.assertEqual(positions, sorted(positions))
         self.assertIn('href="/nosotros/">Conozca Amud', section)

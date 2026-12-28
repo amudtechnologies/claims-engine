@@ -33,9 +33,9 @@ class HomeTests(TestCase):
         self.assertContains(response, 'action="/resultados/"')
         self.assertContains(
             response,
-            '<h1 id="home-title">Identifique recursos que podrían pertenecerle</h1>',
+            '<h1 id="home-title">Encontramos el valor que pasa inadvertido</h1>',
         )
-        self.assertContains(response, "Explore las posibilidades de recuperarlos.")
+        self.assertContains(response, "Consulte con un NIT o una cédula.")
         self.assertNotContains(response, "Radar de acreencias")
 
     def test_home_is_only_the_search(self):
@@ -122,10 +122,10 @@ class AboutPageTests(TestCase):
         main = html[html.index("<main>") : html.index("</main>")]
         # D55: who Amud is, the problems, the four layers, its solutions, a search.
         markers = [
-            "Inteligencia sobre derechos económicos",
+            "Una visión más completa del patrimonio",
             "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.",
-            "Derechos que se pierden por falta de información y de gestión",
-            "Cuatro capas de una misma operación",
+            "Lo que no se conoce no se puede aprovechar",
+            "Del primer indicio al resultado",
             'id="soluciones"',
             'action="/resultados/"',
         ]
@@ -149,7 +149,9 @@ class RadarRegistryTests(TestCase):
         self.assertContains(response, 'id="soluciones"')
         # The radar writes its own card (D33, D55): title and what the money is.
         self.assertContains(response, "Depósitos judiciales susceptibles de prescripción")
-        self.assertContains(response, "Dinero consignado a órdenes de un despacho judicial")
+        self.assertContains(
+            response, "Sumas consignadas en procesos judiciales que pueden permanecer años"
+        )
         self.assertContains(response, 'href="/depositos-judiciales/" class="card radar-card"')
         # A card, not the landing block.
         self.assertNotContains(response, "Consultar mi NIT o cédula")
@@ -573,21 +575,20 @@ class SeoCopyTests(TestCase):
         self.assertNotContains(response, "atrimonial")
         self.assertContains(response, '"@type": "AboutPage"')
 
-    def test_monitoring_layer_ends_with_judicial_follow_up(self):
+    def test_monitoring_layer_names_judicial_follow_up(self):
         response = self.client.get("/nosotros/")
         self.assertContains(
             response,
-            "y seguimiento de procesos "
-            "judiciales y de sus actuaciones.",
+            "Seguimiento periódico de publicaciones y procesos judiciales",
         )
 
     def test_landing_title_reads_as_text_and_names_judicial_titles(self):
         response = self.client.get("/depositos-judiciales/")
         self.assertContains(
             response,
-            '<h1 id="jdl-title">Depósitos judiciales susceptibles de prescripción</h1>',
+            '<h1 id="jdl-title">Capital detenido en depósitos judiciales</h1>',
         )
-        self.assertContains(response, "también llamadas títulos judiciales")
+        self.assertContains(response, "También se conocen como títulos judiciales")
         self.assertContains(
             response,
             "<title>Consulta de depósitos judiciales por NIT o cédula - Amud Technologies</title>",

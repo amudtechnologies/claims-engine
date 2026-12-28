@@ -70,8 +70,8 @@ spec = RadarSpec(
     slug="depositos-judiciales",
     name="Depósitos judiciales",
     problem=(
-        "Dinero constituido en procesos judiciales que prescribe a favor de la "
-        "Nación si no se reclama dentro del plazo legal."
+        "Sumas consignadas en procesos judiciales que tienen un plazo para "
+        "solicitarse."
     ),
     identifies=(
         "Depósitos que la Rama Judicial publica como no reclamados, con el "

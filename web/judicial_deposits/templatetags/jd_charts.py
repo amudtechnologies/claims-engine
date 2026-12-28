@@ -42,6 +42,15 @@ def cop_short(amount: int) -> str:
     return f"${es_co_number(amount)}"
 
 
+@register.filter
+def cop_thousand_millions(amount: int) -> str:
+    """Integer COP as a headline, rounded down so it never overstates:
+    970_428_695_188 → "$ 970 mil millones". Smaller amounts stay exact."""
+    if amount < 10**9:
+        return f"$ {es_co_number(amount)}"
+    return f"$ {es_co_number(amount // 10**9)} mil millones"
+
+
 def _nice_step(maximum: float, target_ticks: int) -> float:
     raw = maximum / target_ticks
     magnitude = 10 ** math.floor(math.log10(raw))

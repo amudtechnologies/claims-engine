@@ -25,8 +25,8 @@
 <section class="page-hero" aria-labelledby="about-title">
   <canvas class="field" data-field="light" aria-hidden="true"></canvas>
   <div class="wrap">
-    <h1 id="about-title">Inteligencia sobre derechos económicos</h1>
-    <p class="lede">Amud encuentra activos, acreencias y derechos económicos dispersos en registros, publicaciones y procesos, los hace visibles y facilita que se hagan efectivos.</p>
+    <h1 id="about-title">Una visión más completa del patrimonio</h1>
+    <p class="lede">Amud encuentra recursos que su posible titular desconoce, determina cuánto representan y acompaña las decisiones que siguen.</p>
   </div>
 </section>
 
@@ -39,19 +39,19 @@
 
 <section class="section" aria-labelledby="about-problems-title">
   <div class="wrap aside">
-    <h2 id="about-problems-title">Derechos que se pierden por falta de información y de gestión</h2>
+    <h2 id="about-problems-title">Lo que no se conoce no se puede aprovechar</h2>
     <ul class="facts">
-      <li><span class="icon-chip">{% icon "file-text" %}</span><div><h3>Información dispersa</h3><p>Los derechos económicos quedan repartidos entre publicaciones, registros y procesos que nadie revisa en conjunto.</p></div></li>
-      <li><span class="icon-chip">{% icon "calendar-clock" %}</span><div><h3>Plazos que vencen</h3><p>Muchos de esos derechos deben reclamarse dentro de un plazo. Enterarse tarde equivale a perderlos.</p></div></li>
-      <li><span class="icon-chip">{% icon "scale" %}</span><div><h3>Seguimiento difícil de sostener</h3><p>Vigilar procesos y actuaciones caso por caso exige un tiempo que pocas personas y organizaciones tienen.</p></div></li>
-      <li><span class="icon-chip">{% icon "list-checks" %}</span><div><h3>Del hallazgo al resultado</h3><p>Saber que un derecho existe no basta: hacerlo efectivo exige verificar, documentar y actuar ante la autoridad.</p></div></li>
+      <li><span class="icon-chip">{% icon "file-text" %}</span><div><h3>Está disperso</h3><p>Los recursos quedan en registros, publicaciones y procesos que rara vez se leen en conjunto.</p></div></li>
+      <li><span class="icon-chip">{% icon "calendar-clock" %}</span><div><h3>Tiene un plazo</h3><p>Algunas oportunidades se cierran en una fecha determinada. Conocerlas antes permite decidir con tiempo.</p></div></li>
+      <li><span class="icon-chip">{% icon "scale" %}</span><div><h3>Requiere constancia</h3><p>Revisar miles de casos de forma constante supera la capacidad de casi cualquier equipo.</p></div></li>
+      <li><span class="icon-chip">{% icon "list-checks" %}</span><div><h3>Exige actuar</h3><p>Un hallazgo solo cuenta cuando se verifica y se toma una decisión sobre él.</p></div></li>
     </ul>
   </div>
 </section>
 
 <section class="section section--navy" aria-labelledby="about-layers-title">
   <div class="wrap">
-    <div class="section-head"><h2 id="about-layers-title">Cuatro capas de una misma operación</h2></div>
+    <div class="section-head"><h2 id="about-layers-title">Del primer indicio al resultado</h2></div>
     {% include "home/_layers.html" %}
   </div>
 </section>
@@ -60,8 +60,8 @@
 <section class="section" id="soluciones" aria-labelledby="about-radars-title">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="about-radars-title">Nuestras soluciones</h2>
-      <p class="lede">Un radar es una solución de Amud dedicada a un tipo específico de derecho económico: lo monitorea, lo identifica y permite consultarlo por NIT o cédula.</p>
+      <h2 id="about-radars-title">Dónde encontramos valor hoy</h2>
+      <p class="lede">Cada radar se concentra en un tipo de recurso. Este es el primero.</p>
     </div>
     <div class="radar-cards">
       {% for spec in radars %}
@@ -75,6 +75,6 @@
 </section>
 {% endif %}
 
-{% include "home/_search_again.html" with title="Identifique recursos que podrían pertenecerle" lead="Explore las posibilidades de recuperarlos." %}
+{% include "home/_search_again.html" with title="Haga la primera consulta" lead="Ingrese un NIT o una cédula para conocer los hallazgos registrados." %}
 
 {% endblock %}

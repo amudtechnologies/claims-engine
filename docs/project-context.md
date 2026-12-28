@@ -765,6 +765,19 @@ deposits; we verify which ones are yours," never "this money is yours."
   opens in place and shows each radar's card inside it, instead of linking to
   `/nosotros/#soluciones` with the cards loose below «Contacto».)*
 
+- **D56.** (2026-12-28) New copy, worked on a canvas with the user, same design.
+  Amud finds value that goes unnoticed: no «tecnología» or «innovación» to
+  describe itself, and «derechos económicos» (D45's term) is retired. Home
+  «Encontramos el valor que pasa inadvertido»; «Nosotros» «Una visión más
+  completa del patrimonio», its fourth layer now «Resultado»; landing «Capital
+  detenido en depósitos judiciales», with «susceptibles de prescripción» opening
+  the subtitle, and the identified value as a heading, rounded down; contact
+  «¿Qué necesita encontrar?». A potential resource is never called available or
+  the visitor's. Unchanged: the claim section, whose wording is the user's, and
+  the legal steps. The footer's line changes by migration (`home.0011`). Open:
+  page titles, descriptions, schema and the articles' heading still say
+  «derechos económicos».
+
 ### Architecture
 
 - **D05.** Layered architecture: per-radar adapters → shared core → serving layer.
