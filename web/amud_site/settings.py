@@ -12,7 +12,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,18 +26,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 #
 # Every setting below reads from an env var first so the same settings.py
-# serves local dev (no env vars set, defaults match the old hardcoded
-# values) and production (all of these set on the deploy target) — see
-# web/README.md for the full env var list.
+# serves local dev and production (all of these set on the deploy target) —
+# see web/README.md for the full env var list.
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-q12jeilgtnsa#xuig(oa1_zx0ne+3-hci1x#mtj+gbe+^v4e(a',
-)
+# Off unless asked for: a server that forgets the variable fails closed.
+# manage.py turns it on for local development when it isn't set.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+# The built-in key is public (it is in the repo): only for local development.
+_DEV_SECRET_KEY = 'django-insecure-q12jeilgtnsa#xuig(oa1_zx0ne+3-hci1x#mtj+gbe+^v4e(a'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or (_DEV_SECRET_KEY if DEBUG else '')
+if not DEBUG and SECRET_KEY in ('', _DEV_SECRET_KEY):
+    raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is not True.')
 
 ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
 
@@ -90,9 +94,9 @@ if not DEBUG:
     # splitting the indexing signal between two schemes.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-    # HSTS (browsers keep to HTTPS). Starts at one day; raise it once the
-    # site has run on it without trouble. No includeSubDomains/preload.
-    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '86400'))
+    # HSTS (browsers keep to HTTPS): 30 days; raise it to a year (31536000)
+    # after a month without trouble. No includeSubDomains/preload.
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '2592000'))
 
 # The one public host (e.g. www.amudtech.com). Any other named host that
 # reaches the app — the Elastic Beanstalk CNAME, the bare domain — is 301'd
@@ -114,6 +118,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sitemaps',
     'django_summernote',
+    'axes',
     'home',
     'judicial_deposits',
     'cms',
@@ -122,6 +127,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'home.middleware.CanonicalHostMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'home.middleware.SecurityHeadersMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -130,7 +137,41 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'home.middleware.PrivatePagesNoIndexMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Admin login: 5 failures from one client lock it out for an hour. By client
+# only, not by username: otherwise anyone could lock a real editor out. The
+# client is the one the search limit uses (behind the trusted proxies).
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(hours=1)
+AXES_LOCKOUT_PARAMETERS = ['ip_address']
+AXES_CLIENT_IP_CALLABLE = 'home.ratelimit.login_client'
+AXES_RESET_ON_SUCCESS = True
+
+
+# Content Security Policy. Scripts only from this site; the inline styles are
+# the chart bars' sizes. Articles may link external https images. The admin
+# has its own, looser policy (home.middleware.SecurityHeadersMiddleware).
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:', 'https:'],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF],
+    'frame-ancestors': [CSP.SELF],
+}
+# The editor (Summernote) runs inline scripts and previews local images.
+ADMIN_CSP = SECURE_CSP | {
+    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:', 'blob:', 'https:'],
+}
 
 ROOT_URLCONF = 'amud_site.urls'
 
@@ -280,6 +321,10 @@ MAILERS = {
 SUMMERNOTE_THEME = 'lite'
 SUMMERNOTE_CONFIG = {
     'attachment_filesize_limit': 5 * 1024 * 1024,
+    # Summernote accepts anonymous uploads by default. urls.py also requires
+    # staff on both of its routes; this holds even if those change.
+    'attachment_require_authentication': True,
+    'test_func_upload_view': lambda request: request.user.is_active and request.user.is_staff,
     'summernote': {
         'toolbar': [
             ['style', ['style']],

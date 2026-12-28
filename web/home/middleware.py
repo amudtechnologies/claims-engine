@@ -20,6 +20,7 @@ from django.core.exceptions import DisallowedHost
 from django.http import HttpResponsePermanentRedirect
 from django.http.request import split_domain_port
 from django.urls import reverse
+from django.utils.csp import build_policy
 
 from . import radars
 
@@ -40,6 +41,26 @@ class PrivatePagesNoIndexMiddleware:
         response = self.get_response(request)
         if request.path in private_paths():
             response["X-Robots-Tag"] = NOINDEX
+            # What is on record for a number must not stay in a shared
+            # computer's cache, nor in a CDN's.
+            response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class SecurityHeadersMiddleware:
+    """Permissions-Policy on every response, and the admin's own Content
+    Security Policy (settings.ADMIN_CSP). Django's CSP middleware, outside
+    this one, adds settings.SECURE_CSP to whatever has none yet."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.admin_csp = build_policy(settings.ADMIN_CSP)
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        response["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(), payment=()"
+        if request.path.startswith("/management/"):
+            response["Content-Security-Policy"] = self.admin_csp
         return response
 
 

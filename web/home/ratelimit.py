@@ -72,6 +72,16 @@ def client_network(request) -> str | None:
     return str(address)
 
 
+def login_client(request) -> str:
+    """The client the admin login lockout counts by (AXES_CLIENT_IP_CALLABLE).
+    When it can't be told from the proxies, the connecting address: a login
+    must always be limited, even if that means a shared bucket."""
+    network = client_network(request)
+    if network is None:
+        return request.META.get("REMOTE_ADDR", "")
+    return network.split("/")[0]
+
+
 def _digest(value: str) -> str:
     key = settings.SECRET_KEY.encode()
     return hmac.new(key, value.encode(), hashlib.sha256).hexdigest()[:32]

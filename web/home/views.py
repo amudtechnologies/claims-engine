@@ -1,4 +1,6 @@
 
+from datetime import timedelta
+
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -23,6 +25,20 @@ def robots_txt(request):
         f"Sitemap: {request.scheme}://{request.get_host()}/sitemap.xml",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
+
+
+def security_txt(request):
+    """RFC 9116: where to report a vulnerability. `Expires` is required and
+    must stay under a year away."""
+    site = f"{request.scheme}://{request.get_host()}"
+    expires = (timezone.now() + timedelta(days=180)).strftime("%Y-%m-%dT00:00:00Z")
+    lines = [
+        f"Contact: {site}{reverse('home:contact')}",
+        f"Expires: {expires}",
+        "Preferred-Languages: es, en",
+        f"Canonical: {site}/.well-known/security.txt",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")
 
 
 def index(request):

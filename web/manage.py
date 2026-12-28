@@ -7,6 +7,9 @@ import sys
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'amud_site.settings')
+    # Local development by default. Production sets DJANGO_DEBUG=False; the
+    # web server (wsgi.py) never goes through here, so it stays off there.
+    os.environ.setdefault('DJANGO_DEBUG', 'True')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

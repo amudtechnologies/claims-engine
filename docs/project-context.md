@@ -693,6 +693,20 @@ deposits; we verify which ones are yours," never "this money is yours."
   request: one template (`_claim_directly.html`) for both pages. There it has
   no buttons of its own; the services right below have the same two.
 
+- **D52.** (2026-12-27) Security hardening after an internal OWASP audit, at
+  the user's request. Summernote's editor and upload routes require staff
+  (the package leaves them open to anyone) and jQuery is served from the
+  site. Admin login: five failures from one client lock it out for an hour
+  (`django-axes`), counted by client and never by username, so nobody can
+  lock an editor out. Headers: Content-Security-Policy (the admin has its own,
+  looser one), Permissions-Policy, HSTS at 30 days, and `private, no-store` on
+  the per-query pages. `DJANGO_DEBUG` is off unless set and the app refuses
+  to start without its own `DJANGO_SECRET_KEY`. `/.well-known/security.txt`
+  points to `/contacto/`. CI: read-only token and actions pinned by commit.
+  Open: document numbers in nginx's logs, a second factor for the admin, WAF
+  or a bot challenge (D39), OIDC for CI (D25), and `sqlparse`, held back by
+  dbt-core.
+
 ### Architecture
 
 - **D05.** Layered architecture: per-radar adapters → shared core → serving layer.

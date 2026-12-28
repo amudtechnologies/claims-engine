@@ -24,12 +24,12 @@ restriction.
 
 | Variable | Used for | Default |
 |---|---|---|
-| `DJANGO_SECRET_KEY` | Django's `SECRET_KEY` | dev placeholder — **must** be set in production |
-| `DJANGO_DEBUG` | `DEBUG` (`'True'`/`'False'`) | `True` |
+| `DJANGO_SECRET_KEY` | Django's `SECRET_KEY` | dev placeholder with `DJANGO_DEBUG=True`; without it the app **refuses to start** |
+| `DJANGO_DEBUG` | `DEBUG` (`'True'`/`'False'`) | `False`; `manage.py` sets `True` when it isn't set |
 | `DJANGO_ALLOWED_HOSTS` | `ALLOWED_HOSTS`, comma-separated | empty |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `CSRF_TRUSTED_ORIGINS`, comma-separated, scheme included (e.g. `https://amud.co`) | empty |
 | `DJANGO_CANONICAL_HOST` | The one public host (production: `www.amudtech.com`); any other named host is 301'd to it, path kept (`docs/seo-strategy.md`) | empty (no redirect) |
-| `DJANGO_HSTS_SECONDS` | `SECURE_HSTS_SECONDS` when `DJANGO_DEBUG` is off | `86400` |
+| `DJANGO_HSTS_SECONDS` | `SECURE_HSTS_SECONDS` when `DJANGO_DEBUG` is off | `2592000` (30 days) |
 | `DB_HOST` | Switches `DATABASES` to Postgres when set; sqlite otherwise | unset (sqlite) |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Postgres connection, required when `DB_HOST` is set | — |
 | `DB_PORT` | Postgres port | `5432` |
@@ -57,6 +57,7 @@ context:
 docker build -t claims-engine-web -f Dockerfile .
 docker run --rm -p 8000:8000 \
   -e DJANGO_DEBUG=False \
+  -e DJANGO_SECRET_KEY=... \
   -e DJANGO_ALLOWED_HOSTS=localhost \
   -e AWS_ACCESS_KEY_ID=... -e AWS_SECRET_ACCESS_KEY=...  # local run only; use an IAM role in AWS \
   claims-engine-web
@@ -104,6 +105,13 @@ raw EC2 box.
 multiple instances each keeps its own cache in sync independently. That's
 redundant S3 traffic, not a correctness problem, and matches this project's
 preference for no shared-state orchestration.
+
+## Admin access
+
+Five failed logins from one client lock it out for an hour (`django-axes`,
+settings `AXES_*`). To lift a lockout: `python manage.py axes_reset`, or
+delete the attempts in the admin («Axes»). Both Summernote routes require a
+staff user.
 
 ## CMS (artículos)
 
