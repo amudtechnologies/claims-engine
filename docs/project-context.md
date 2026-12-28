@@ -703,9 +703,16 @@ deposits; we verify which ones are yours," never "this money is yours."
   the per-query pages. `DJANGO_DEBUG` is off unless set and the app refuses
   to start without its own `DJANGO_SECRET_KEY`. `/.well-known/security.txt`
   points to `/contacto/`. CI: read-only token and actions pinned by commit.
-  Open: document numbers in nginx's logs, a second factor for the admin, WAF
+  Open: a second factor for the admin, WAF
   or a bot challenge (D39), OIDC for CI (D25), and `sqlparse`, held back by
   dbt-core.
+
+- **D53.** (2026-12-27) nginx's access log no longer holds the numbers people
+  search: `.platform/nginx/nginx.conf` replaces Elastic Beanstalk's own (a
+  copy of it, taken from the instance) and logs the path and the Referer
+  without their query strings. It also hides the nginx version. nginx's error
+  log still writes the whole request when one fails; its rotation is the
+  platform's. After a platform update, compare the copy with the original.
 
 ### Architecture
 
