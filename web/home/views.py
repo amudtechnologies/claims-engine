@@ -49,21 +49,15 @@ def index(request):
         # queries, so the two don't compete for the same terms.
         # Brand + category: «a su nombre» / «sin reclamar» promised what a
         # finding cannot confirm, and the product terms belong to each radar.
-        "page_title": "Amud Technologies - Consulta de derechos económicos por NIT o cédula",
+        "page_title": "Encontramos recursos que pasan inadvertidos - Amud Technologies",
         "page_description": (
-            "Consulte gratis y sin registro, con un NIT o una cédula, si existen "
-            "derechos económicos a su favor. Amud Technologies es una empresa "
-            "privada e independiente."
+            "Amud analiza millones de registros para detectar recursos que su "
+            "posible titular desconoce y gestiona su recuperación. Consulte con un "
+            "NIT o una cédula."
         ),
     }
-    # D45: the home is the search alone; the radars are on «Nosotros».
+    # The solutions cards read `site_radars` (context_processors.py).
     return render(request, "home/index.html", context)
-
-
-def _active_radar_cards():
-    """One card per active radar — no "En desarrollo" placeholders. Shown in
-    «Nosotros»'s «Nuestras soluciones» (D45)."""
-    return [spec for spec in radars.all_radars() if spec.is_active]
 
 
 def radares(request):
@@ -129,12 +123,11 @@ def about(request):
         "home/about.html",
         {
             "active_nav": "about",
-            "radars": _active_radar_cards(),
-            "page_title": "Inteligencia sobre derechos económicos - Amud Technologies",
+            "page_title": "De recursos dispersos a resultados concretos - Amud Technologies",
             "page_description": (
-                "Empresa privada e independiente que monitorea, identifica y analiza "
-                "derechos económicos dispersos en registros, publicaciones y procesos, "
-                "y facilita que se hagan efectivos."
+                "Amud identifica recursos que su posible titular desconoce, estudia a "
+                "quién pueden corresponder y gestiona su recuperación. Empresa privada "
+                "e independiente."
             ),
         },
     )
@@ -156,7 +149,7 @@ def contact(request):
             "page_title": "Contacto - Amud Technologies",
             "page_description": (
                 "Escriba a Amud Technologies por correo electrónico o por WhatsApp "
-                "sobre su consulta, la recuperación de derechos económicos o el "
+                "sobre su consulta, la recuperación de recursos o el "
                 "monitoreo de procesos judiciales."
             ),
         },

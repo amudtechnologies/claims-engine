@@ -1,11 +1,14 @@
-{# After a radar's results (D31, D45): who Amud is, as its four layers, in a section of its own so it never reads as part of the result; «Conversar con Amud» to the contact page, carrying the number (`contact_url`, D48), and a link to «Nosotros». Shown whoever was searched. #}
+{# After a radar's results (D31, D45): who Amud is, as its four layers, in a section of its own so it never reads as part of the result; «Solicitar una revisión» to the contact page, carrying the number (`contact_url`, D48), and a link to «Nosotros». Shown whoever was searched. #}
 {% load icons %}
 <section class="section" id="servicios" aria-labelledby="services-title">
   <div class="wrap">
-    <div class="section-head"><h2 id="services-title">Del primer indicio al resultado</h2></div>
+    <div class="section-head">
+      <p class="eyebrow">De inicio a fin</p>
+      <h2 id="services-title">Del primer indicio al resultado</h2>
+    </div>
     {% include "home/_layers.html" %}
     <div class="actions">
-      <a class="btn" href="{{ contact_url }}"><span>Conversar con Amud</span></a>
+      <a class="btn" href="{{ contact_url }}"><span>Solicitar una revisión</span></a>
       <a class="btn btn--line" href="{% url 'home:about' %}">Conozca Amud {% icon "arrow-right" "go" %}</a>
     </div>
   </div>

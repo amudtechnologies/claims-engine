@@ -14,8 +14,8 @@
 <section class="page-head">
   <div class="wrap">
     {% breadcrumbs crumbs %}
-    <h1>{% if category %}{{ category.name }}{% else %}Artículos sobre dinero, activos y derechos económicos{% endif %}</h1>
-    <p class="lede">{% if category and category.description %}{{ category.description }}{% else %}Guías y explicaciones claras sobre depósitos judiciales, acreencias y derechos económicos en Colombia.{% endif %}</p>
+    <h1>{% if category %}{{ category.name }}{% else %}Artículos sobre dinero, activos y patrimonio{% endif %}</h1>
+    <p class="lede">{% if category and category.description %}{{ category.description }}{% else %}Guías y explicaciones claras sobre depósitos judiciales, acreencias y patrimonio en Colombia.{% endif %}</p>
   </div>
 </section>
 <section class="articles-index">
@@ -30,7 +30,7 @@
     {% endif %}
 
     {% if not has_articles %}
-      <p class="results-empty-note">Estamos preparando las primeras guías{% if category %} de esta categoría{% endif %}. Vuelva pronto.</p>
+      <p class="results-empty-note">No hay artículos en esta sección.</p>
     {% elif category %}
       <ul class="article-list">
         {% for a in page_obj %}{% include "cms/_article_card.html" %}{% endfor %}

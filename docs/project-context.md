@@ -778,6 +778,102 @@ deposits; we verify which ones are yours," never "this money is yours."
   page titles, descriptions, schema and the articles' heading still say
   «derechos económicos».
 
+- **D57.** (2026-12-28) A contact band on the home, right after the search, at
+  the user's request (after deckard.com's opening): navy, a radar beside the
+  text, «El patrimonio no siempre está a la vista» and a button to
+  `/contacto/`. The radar is the user's concept, as each solution is one; a
+  city, mountains and a field of records were tried and rejected. It stands
+  still when the visitor prefers less motion. Amends D45's «the search, nothing
+  else»; no form, nothing stored.
+
+- **D58.** (2026-12-28) «Nuestras soluciones» on the home, after the contact
+  band, at the user's request (after deckard.com's): one coloured card per
+  active radar, to its landing. Only radars that exist: today's one takes the
+  whole width, several share columns. «Nosotros» keeps its own section.
+
+- **D59.** (2026-12-28) On the home, after the solutions, at the user's request (after
+  deckard.com's): a drawn consultation that plays in a loop, with a pause
+  button — largest deposits, then the charts, then what the data shows, all
+  things the detail page has —, and the problems Amud answers: six, each backed by
+  what exists today (unknown resources, scattered information, deadlines, whose
+  money it is, paperwork, follow-up of processes). Its figures are invented and
+  shown under «Empresa de ejemplo S.A.S.» (the caption
+  «Ejemplo con datos ilustrativos» was removed at the user's request); no impact figures, as none are
+  measured. D32 removed an earlier demo because it no longer matched the detail
+  page: change them together.
+
+- **D60.** (2026-12-28) The home says who Amud is, at the user's request
+  (after deckard.com's): two sentences over the site's waves on navy and
+  «Conozca Amud», to «Nosotros». No client counts or impact figures.
+
+- **D61.** (2026-12-28) The home's last strip, at the user's request (after
+  deckard.com's): «¿Quiere saber qué está pasando inadvertido?», with «Hacer una
+  consulta» (the search) and «Solicitar una revisión» (`/contacto/`). The user
+  did not want «Conversar con Amud» here. No form, nothing stored.
+  Same day: the two buttons under the home's search are gone (each is further
+  down), the radar band's button reads «Solicitar una revisión» too, and copy
+  assumes an established company: no «este es el primero» and no «Activo» tag on
+  radars.
+
+- **D62.** (2026-12-28) The home says Amud is a technology company that works
+  end to end, from identification to materialization, at the user's request:
+  not a law firm, not a financial consultancy. Amends D56, which kept
+  «tecnología» out: it is now said where it defines the company (solutions,
+  «Nosotros»), not repeated. «Plataforma», «cruza datos» and «analiza» describe
+  what exists; never AI, real-time or automatic. Four stages (Identificación,
+  Análisis, Gestión, Materialización) in the home's «Nosotros».
+  Same day, at the user's request: the copy never states «somos una empresa de
+  tecnología»; it shows through what Amud does.
+
+- **D63.** (2026-12-28) One graphic per idea, at the user's request: the radar is
+  Amud's image, on the home once; the waves are only a ground. On the home they
+  stay behind the search, still and fainter, and are gone from «Nosotros», plain
+  navy with its line of stages. No points on the waves anywhere: a lit point
+  means a finding. The radar's ground is the site's navy. Amends D55, D57, D60.
+
+- **D64.** (2026-12-28) The radar moves behind the home's search, on navy, at the
+  user's request: a search is a scan. The box there is the closing search's
+  darker one. The contact band (D57) and the home's waves (D63) are gone; the way
+  to contact is the closing invitation (D61). Other pages keep opening on white.
+  Its title is now «Encontramos recursos que pasan inadvertidos» (was D56's
+  «Encontramos el valor que pasa inadvertido»).
+
+- **D65.** (2026-12-28) The home's «Nosotros» has its own drawing at the right
+  (after deckard.com's): scattered points that gather into Amud's ring, with the
+  found one lit, as in the logo. Still. Under 1280 px it
+  rises from the bottom right corner instead, cut, beside the link. `static/img/about-mark.svg`.
+
+- **D66.** (2026-12-28) «Nosotros» follows the home, at the user's request. It opens
+  on navy with the home's ring (D65), no waves; title «De recursos dispersos a
+  resultados concretos». Its four layers are now the home's four stages,
+  Identificación, Análisis, Gestión, Materialización (D62), also on the detail page,
+  which shares them; the periodic review and the follow-up of processes stay in
+  their text. The solutions are the home's own cards (`home/_solutions.html`), so a
+  radar no longer writes one for this page (`card_template` is gone). Its closing
+  search asks the home's question. Page title and description without «derechos
+  económicos».
+
+- **D67.** (2026-12-28) The deposits landing follows the home, at the user's
+  request: it opens on navy over the same radar (`home/_scan.html`), as each
+  solution is one, turning around the latest period's card. Title «Recursos
+  detenidos en depósitos judiciales» (was «Capital detenido…»); «susceptibles de
+  prescripción» stays in the subtitle's first sentence. The claim section is
+  untouched.
+
+- **D68.** (2026-12-28) The waves (D46, D55) are gone from the whole site, at the
+  user's request: they said nothing of Amud. Two drawings are left, each with its
+  meaning: the radar, a search (home, landing), and the ring, the company
+  («Nosotros», contact). Closing searches are plain navy.
+
+- **D69.** (2026-12-28) `/resultados/` and the detail page open on navy, flat, with no
+  drawing: the data leads (D31). Every «Conversar con Amud» now reads «Solicitar una
+  revisión» (D61's wording), same place and same link to `/contacto/`.
+
+- **D70.** (2026-12-28) D62's voice reaches the other pages, at the user's request:
+  «La plataforma de Amud analiza millones de registros» («Nosotros»), «Analizamos
+  millones de registros» (landing), one line on contact and one on `/resultados/`.
+  Same limits: never «somos una empresa de tecnología», AI, real-time or automatic.
+
 ### Architecture
 
 - **D05.** Layered architecture: per-radar adapters → shared core → serving layer.

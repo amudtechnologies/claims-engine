@@ -3,17 +3,20 @@
 .contact > .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(36px, 6vw, 96px); align-items: center; }
 .topics { width: fit-content; max-width: 100%; margin-top: 40px; }
 .topics li { display: flex; align-items: center; gap: 16px; padding: 14px 0; font-size: 1.0625rem; }
-.topics .ico { font-size: 1.1rem; color: var(--teal-ink); }
-.write { display: grid; gap: 14px; padding: clamp(28px, 3.4vw, 48px); border-radius: var(--r-xl); background: var(--navy); color: var(--white); box-shadow: var(--shadow-lg); }
+.topics .ico { font-size: 1.1rem; color: var(--teal-on-navy); }
+.write { display: grid; gap: 14px; padding: clamp(28px, 3.4vw, 48px); border-radius: var(--r-xl); background: var(--white); color: var(--ink); box-shadow: var(--shadow-lg); }
 .write h2 { font-size: 2rem; }
-.write p { margin-bottom: 12px; color: var(--on-navy); }
-.write strong { color: var(--white); }
+.write p { margin-bottom: 12px; color: var(--ink-soft); }
+.write strong { color: var(--ink); }
 .write .btn { min-height: 64px; border-radius: 16px; font-size: 1.0625rem; }
+/* The ring stays in the corner: the channels come first. */
+@media (min-width: 1280px) { .contact.with-mark::before { top: 100%; left: calc(100% - 170px); width: 580px; } }
 @media (max-width: 1080px) {
-  .contact { min-height: 0; padding-bottom: 56px; }
+  .contact { min-height: 0; padding-bottom: 120px; }
   .contact > .wrap { grid-template-columns: minmax(0, 1fr); }
   /* The two channels right after the title; the subjects follow. */
   .contact > .wrap { gap: 28px; }
   .contact > .wrap > div:first-child { display: contents; }
+  .contact .lede { margin-top: -12px; }
   .contact .topics { order: 1; margin-top: 0; }
 }

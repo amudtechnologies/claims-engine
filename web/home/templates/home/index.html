@@ -14,7 +14,7 @@
     "url": "{{ request.scheme }}://{{ request.get_host }}/",
     "name": "Amud Technologies",
     "alternateName": "AmudTech",
-    "description": "Amud Technologies es una empresa privada e independiente que monitorea, identifica y analiza derechos económicos dispersos en registros, publicaciones y procesos, y facilita que se hagan efectivos.",
+    "description": "Amud analiza millones de registros para detectar recursos que su posible titular desconoce y gestiona su recuperación. Consulte con un NIT o una cédula.",
     "inLanguage": "es-CO",
     "publisher": {"@id": "{{ request.scheme }}://{{ request.get_host }}/#organization"}
   }
@@ -24,16 +24,114 @@
 {% block search_href %}#buscar{% endblock %}
 
 {% block content %}
-{# D45, D55: the search is the home's only task; who Amud is and how to reach it are two buttons under it. Its solutions and the problems it solves are on «Nosotros». #}
-<section class="hero" aria-labelledby="home-title">
-  <canvas class="field" data-field="light" aria-hidden="true"></canvas>
+{# D45, D64: the search is the home's first task, over Amud's radar. #}
+<section class="hero hero--navy" aria-labelledby="home-title">
+  {% include "home/_scan.html" %}
   <div class="wrap">
-    <h1 id="home-title">Encontramos el valor que pasa inadvertido</h1>
-    <p class="lede">Amud identifica recursos dispersos en millones de registros y muestra con quién pueden estar relacionados. Consulte con un NIT o una cédula.</p>
+    <h1 id="home-title">Encontramos recursos que pasan inadvertidos</h1>
+    <p class="lede">Amud analiza millones de registros para detectar recursos que su posible titular desconoce y gestiona su recuperación. Consulte con un NIT o una cédula.</p>
     <div id="buscar">{% include "home/_search_form.html" %}</div>
-    <div class="actions">
-      <a class="btn btn--line" href="{% url 'home:about' %}">Conozca Amud {% icon "arrow-right" "go" %}</a>
-      <a class="btn btn--line" href="{% url 'home:contact' %}">{% icon "message-circle" %} Conversar con Amud</a>
+  </div>
+</section>
+
+{% include "home/_solutions.html" %}
+
+{# D59: the product at work, then the six problems it answers. The demo is drawn with invented figures, under an example company's name; it follows the detail page, masking included: keep them alike. #}
+<section class="section section--mist" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="work-head">
+      <p class="eyebrow">Problemas que resolvemos</p>
+      <h2 id="work-title">Claridad sobre recursos difíciles de encontrar</h2>
+      <p>La plataforma convierte registros dispersos en datos claros: qué existe, cuánto representa, con quién se relaciona y qué plazo tiene.</p>
+    </div>
+    <figure class="demo">
+      <div class="demo-screen" role="img" aria-label="Ejemplo de una consulta: se escribe un NIT y aparecen el valor, los depósitos, los despachos y el plazo; luego, los depósitos de mayor valor, las gráficas por publicación y por departamento, y la lectura de los datos.">
+        <div class="demo-ask" aria-hidden="true">
+          <span class="demo-label">Número de identificación</span>
+          <span class="demo-field"><span class="demo-typed">900.000.000</span></span>
+          <span class="demo-btn">Consultar {% icon "arrow-right" %}</span>
+        </div>
+        <div class="demo-result" aria-hidden="true">
+          <div class="demo-who"><strong>Empresa de ejemplo S.A.S.</strong><span class="tag">Plazo abierto</span></div>
+          <div class="demo-kpis">
+            <div><span>Valor publicado</span><strong class="mono">$ 184.600.000</strong></div>
+            <div><span>Depósitos</span><strong class="mono">12</strong></div>
+            <div><span>Despachos</span><strong class="mono">5</strong></div>
+            <div><span>Plazo</span><strong class="mono">14 <small>días hábiles</small></strong></div>
+          </div>
+          <div class="demo-views">
+            <div class="demo-view">
+              <p class="demo-title">Depósitos de mayor valor</p>
+              <div class="demo-rows">
+                <div><span>Despacho civil municipal</span><span>Bogotá</span><strong class="mono">$ 62.400.000</strong></div>
+                <div><span>De•••••• ci•••</span><span>Me••••••</span><strong class="mono">$ 41.•••.•••</strong></div>
+                <div><span>De•••••• la•••••</span><span>Ca••</span><strong class="mono">$ 24.•••.•••</strong></div>
+              </div>
+            </div>
+            <div class="demo-view demo-charts">
+              <div>
+                <p class="demo-title">Evolución por publicación</p>
+                <div class="demo-columns"><em class="mono">$ 184,6 M</em><div><i style="--share: 0.48"></i><span>2024-1</span></div><div><i style="--share: 0.66"></i><span>2024-2</span></div><div><i style="--share: 0.52"></i><span>2025-1</span></div><div><i style="--share: 0.72"></i><span>2025-2</span></div><div><i style="--share: 1"></i><span>2026-1</span></div></div>
+              </div>
+              <div>
+                <p class="demo-title">Valor por departamento</p>
+                <div class="demo-bars"><div><span>Bogotá</span><b><i style="width: 100%"></i></b><span class="mono">$ 92,3 M</span></div><div><span>Antioquia</span><b><i style="width: 50%"></i></b><span class="mono">$ 46,2 M</span></div><div><span>Valle</span><b><i style="width: 30%"></i></b><span class="mono">$ 27,7 M</span></div><div><span>Atlántico</span><b><i style="width: 20%"></i></b><span class="mono">$ 18,4 M</span></div></div>
+              </div>
+            </div>
+            <div class="demo-view">
+              <p class="demo-title">Lo que muestran los datos</p>
+              <ul class="demo-reading">
+                <li><strong class="mono">50 %</strong><span>del valor se concentra en Bogotá, en 5 depósitos.</span></li>
+                <li><strong class="mono">91 %</strong><span>del valor está en 6 depósitos de más de $&nbsp;10&nbsp;M.</span></li>
+                <li><strong class="mono">+38 %</strong><span>de valor frente a la publicación anterior.</span></li>
+              </ul>
+              <div class="demo-role"><i></i><i></i></div>
+              <p class="demo-legend"><span>Como demandante: 78 %</span><span>Como demandado: 22 %</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <label class="demo-pause"><input type="checkbox" aria-label="Pausar la demostración"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="demo-pause-on" d="M8 5v14M16 5v14"/><path class="demo-pause-off" d="M8 5l11 7-11 7z"/></svg></label>
+    </figure>
+    <ul class="answers">
+      <li><h3>{% icon "search" %} Recursos desconocidos</h3><p>Detectamos recursos que su posible titular no sabe que existen.</p></li>
+      <li><h3>{% icon "file-text" %} Información dispersa</h3><p>Reunimos publicaciones de varios años en una sola consulta.</p></li>
+      <li><h3>{% icon "calendar-clock" %} Plazos por vencer</h3><p>Mostramos la fecha límite y los días hábiles que quedan.</p></li>
+      <li><h3>{% icon "scale" %} Titularidad por confirmar</h3><p>Estudiamos el origen de cada recurso y a quién puede corresponder.</p></li>
+      <li><h3>{% icon "list-checks" %} Trámites exigentes</h3><p>Gestionamos los documentos y los trámites de la recuperación.</p></li>
+      <li><h3>{% icon "radar" %} Procesos sin seguimiento</h3><p>Revisamos periódicamente los procesos judiciales y sus actuaciones.</p></li>
+    </ul>
+  </div>
+</section>
+
+{# D60: who Amud is, in short; the rest is on «Nosotros». #}
+<section class="about-band with-mark" aria-labelledby="about-band-title">
+  <div class="wrap">
+    <p class="eyebrow">Nosotros</p>
+    <h2 id="about-band-title">Identificamos recursos dispersos y gestionamos su recuperación de inicio a fin</h2>
+    <p class="lede">Unimos datos, análisis y capacidad operativa en una compañía colombiana, privada e independiente.</p>
+    <ol class="stages">
+      <li><h3>Identificación</h3><p>Detectamos recursos en millones de registros.</p></li>
+      <li><h3>Análisis</h3><p>Medimos su valor, su plazo y su relación.</p></li>
+      <li><h3>Gestión</h3><p>Verificamos, documentamos y tramitamos.</p></li>
+      <li><h3>Materialización</h3><p>Llevamos cada caso hasta su resultado.</p></li>
+    </ol>
+    <a class="about-band-go" href="{% url 'home:about' %}">{% icon "arrow-right" "go" %} Conozca Amud</a>
+  </div>
+</section>
+
+{# D61: the closing invitation, on the footer's ground. #}
+<section class="invite" aria-labelledby="invite-title">
+  <div class="wrap">
+    <div class="invite-row">
+      <div>
+        <h2 id="invite-title">¿Quiere saber qué está pasando inadvertido?</h2>
+        <p>Revisamos su caso y le mostramos qué recursos pueden estar relacionados y qué pasos siguen.</p>
+      </div>
+      <div class="invite-actions">
+        <a class="btn btn--navy" href="#buscar">Hacer una consulta</a>
+        <a class="btn" href="{% url 'home:contact' %}">Solicitar una revisión</a>
+      </div>
     </div>
   </div>
 </section>

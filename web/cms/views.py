@@ -170,7 +170,7 @@ def article_list(request, category_slug=None):
         title = "Artículos sobre dinero, activos y depósitos judiciales"
         description = (
             "Explicaciones claras sobre acreencias, dinero sin reclamar, depósitos "
-            "judiciales y derechos económicos en Colombia: qué son, cómo funcionan "
+            "judiciales y patrimonio en Colombia: qué son, cómo funcionan "
             "y qué puede hacer."
         )
     crumbs = [("Inicio", reverse("home:index"))]

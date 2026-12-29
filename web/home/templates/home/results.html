@@ -14,7 +14,7 @@
 {% block content %}
 {% comment %}All radars' results (D34). The shared copy here never describes one radar: each radar draws its own card (`spec.results_row_template`); only radars with a finding are listed.{% endcomment %}
 
-<section class="page-head" aria-labelledby="results-title">
+<section class="page-head page-head--navy" aria-labelledby="results-title">
   <div class="wrap">
     <a href="{% url 'home:index' %}" class="back">{% icon "arrow-left" %}Volver al inicio</a>
     {% if cache_unavailable %}
@@ -47,7 +47,10 @@
 {% if matches %}
 <section class="section section--mist section--short" aria-labelledby="results-found-title">
   <div class="wrap">
-    <div class="section-head"><h2 id="results-found-title">Hallazgos por radar</h2></div>
+    <div class="section-head">
+      <h2 id="results-found-title">Hallazgos por radar</h2>
+      <p class="lede">La plataforma buscó este número en los registros de cada radar.</p>
+    </div>
     <div class="findings">
       {% for spec, match in matches %}{% include spec.results_row_template %}{% endfor %}
     </div>
@@ -59,13 +62,13 @@
     <div class="halves">
       <div>
         <h2 id="results-none-title">Este número no aparece en los radares activos</h2>
-        <p>Eso no descarta que exista dinero o activos a su favor. Solo indica que no aparece en lo que hemos revisado hasta ahora.</p>
+        <p>Eso no descarta que existan recursos a su favor. Solo indica que no aparecen en los registros analizados hasta ahora.</p>
       </div>
       {# The page's one contact, right where the doubt is raised (like the detail page's no-match, D32). #}
       <div class="card card--navy">
         <h3>Investigarlo más a fondo</h3>
         <p>Si cree que tiene recursos a su favor, escríbanos y lo revisamos con usted.</p>
-        <div class="actions"><a class="btn" href="{{ contact_url }}"><span>Conversar con Amud</span></a></div>
+        <div class="actions"><a class="btn" href="{{ contact_url }}"><span>Solicitar una revisión</span></a></div>
       </div>
     </div>
     <h2 class="subhead">Antes de descartarlo</h2>

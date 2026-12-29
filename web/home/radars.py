@@ -42,9 +42,6 @@ class RadarSpec:
     results_row_template: str
     search: Callable[[str], RadarMatch | None]
     is_available: Callable[[], bool] = lambda: True
-    # Optional partial with the copy of the radar's card in «Nosotros»; without
-    # it the card shows `name` and `problem`.
-    card_template: str | None = None
     # URL names of the radar's per-query pages (they carry a document number
     # in the query string): like /resultados/, they are sent with
     # X-Robots-Tag: noindex (home/middleware.py) and carry no canonical.

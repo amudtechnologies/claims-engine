@@ -1,0 +1,22 @@
+{# «Nuestras soluciones» (D58), on the home and «Nosotros»: one card per active radar, from the registry (`site_radars`); alone it takes the whole width. #}
+{% load icons %}
+{% if site_radars %}
+<section class="section" id="soluciones" aria-labelledby="solutions-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Nuestras soluciones</p>
+      <h2 id="solutions-title" class="statement">Tecnología y gestión para recuperar recursos dispersos, desde la identificación hasta la materialización</h2>
+    </div>
+    <div class="solutions">
+      {% for radar in site_radars %}
+      <a class="solution" href="{% url radar.landing_url_name %}">
+        <span class="solution-icon">{% icon "radar" %}</span>
+        <h3><span>Radar</span> {{ radar.name }}</h3>
+        <p>{{ radar.identifies }}</p>
+        <span class="solution-go">{% icon "arrow-right" "go" %} Ver el radar</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

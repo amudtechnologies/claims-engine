@@ -1,6 +1,5 @@
 {# A page's closing section, before the footer: a search (D32). A radar passes its own detail page (`action_url`), its `scope_label`, its `lead` and, where nobody has searched yet (its landing), a `title`: one field with a scope selector above it (home/_search_form.html); the choice is visible before typing and the lead follows it. Without `action_url` the form goes to /resultados/. #}
 <section class="closing" aria-labelledby="search-again-title">
-  <canvas class="field" data-field="dark" aria-hidden="true"></canvas>
   <div class="wrap">
     <h2 id="search-again-title">{{ title|default:"Consultar otro número" }}</h2>
     <p class="lede" data-scope-lead>{{ lead }}</p>

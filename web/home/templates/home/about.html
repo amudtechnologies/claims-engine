@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static icons %}
-{# «Nosotros» (D41, D45, D55): who Amud is, the problems it solves, the four layers of its work, its solutions (the radars) and a search. The home is only the search. #}
+{# «Nosotros» (D41, D66): who Amud is, why resources go unnoticed, the four stages of its work, its solutions (the radars) and a search. The home says it in short; this page, at length. #}
 
 {% block structured_data %}
   <script type="application/ld+json">
@@ -22,11 +22,10 @@
 
 {% block content %}
 
-<section class="page-hero" aria-labelledby="about-title">
-  <canvas class="field" data-field="light" aria-hidden="true"></canvas>
+<section class="page-hero page-hero--navy with-mark" aria-labelledby="about-title">
   <div class="wrap">
-    <h1 id="about-title">Una visión más completa del patrimonio</h1>
-    <p class="lede">Amud encuentra recursos que su posible titular desconoce, determina cuánto representan y acompaña las decisiones que siguen.</p>
+    <h1 id="about-title">De recursos dispersos a resultados concretos</h1>
+    <p class="lede">La plataforma de Amud analiza millones de registros para identificar recursos que su posible titular desconoce. Con esa información estudiamos a quién pueden corresponder y gestionamos su recuperación de inicio a fin.</p>
   </div>
 </section>
 
@@ -39,42 +38,31 @@
 
 <section class="section" aria-labelledby="about-problems-title">
   <div class="wrap aside">
-    <h2 id="about-problems-title">Lo que no se conoce no se puede aprovechar</h2>
+    <div>
+      <p class="eyebrow">Por qué existe Amud</p>
+      <h2 id="about-problems-title">Lo que no se conoce no se puede recuperar</h2>
+    </div>
     <ul class="facts">
       <li><span class="icon-chip">{% icon "file-text" %}</span><div><h3>Está disperso</h3><p>Los recursos quedan en registros, publicaciones y procesos que rara vez se leen en conjunto.</p></div></li>
-      <li><span class="icon-chip">{% icon "calendar-clock" %}</span><div><h3>Tiene un plazo</h3><p>Algunas oportunidades se cierran en una fecha determinada. Conocerlas antes permite decidir con tiempo.</p></div></li>
-      <li><span class="icon-chip">{% icon "scale" %}</span><div><h3>Requiere constancia</h3><p>Revisar miles de casos de forma constante supera la capacidad de casi cualquier equipo.</p></div></li>
-      <li><span class="icon-chip">{% icon "list-checks" %}</span><div><h3>Exige actuar</h3><p>Un hallazgo solo cuenta cuando se verifica y se toma una decisión sobre él.</p></div></li>
+      <li><span class="icon-chip">{% icon "calendar-clock" %}</span><div><h3>Tiene un plazo</h3><p>Muchos recursos solo pueden solicitarse hasta una fecha. Conocerla a tiempo permite decidir.</p></div></li>
+      <li><span class="icon-chip">{% icon "scale" %}</span><div><h3>Su titular no siempre es claro</h3><p>Aparecer en un registro no significa que el recurso le corresponda. Hay que estudiar su origen.</p></div></li>
+      <li><span class="icon-chip">{% icon "list-checks" %}</span><div><h3>Exige gestión</h3><p>Encontrarlo es el comienzo. Recuperarlo pide documentos, trámites y seguimiento.</p></div></li>
     </ul>
   </div>
 </section>
 
-<section class="section section--navy" aria-labelledby="about-layers-title">
+<section class="section section--mist" aria-labelledby="about-layers-title">
   <div class="wrap">
-    <div class="section-head"><h2 id="about-layers-title">Del primer indicio al resultado</h2></div>
+    <div class="section-head">
+      <p class="eyebrow">De inicio a fin</p>
+      <h2 id="about-layers-title">Del primer indicio al resultado</h2>
+    </div>
     {% include "home/_layers.html" %}
   </div>
 </section>
 
-{% if radars %}
-<section class="section" id="soluciones" aria-labelledby="about-radars-title">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="about-radars-title">Dónde encontramos valor hoy</h2>
-      <p class="lede">Cada radar se concentra en un tipo de recurso. Este es el primero.</p>
-    </div>
-    <div class="radar-cards">
-      {% for spec in radars %}
-      <a href="{% url spec.landing_url_name %}" class="card radar-card">
-        {% if spec.card_template %}{% include spec.card_template %}{% else %}<div><span class="tag">Radar {{ spec.status_label|lower }}</span><h3>{{ spec.name }}</h3><p>{{ spec.problem }}</p></div>{% endif %}
-        <span class="btn">Ver el radar {% icon "arrow-right" "go" %}</span>
-      </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
+{% include "home/_solutions.html" %}
 
-{% include "home/_search_again.html" with title="Haga la primera consulta" lead="Ingrese un NIT o una cédula para conocer los hallazgos registrados." %}
+{% include "home/_search_again.html" with title="¿Quiere saber qué está pasando inadvertido?" lead="Ingrese un NIT o una cédula para conocer los hallazgos registrados." %}
 
 {% endblock %}

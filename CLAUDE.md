@@ -50,18 +50,18 @@ Then «Cómo leer este resultado», then «Siempre puede reclamar directamente y
 sin costo» (`_claim_directly.html`, shared with the landing, D51), then Amud's four layers
 (`home/_services.html`, the same `home/_layers.html` as «Nosotros», D45):
 institutional copy, no cards or prices, «Conozca Amud →» and the
-page's «Conversar con Amud», which like every contact on the site goes to
+page's «Solicitar una revisión», which like every contact on the site goes to
 `/contacto/` (D47). The preview's «Solicitar informe
 completo» (D50) and the history's «Consultar el histórico →» go there too. Last, before the footer,
 a «Consultar otro número» search (`home/_search_again.html`) with a scope
 selector: «Depósitos judiciales» (default, back to this page) or «Todo en
 Amud» (`/resultados/`). With no match the page keeps the same frame (D32):
 who was searched, a card saying what was reviewed, «Antes de descartarlo»,
-the link to the landing and the same search — no services; one «Conversar
-con Amud» under the «no descarta» note, offering to look into it.
+the link to the landing and the same search — no services; one «Solicitar
+una revisión» under the «no descarta» note, offering to look into it.
 The full report is only requested, through contact (D50); the page never counts
 the publications reviewed. No form, nothing stored: the visitor starts the
-conversation. `/resultados/` has no such button, except one «Conversar con Amud» when nothing
+conversation. `/resultados/` has no such button, except one «Solicitar una revisión» when nothing
 was found (D45).
 
 Phases 0–4 (profiling → canonical model → ingestion → identity → lifecycle) are
@@ -181,12 +181,14 @@ styles, admin, tests. Radars are *not* rows in a table. A radar plugs into the
 shell by registering a `RadarSpec` (`web/home/radars.py`) from its
 `AppConfig.ready()` — name, problem it solves, what it identifies, audience,
 status, landing URL name, a `search(document_number) -> RadarMatch | None`, an
-`is_available()` check, optional card copy, and its own results-row template.
+`is_available()` check, and its own results-row template.
 Adding a radar means adding an app and registering it; the shell is not edited.
 
-- `home` — the shell. The home is the document-number search alone (D45):
-  NIT or cédula (`home/_search_form.html`) to `/resultados/`, and two buttons
-  (D55), to «Nosotros» and to the contact page. «Nosotros» carries the company — who Amud is, «Nuestras
+- `home` — the shell. The home is the document-number search (D45):
+  NIT or cédula (`home/_search_form.html`) to `/resultados/`, over a drawn
+  radar on navy (D64), then one card per active radar (D58),
+  and a drawn example of a consultation over six short answers (D59),
+  who Amud is (D60) and a closing invitation (D61). «Nosotros» carries the company — who Amud is, «Nuestras
   soluciones» (`#soluciones`, one card per active registered radar; the old
   `/radares/` URL redirects there), the problems, the four layers and a
   search. `home` only *aggregates* radars: «Nosotros» lists them and
@@ -197,7 +199,7 @@ Adding a radar means adding an app and registering it; the shell is not edited.
 - `judicial_deposits` — the first radar. `/depositos-judiciales/` is its
   landing (D32): its own search straight to the detail page, the latest
   publication's claim window, the legal timeline, corpus figures, claiming
-  directly and what Amud adds (one «Conversar con Amud» link, D45) and
+  directly and what Amud adds (one «Solicitar una revisión» link, D45) and
   questions;
   `/depositos-judiciales/resultado/?nit=` is its detail page for one document
   number. `party_search.py`/`core_cache.py` query `core/*` via the local Parquet
@@ -209,13 +211,15 @@ Adding a radar means adding an app and registering it; the shell is not edited.
   template, not a CMS page. Nav (D55): Inicio · Nosotros · Soluciones · Contacto and a
   «Consultar» button to the page's own search or the home's.
 - Contact (D46, D47): `/contacto/` is `home/contact.html` — two buttons, email
-  then WhatsApp, from CompanyProfile; no form, nothing stored. Every «Conversar
-  con Amud» links there; no other page opens WhatsApp or email.
+  then WhatsApp, from CompanyProfile; no form, nothing stored. Every «Solicitar
+  una revisión» links there; no other page opens WhatsApp or email.
   From a per-query page the link carries the number and the message comes
   written (`home/contact.py`, `RadarSpec.contact_message`, D48).
-- Visual language (D55): white ground, navy type, teal actions. `.hero` /
-  `.page-hero` open a page over the waves (`js/cover_waves.js`), `.page-head`
-  where there are none; `.section`, `.halves`, `.points` and `.card` in
+- Visual language (D55, D64–D68): navy openings, white ground, navy type, teal
+  actions. Two drawings, each with its meaning: the radar (`home/_scan.html`) is a
+  search, on the home and a radar's landing; the ring (`.with-mark`) is the
+  company, on «Nosotros» and contact. No waves. `.hero` / `.page-hero` open a page,
+  `.page-head` a plain one; `.section`, `.halves`, `.points` and `.card` in
   `site.css` build the rest, `.closing` is the last search. Every search is
   `home/_search_form.html`; icons are `{% icon "name" %}` (`templatetags/icons.py`).
 - `cms` — articles («Artículos», `/guias/`) and the sitemap. No pages (D42):

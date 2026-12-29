@@ -31,10 +31,10 @@ class LandingTests(TestCase):
         self.assertContains(response, '<span class="btn-label">Consultar</span>', count=2)
         self.assertContains(response, 'value="all" data-action="/resultados/"')
         self.assertContains(response, 'name="nit"', count=2)
-        self.assertContains(response, ">¿Hay depósitos que no conoce?</h2>")
+        self.assertContains(response, ">¿Qué depósitos están pasando inadvertidos?</h2>")
         self.assertNotContains(response, "otro número")
         self.assertContains(response, "susceptibles de prescripción")
-        self.assertContains(response, "Busque con un NIT o una cédula.")
+        self.assertContains(response, "Ingrese un NIT o una cédula")
         self.assertNotContains(response, "según la publicación")
         # The chart cards are tabs: the script that drives them is loaded.
         self.assertContains(response, "js/detail_tabs.js")
@@ -67,7 +67,7 @@ class LandingTests(TestCase):
         )
         # The section's one contact goes to the contact page (D47).
         self.assertNotIn("wa.me/", html)
-        self.assertIn('href="/contacto/"><span>Conversar con Amud</span>', claim)
+        self.assertIn('href="/contacto/"><span>Solicitar una revisión</span>', claim)
 
     def test_latest_publication_panel(self):
         latest = corpus_stats.LatestPublication("2026-2", 65618, 35_784_171_853, 1463)
@@ -194,15 +194,6 @@ class RadarContractTests(TestCase):
     def test_spec_points_at_this_apps_own_templates_and_urls(self):
         self.assertEqual(radar.spec.results_row_template, "judicial_deposits/_results_row.html")
         self.assertEqual(radar.spec.landing_url_name, "judicial_deposits:index")
-
-    def test_card_says_what_the_money_is_without_figures(self):
-        from django.template.loader import render_to_string
-
-        html = render_to_string("judicial_deposits/_card.html", {"spec": radar.spec})
-        self.assertIn("Radar activo", html)
-        self.assertIn("años sin que nadie las solicite", html)
-        for absent in ("$", "Publicación", "<a "):
-            self.assertNotIn(absent, html)
 
 
 def _deposit(period, amount_cop, court_office="Juzgado 1", court_account=None, name=None):
@@ -693,7 +684,7 @@ class DetailPageTests(TestCase):
             self.assertNotContains(response, removed)
 
     def test_layers_after_the_results(self):
-        """D45: after the results, Amud's four layers in place of the old
+        """D45: after the results, the four stages of Amud's work in place of the old
         services list, with the page's one contact and «Conozca Amud»."""
         response = self._request()
         html = response.content.decode()
@@ -701,7 +692,7 @@ class DetailPageTests(TestCase):
         self.assertIn("Del primer indicio al resultado", section)
         positions = [
             section.index(f"<h3>{layer}</h3>")
-            for layer in ("Monitoreo", "Identificación", "Análisis", "Resultado")
+            for layer in ("Identificación", "Análisis", "Gestión", "Materialización")
         ]
         self.assertEqual(positions, sorted(positions))
         self.assertIn('href="/nosotros/">Conozca Amud', section)
@@ -709,7 +700,7 @@ class DetailPageTests(TestCase):
         for overclaim in ("automátic", "tiempo real", "alertas"):
             self.assertNotIn(overclaim, section)
         # One contact, to the contact page (D47).
-        self.assertContains(response, ">Conversar con Amud</span>", count=1)
+        self.assertContains(response, ">Solicitar una revisión</span>", count=1)
         self.assertIn(
             'href="/contacto/?nit=890300279&amp;tipo=nit&amp;radar=depositos-judiciales'
             '&amp;hallazgos=1"',

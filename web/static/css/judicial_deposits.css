@@ -97,6 +97,10 @@
 .jdl-opening > .latest { grid-area: latest; }
 .hero--radar h1 { max-width: 10.5em; margin-top: 18px; }
 .hero--radar .lede { margin-top: clamp(18px, 2.2vw, 28px); }
+/* The radar turns around the latest period's card. */
+@media (min-width: 901px) { .hero--radar .scan { top: clamp(210px, 19vw, 280px); } }
+.hero--radar .scan-found g:nth-child(6) { display: none; } /* half behind the card */
+@media (min-width: 761px) and (min-height: 801px) { .hero--radar { padding-block: clamp(36px, 4.4vw, 64px) clamp(72px, 7vw, 104px); } }
 .latest { padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--white); box-shadow: var(--shadow-md); font-size: 0.9375rem; color: var(--ink-soft); }
 .latest-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .latest h2 { margin: 8px 0 12px; font-size: 2.25rem; color: var(--ink); }

@@ -74,15 +74,14 @@ spec = RadarSpec(
         "solicitarse."
     ),
     identifies=(
-        "Depósitos que la Rama Judicial publica como no reclamados, con el "
-        "despacho, el valor y la identificación de las partes."
+        "Identifica depósitos susceptibles de prescripción relacionados con un NIT "
+        "o una cédula, con su valor y su plazo."
     ),
     audience=("Empresas y personas, y también los profesionales que gestionan recuperaciones."),
     landing_url_name="judicial_deposits:index",
     results_row_template="judicial_deposits/_results_row.html",
     search=search,
     is_available=core_cache.is_synced,
-    card_template="judicial_deposits/_card.html",
     contact_message=contact_message,
     private_url_names=("judicial_deposits:detail",),
 )

@@ -3,15 +3,11 @@
 .strip .wrap { display: flex; align-items: center; gap: 20px; padding-block: 24px; }
 .strip .icon-chip { background: var(--white); box-shadow: var(--shadow-sm); }
 
-/* One card per active radar; a radar fills its own (`card_template`). */
-.radar-cards { display: grid; gap: 20px; }
-.radar-card { flex-direction: row; align-items: end; justify-content: space-between; gap: 32px; padding: clamp(24px, 4vw, 56px); background: var(--mist); text-decoration: none; transition: box-shadow 0.25s, transform 0.25s var(--ease); }
-.radar-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
-.radar-card > div { display: grid; justify-items: start; gap: 14px; }
-.radar-card h3 { max-width: 19em; font-size: clamp(1.6rem, 3vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.08; }
-.radar-card p { max-width: 56ch; color: var(--ink-soft); }
-.radar-card .btn { flex: none; }
-@media (max-width: 860px) { .radar-card { flex-direction: column; align-items: stretch; } }
+/* The opening: the ring beside the text; on a phone, in the corner below it. */
+@media (min-width: 1280px) { .page-hero.with-mark::before { width: min(42vw, 620px); } }
+@media (max-width: 1279px) { .page-hero.with-mark { padding-bottom: 148px; } }
+@media (max-width: 700px) { .page-hero.with-mark { padding-bottom: 100px; } }
+.aside .eyebrow { margin-bottom: 12px; }
 @media (max-width: 600px) {
   .strip .wrap { gap: 14px; padding-block: 16px; font-size: 0.9375rem; line-height: 1.45; }
   .strip .icon-chip { width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; }

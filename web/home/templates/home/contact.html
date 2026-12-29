@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static icons %}
-{# The contact page (D46): the two channels as buttons that open the visitor's own app. No form, nothing stored. #}
+{# The contact page (D46): the two channels as buttons that open the visitor's own app. No form, nothing stored. Amud's ring behind them (D68). #}
 
 {% block structured_data %}
   <script type="application/ld+json">
@@ -22,11 +22,11 @@
 
 {% block content %}
 
-<section class="page-hero contact" aria-labelledby="contact-title">
-  <canvas class="field" data-field="light" aria-hidden="true"></canvas>
+<section class="page-hero page-hero--navy with-mark contact" aria-labelledby="contact-title">
   <div class="wrap">
     <div>
       <h1 id="contact-title">¿Qué necesita encontrar?</h1>
+      <p class="lede">Buscamos en nuestros registros, analizamos los hallazgos y le indicamos qué pasos siguen.</p>
       <ul class="topics">
         <li>{% icon "list-checks" %}El resultado de una consulta</li>
         <li>{% icon "shield-check" %}La verificación de un hallazgo</li>
@@ -38,7 +38,7 @@
       <h2>Escríbanos</h2>
       <p>Elija el canal que prefiera.{% if contact_number %} El mensaje incluirá el número que consultó, <strong class="mono">{{ contact_number }}</strong>.{% endif %}</p>
       {% if company_profile.email %}<a class="btn" href="mailto:{{ company_profile.email }}{% if contact_message %}?subject={{ contact_subject|urlencode:'' }}&amp;body={{ contact_message|urlencode:'' }}{% endif %}">{% icon "mail" %}Escribir un correo</a>{% endif %}
-      {% if company_profile.phone %}<a class="btn btn--navy" href="{{ company_profile.whatsapp_url }}{% if contact_message %}?text={{ contact_message|urlencode:'' }}{% endif %}" target="_blank" rel="noopener">{% icon "message-circle" %}Escribir por WhatsApp</a>{% endif %}
+      {% if company_profile.phone %}<a class="btn btn--line" href="{{ company_profile.whatsapp_url }}{% if contact_message %}?text={{ contact_message|urlencode:'' }}{% endif %}" target="_blank" rel="noopener">{% icon "message-circle" %}Escribir por WhatsApp</a>{% endif %}
     </div>
   </div>
 </section>

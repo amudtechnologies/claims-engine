@@ -33,23 +33,39 @@ class HomeTests(TestCase):
         self.assertContains(response, 'action="/resultados/"')
         self.assertContains(
             response,
-            '<h1 id="home-title">Encontramos el valor que pasa inadvertido</h1>',
+            '<h1 id="home-title">Encontramos recursos que pasan inadvertidos</h1>',
         )
         self.assertContains(response, "Consulte con un NIT o una cédula.")
         self.assertNotContains(response, "Radar de acreencias")
 
-    def test_home_is_only_the_search(self):
-        """D45, D55: the home is the search and two buttons, «Nosotros» and the
-        contact page; solutions, problems and who Amud is live elsewhere."""
+    def test_home_is_the_search_over_the_radar_and_the_solutions(self):
+        """D45, D55, D58-D64: the home is the search over the
+        radar, the solutions, an example with the problems it
+        answers, who Amud is and a closing invitation."""
         html = self.client.get("/").content.decode()
         main = html[html.index("<main>") : html.index("</main>")]
         self.assertEqual(main.count("<form"), 1)
         self.assertEqual(main.count('id="document-number"'), 1)
-        self.assertIn('href="/nosotros/">Conozca Amud', main)
-        self.assertRegex(main, r'href="/contacto/"><svg.*</svg> Conversar con Amud</a>')
-        for gone in ("Nuestras soluciones", 'id="radares"', "Privacidad y confianza", "wa.me/"):
+        self.assertEqual(main.count("Conozca Amud<"), 1)
+        self.assertNotIn("Conversar con Amud", main)
+        for gone in ('id="radares"', "Privacidad y confianza", "wa.me/"):
             self.assertNotIn(gone, main)
         self.assertNotIn("data-search-scope", main)
+        self.assertEqual(main.count('class="scan"'), 1)
+        self.assertIn('href="/contacto/"', main[main.index("</form>") :])
+        # D58: then one card per active radar.
+        solutions = main[main.index(">Nuestras soluciones<") :]
+        self.assertLess(main.index("</form>"), main.index(">Nuestras soluciones<"))
+        active = [r for r in radars.all_radars() if r.is_active]
+        self.assertEqual(solutions.count('<a class="solution"'), len(active))
+        # D59: the demo's figures are invented, and it says so.
+        self.assertIn("Empresa de ejemplo S.A.S.", solutions)
+        # D60: who Amud is, in short, leading to «Nosotros».
+        self.assertIn('href="/nosotros/"', solutions[solutions.index('class="about-band') :])
+        # D61: the closing invitation, back to the search or on to contact.
+        invite = solutions[solutions.index('class="invite"') :]
+        self.assertIn('href="#buscar"', invite)
+        self.assertIn('href="/contacto/"', invite)
 
     def test_home_carries_company_concept_and_site_schema(self):
         response = self.client.get("/")
@@ -61,7 +77,7 @@ class HomeTests(TestCase):
         # The home description is the company's search, never one radar's.
         html = response.content.decode()
         description = re.search(r'name="description" content="([^"]*)"', html)[1]
-        self.assertIn("derechos económicos", description)
+        self.assertIn("recursos que su posible titular desconoce", description)
         self.assertNotIn("depósito", description.lower())
         self.assertNotContains(response, "atrimonial")  # «inteligencia patrimonial» retired
 
@@ -120,11 +136,11 @@ class AboutPageTests(TestCase):
         self.assertContains(response, '<h1 id="about-title"')
         html = response.content.decode()
         main = html[html.index("<main>") : html.index("</main>")]
-        # D55: who Amud is, the problems, the four layers, its solutions, a search.
+        # D55: who Amud is, the problems, the four stages, its solutions, a search.
         markers = [
-            "Una visión más completa del patrimonio",
+            "De recursos dispersos a resultados concretos",
             "No pertenece al Estado ni está vinculada a ninguna entidad gubernamental.",
-            "Lo que no se conoce no se puede aprovechar",
+            "Lo que no se conoce no se puede recuperar",
             "Del primer indicio al resultado",
             'id="soluciones"',
             'action="/resultados/"',
@@ -132,7 +148,7 @@ class AboutPageTests(TestCase):
         positions = [main.index(m) for m in markers]
         self.assertEqual(positions, sorted(positions))
         # No commercial contact in the page body: only the footer's (D36).
-        self.assertNotIn("Conversar con Amud", main)
+        self.assertNotIn("Solicitar una revisión", main)
 
     def test_about_page_in_sitemap(self):
         self.assertContains(self.client.get("/sitemap.xml"), "/nosotros/</loc>")
@@ -147,12 +163,9 @@ class RadarRegistryTests(TestCase):
     def test_about_radars_section_lists_active_radars(self):
         response = self.client.get("/nosotros/")
         self.assertContains(response, 'id="soluciones"')
-        # The radar writes its own card (D33, D55): title and what the money is.
-        self.assertContains(response, "Depósitos judiciales susceptibles de prescripción")
-        self.assertContains(
-            response, "Sumas consignadas en procesos judiciales que pueden permanecer años"
-        )
-        self.assertContains(response, 'href="/depositos-judiciales/" class="card radar-card"')
+        # The home's own cards (D58, D66): the radar's name and what it finds.
+        self.assertContains(response, '<a class="solution" href="/depositos-judiciales/"', count=1)
+        self.assertContains(response, "Identifica depósitos susceptibles de prescripción")
         # A card, not the landing block.
         self.assertNotContains(response, "Consultar mi NIT o cédula")
         self.assertNotContains(response, "Compact version")  # template comment never leaks
@@ -328,7 +341,7 @@ class ResultsTests(TestCase):
         # No inert alerts button (never built, D30) and no «fuentes».
         self.assertNotContains(response, "Avisarme")
         # One contact, under the «no descarta» note, to the contact page (D47).
-        self.assertContains(response, ">Conversar con Amud</span>", count=1)
+        self.assertContains(response, ">Solicitar una revisión</span>", count=1)
         self.assertContains(response, 'class="btn" href="/contacto/?nit=', count=1)
         self.assertNotContains(response, "monitoreamos")
 
@@ -579,16 +592,16 @@ class SeoCopyTests(TestCase):
         response = self.client.get("/nosotros/")
         self.assertContains(
             response,
-            "Seguimiento periódico de publicaciones y procesos judiciales",
+            "seguimiento de los procesos judiciales y de sus actuaciones",
         )
 
     def test_landing_title_reads_as_text_and_names_judicial_titles(self):
         response = self.client.get("/depositos-judiciales/")
         self.assertContains(
             response,
-            '<h1 id="jdl-title">Capital detenido en depósitos judiciales</h1>',
+            '<h1 id="jdl-title">Recursos detenidos en depósitos judiciales</h1>',
         )
-        self.assertContains(response, "También se conocen como títulos judiciales")
+        self.assertContains(response, "también llamados títulos judiciales")
         self.assertContains(
             response,
             "<title>Consulta de depósitos judiciales por NIT o cédula - Amud Technologies</title>",
